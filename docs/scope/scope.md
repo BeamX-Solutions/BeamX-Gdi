@@ -33,7 +33,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 16 | Book a consultation | Slice 5 | in-progress |
 | 17 | File upload | Slice 6 | planned |
 | 18 | Privacy, terms & consent | Launch | done |
-| 19 | Public landing page & SEO | Launch | planned |
+| 19 | Public landing page & SEO | Launch | in-progress |
 
 ## Foundations
 
@@ -295,12 +295,15 @@ spec [0017](../specs/0017-privacy-terms-consent/index.md) (engineer picks 2026-1
 - [x] Verify it: `/check verify privacy, terms & consent`
 - [x] Test it: `/test privacy, terms & consent` · merged in #37, CI integration tests green
 
-### 19. Public landing page & SEO · needs a decision
+### 19. Public landing page & SEO · in-progress
 A public page that explains the workspace and starts a guest chat. It has proper metadata, a sitemap, and social cards so it can be found and shared.
 **Done when:** the page renders server side with metadata and social cards, and its main button opens a guest chat.
 spec [0018](../specs/0018-landing-page-seo/index.md) (engineer picks 2026-11-28)
 - [x] Design it (spec): `/architect public landing page & seo`
-- [ ] Build it: `/develop public landing page & seo`
+- [ ] Build it: `/develop public landing page & seo` · code in `src/proxy.ts`, `src/app/welcome/`, `src/app/new/`, `src/app/robots.ts`, `src/app/sitemap.ts`, `src/app/opengraph-image.tsx`, `src/components/landing/`, `src/lib/seo.ts`, `src/components/auth/auth-link.ts`
+  - [x] Proxy, `/new`, `/welcome`, Sign in to `/new?auth=sign-in`, the routing Playwright checks (AC-1, AC-2, AC-4, AC-9)
+  - [x] The landing sections with real copy and the product preview, `/design`, axe in both themes (AC-3, AC-8)
+  - [ ] Metadata, Open Graph image, JSON-LD, robots, sitemap, noindex (AC-5 to AC-7, built and passing e2e); Lighthouse on the preview still owed (AC-8)
 
 ## Deferred
 Left out of the current build pass, kept here so the plan stays honest.
