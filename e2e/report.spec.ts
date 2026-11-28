@@ -30,7 +30,11 @@ test.describe("report parts (AC-11)", () => {
   });
 
   test("the score reads as a whole number over its max", async ({ page }) => {
-    await expect(page.getByText("62/100", { exact: true })).toBeVisible();
+    // Scoped: the landing page preview on /design shows a score too (spec 0018).
+    const report = page.getByRole("region", {
+      name: "Report parts and error cards",
+    });
+    await expect(report.getByText("62/100", { exact: true })).toBeVisible();
   });
 
   test("each bar also shows its value as text", async ({ page }) => {
