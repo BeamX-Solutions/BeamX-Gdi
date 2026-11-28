@@ -20,6 +20,7 @@ import {
   type AuthOpenState,
   type AuthScreen,
 } from "@/components/auth/auth-open-context";
+import { openAuthFromUrl } from "@/components/auth/auth-link";
 import type { CreditSummary } from "@/billing/summary";
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { LiveCreditSummary } from "@/components/credits/credit-chip";
@@ -155,6 +156,11 @@ function ChatFrame({
       setOpen: (open: boolean) => setAuth((s) => ({ ...s, open })),
     }),
     [auth],
+  );
+  // The landing page's Sign in lands here with `?auth=sign-in` (spec 0018, AC-4).
+  useEffect(
+    () => openAuthFromUrl((screen) => setAuth({ open: true, screen })),
+    [],
   );
   return (
     <AuthOpenContext.Provider value={authValue}>
@@ -595,7 +601,7 @@ function LiveChat({
                 action={
                   shownFailure === "not_found" ||
                   shownFailure === "session_ended"
-                    ? { label: copy.actionLabel, href: "/" }
+                    ? { label: copy.actionLabel, href: "/new" }
                     : {
                         label: copy.actionLabel,
                         onAction: () => {

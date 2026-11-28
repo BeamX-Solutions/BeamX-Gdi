@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { PRIVATE_PAGE_ROBOTS } from "@/lib/seo";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -15,6 +17,9 @@ import * as credits from "@/db/queries/credits";
 import { Chat } from "@/components/workspace/chat";
 import { startCheckoutAction } from "@/app/credits/actions";
 import { TermsNotice } from "@/app/terms/notice";
+
+/** A chat is private: never in search results (spec 0018, AC-6). */
+export const metadata: Metadata = { robots: PRIVATE_PAGE_ROBOTS };
 
 /**
  * A saved chat (spec 0007, AC-5, AC-7). The shell is static; the id, the session and the

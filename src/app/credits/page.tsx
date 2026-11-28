@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRIVATE_PAGE_ROBOTS } from "@/lib/seo";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { connection } from "next/server";
@@ -29,7 +30,10 @@ import * as credits from "@/db/queries/credits";
 import { logEvent } from "@/lib/log";
 import { startCheckoutAction } from "./actions";
 
-export const metadata: Metadata = { title: "Credits · BeamX Workspace" };
+export const metadata: Metadata = {
+  title: "Credits · BeamX Workspace",
+  robots: PRIVATE_PAGE_ROBOTS,
+};
 
 /**
  * The credits page (spec 0004, AC-13, AC-14, AC-15): balance, held credits, the expiry

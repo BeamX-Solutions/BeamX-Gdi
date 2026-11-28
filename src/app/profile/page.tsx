@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRIVATE_PAGE_ROBOTS } from "@/lib/seo";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { connection } from "next/server";
@@ -16,6 +17,7 @@ import { removeFactAction, updateFactAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Business profile · BeamX Workspace",
+  robots: PRIVATE_PAGE_ROBOTS,
 };
 
 /**

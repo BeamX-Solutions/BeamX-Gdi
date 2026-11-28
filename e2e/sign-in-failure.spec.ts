@@ -19,14 +19,14 @@ test("a network error on the first sign in shows the sign in failure card", asyn
     route.abort("internetdisconnected"),
   );
 
-  await page.goto("/");
+  await page.goto("/new");
   const starter = page.getByRole("button", { name: "I have a business idea" });
   await expect(starter).toBeEnabled();
   await starter.click();
 
   await expect(page.getByText("We could not start your chat")).toBeVisible();
   // Nothing was created, so the URL stays on the empty chat.
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/new$/);
   // The guest can try again once the card is up.
   await expect(
     page.getByRole("textbox", { name: "Message", disabled: false }),

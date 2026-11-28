@@ -211,6 +211,24 @@ All four kinds render from one `QuestionView` (`src/components/answer-cards/type
 
 `RunProgressBar({ toolName, done, total, onPause })`. A thin bar pinned under the header: tool name, "{done} of {total} questions", and Pause. It is a `progressbar` with `aria-valuenow` and `aria-valuemax`. Render it only while a run is active. Paused state with Resume comes with Luna (feature #12).
 
+## Landing page
+
+The public page at `/` for a visitor with no session (spec 0018), in `src/components/landing/`. Static and server rendered: the only client parts are the shared `Header` and its `ThemeToggle`. Copy lives in `landing-copy.ts`; fixtures in `src/components/fixtures/landing.ts`. The preview, tools, steps and call parts show on `/design`; the hero and footer stay on the page, since its `h1` and footer landmark belong to it alone.
+
+### LandingPage
+
+`LandingPage({ headline, tools, ngnPerCredit, preview, year, company, companySite, termsHref, privacyHref })`. Top to bottom: the `Header` with a Sign in link (to `/new?auth=sign-in`, which opens the auth dialog on Sign in), `LandingHero`, `LandingTools`, `LandingSteps`, `LandingCall` (the strategy call band and the privacy line) and `LandingFooter`. Content sits in a 72rem (`max-w-6xl`) column. Start free is a link to `/new`, never a button that runs code.
+
+### ProductPreview
+
+`ProductPreview({ messages, report })`. A labelled `figure` with the real chat bubbles (`Message` and `MessageContent` from `ai-elements/message-bubble.tsx`, which has no `"use client"`, so it ships no markdown renderer) and the real `ScoreHeader` and `CategoryBars` on fixture data. Text is plain, never markdown.
+
+### LandingTools
+
+`LandingTools({ tools, ngnPerCredit })`. One card per tool: an icon on `--accent`, the name, the tool module's own `summary`, and the price as "30 credits (₦3,000)" (`toolPrice`). Three columns from `md`.
+
+Usage rules: one orange dot in the hero's eyebrow is the only orange; the strategy call band is `--primary` with a `secondary` button. Verdict colors appear only inside the preview's report parts.
+
 ## Report parts
 
 Plain HTML and CSS, no chart or animation library. They are rendered from props by a tool's report view (feature #5). The tool maps its own verdict words (Stellar's green, yellow, red) to `Verdict` (`good`, `caution`, `risk`) and passes its own label.

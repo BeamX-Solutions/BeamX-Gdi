@@ -16,6 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { LandingGallery } from "@/components/landing/landing-gallery";
 import { LegalGallery } from "@/components/legal/legal-gallery";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChatGallery } from "@/components/workspace/chat-gallery";
@@ -272,6 +273,10 @@ export default function DesignPage() {
 
       <Section id="legal" title="Privacy and your data">
         <LegalGallery />
+      </Section>
+
+      <Section id="landing" title="Landing page">
+        <LandingGallery />
       </Section>
 
       <Section id="surfaces" title="Card and skeleton">

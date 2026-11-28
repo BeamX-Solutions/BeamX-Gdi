@@ -42,7 +42,7 @@ test.describe("health check in chat: the whole Beacon flow (spec 0010, AC-12; sp
   test("ask, sign up, approve, 23 cards, score then advisory, and a reload keeps it", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/new");
     await send(page, "How healthy is my business?");
     await expect(page).toHaveURL(/\/c\/[0-9a-f-]{36}$/, { timeout: TURN_MS });
     const chatUrl = page.url();

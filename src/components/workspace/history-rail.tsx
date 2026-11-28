@@ -22,7 +22,7 @@ export type HistoryItem = {
  */
 export function HistoryRail({
   items,
-  newChatHref = "/",
+  newChatHref = "/new",
   activeId,
   onMore,
 }: {

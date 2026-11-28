@@ -38,10 +38,14 @@ import { ErrorText, Field } from "./auth-dialog";
 
 type Step = "confirm" | "reauth";
 
-/** A full page load to `/`, so nothing of the account stays in the router cache. */
+/**
+ * A full page load to the empty chat, so nothing of the account stays in the router cache.
+ * `/new`, not `/`: with no session `/` is the landing page (spec 0018), which has no
+ * chat frame to show the queued "Your account was deleted." toast.
+ */
 const goHome = () => {
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign("/");
+  window.location.assign("/new");
 };
 
 /**
