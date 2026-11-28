@@ -71,7 +71,7 @@ test.describe("policy links and Download my data (AC-4, AC-7, AC-8)", () => {
   test("a guest sees the composer notice, the menu links, and downloads their chat", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/new");
     const notice = page.getByText("By chatting you agree to our");
     await expect(notice).toBeVisible();
     await expect(notice.getByRole("link", { name: "Terms" })).toHaveAttribute(
@@ -111,7 +111,7 @@ test.describe("policy links and Download my data (AC-4, AC-7, AC-8)", () => {
   test("sign up names the policies, records them, and the account downloads them", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/new");
     await page.getByRole("button", { name: "Sign in" }).click();
     const dialog = page.getByRole("dialog", { name: "Create your account" });
     await expect(
@@ -167,7 +167,7 @@ test.describe("policy links and Download my data (AC-4, AC-7, AC-8)", () => {
   test("an account behind on the terms sees the card once, can still chat, and OK clears it", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/new");
     const email = await signUp(
       page,
       page.getByRole("button", { name: "Sign in" }),

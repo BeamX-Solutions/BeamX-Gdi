@@ -30,7 +30,7 @@ test.describe("business profile (spec 0012)", () => {
     page,
   }) => {
     // Sign up from the short balance card, then a staff top up covers two Beacons.
-    await page.goto("/");
+    await page.goto("/new");
     await send(page, "How healthy is my business?");
     await expect(page).toHaveURL(/\/c\/[0-9a-f-]{36}$/, { timeout: TURN_MS });
     await page

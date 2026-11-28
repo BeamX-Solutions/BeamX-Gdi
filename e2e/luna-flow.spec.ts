@@ -27,7 +27,7 @@ test.describe("Luna marketing plan (spec 0013)", () => {
   test("ask, leave midway, come back, finish 50 cards, five phases, ready plan", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/new");
     await send(page, "I need a marketing plan for my restaurant");
     await expect(page).toHaveURL(/\/c\/[0-9a-f-]{36}$/, { timeout: TURN_MS });
     const chatUrl = page.url();

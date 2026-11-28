@@ -48,7 +48,7 @@ const chatAnswersWith = async (page: Page, kind: string) => {
 };
 
 const sendTyped = async (page: Page, text: string) => {
-  await page.goto("/");
+  await page.goto("/new");
   const box = page.getByRole("textbox", { name: "Message", disabled: false });
   await expect(box).toBeVisible();
   await box.fill(text);
@@ -109,7 +109,7 @@ test("a guest sign in refused by the IP cap shows the guest limit card", async (
   await expect(page.getByText("We couldn't start a new chat")).toBeVisible({
     timeout: 15_000,
   });
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/new$/);
   const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(results.violations).toEqual([]);
 });

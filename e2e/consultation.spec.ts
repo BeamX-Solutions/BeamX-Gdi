@@ -34,7 +34,7 @@ test.describe("book a strategy call in chat (spec 0016)", () => {
     await page.route("https://calendly.com/**", (route) =>
       route.fulfill({ contentType: "text/html", body: CALENDLY_STUB }),
     );
-    await page.goto("/");
+    await page.goto("/new");
     const box = page.getByRole("textbox", { name: "Message", disabled: false });
     await expect(box).toBeVisible({ timeout: TURN_MS });
     await box.fill("Can I book a strategy call?");

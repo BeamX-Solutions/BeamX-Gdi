@@ -25,7 +25,7 @@ test.describe("validate an idea in chat: the whole flow (AC-12)", () => {
     page,
   }) => {
     // AC-1: an empty chat with starter prompts; nothing is created until the first send.
-    await page.goto("/");
+    await page.goto("/new");
     const starter = page.getByRole("button", {
       name: "I have a business idea",
     });

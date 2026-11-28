@@ -31,7 +31,7 @@ const reply = (page: Page) =>
 test("chats show in the history rail and reopen", async ({ page }) => {
   // Two chat turns and an axe scan; the default 30 seconds is tight on a busy machine.
   test.setTimeout(120_000);
-  await page.goto("/");
+  await page.goto("/new");
   await send(page, "Hello there, first chat");
   await expect(page).toHaveURL(/\/c\/[0-9a-f-]{36}$/, { timeout: TURN_MS });
   const firstUrl = page.url();
