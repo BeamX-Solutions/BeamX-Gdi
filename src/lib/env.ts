@@ -139,10 +139,22 @@ export type Env = z.infer<typeof schema>;
 /**
  * The schema for this deploy. In production the turn lock must be real, so a missing
  * Upstash variable fails loudly instead of quietly turning the lock off. Pure.
+ *
+ * `appUrlSet` says whether `NEXT_PUBLIC_APP_URL` itself was set, before the `VERCEL_URL`
+ * fallback below fills it in. Production must set it: the fallback is that deploy's own
+ * address, behind Vercel's login wall, and the app URL builds the Paystack callback, the
+ * auth `baseURL`, report email links and the policy links (spec 0017).
  */
-export const envSchema = (production: boolean) =>
+export const envSchema = (production: boolean, appUrlSet = true) =>
   schema.superRefine((value, ctx) => {
     if (!production) return;
+    if (!appUrlSet)
+      ctx.addIssue({
+        code: "custom",
+        path: ["NEXT_PUBLIC_APP_URL"],
+        message:
+          "NEXT_PUBLIC_APP_URL is required in production (the public app address; the VERCEL_URL fallback sits behind Vercel's login)",
+      });
     for (const name of [
       "UPSTASH_REDIS_REST_URL",
       "UPSTASH_REDIS_REST_TOKEN",
@@ -186,7 +198,7 @@ const skip = process.env.SKIP_ENV_VALIDATION === "1";
 
 /**
  * Preview deploys each get their own URL, so when `NEXT_PUBLIC_APP_URL` is unset the app
- * falls back to Vercel's per deploy `VERCEL_URL`. Production should set it explicitly.
+ * falls back to Vercel's per deploy `VERCEL_URL`. Production must set it (`envSchema`).
  */
 const vercelUrl = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
@@ -245,7 +257,10 @@ export const env: Env = skip
       VERCEL: process.env.VERCEL || undefined,
       VERCEL_BRANCH_URL: process.env.VERCEL_BRANCH_URL || undefined,
     } satisfies Env)
-  : envSchema(process.env.VERCEL_ENV === "production").parse({
+  : envSchema(
+      process.env.VERCEL_ENV === "production",
+      Boolean(process.env.NEXT_PUBLIC_APP_URL),
+    ).parse({
       ...process.env,
       NEXT_PUBLIC_APP_URL: appUrl,
     });
