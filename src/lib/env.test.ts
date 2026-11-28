@@ -54,6 +54,29 @@ describe("envSchema: the Upstash variables behind the turn lock", () => {
   });
 });
 
+describe("envSchema: NEXT_PUBLIC_APP_URL must be set in production", () => {
+  // The VERCEL_URL fallback is filled in before parsing, so the caller says whether the
+  // variable itself was set.
+  it("fails a production deploy that only has the VERCEL_URL fallback", () => {
+    const result = envSchema(true, false).safeParse({ ...base, ...upstash });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((i) => i.path[0])).toEqual([
+      "NEXT_PUBLIC_APP_URL",
+    ]);
+    expect(result.error?.issues[0]?.message).toMatch(/login/);
+  });
+
+  it("accepts a production deploy that sets it", () => {
+    expect(
+      envSchema(true, true).safeParse({ ...base, ...upstash }).success,
+    ).toBe(true);
+  });
+
+  it("lets previews and dev use the fallback", () => {
+    expect(envSchema(false, false).safeParse(base).success).toBe(true);
+  });
+});
+
 describe("envSchema: CRON_SECRET for the daily billing job (spec 0004)", () => {
   it("is optional in dev, CI and preview", () => {
     const rest = { ...base, CRON_SECRET: undefined };
