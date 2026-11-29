@@ -41,7 +41,8 @@ export type GetRunError = { readonly code: "not_found" };
 
 /**
  * Two parallel writers can both see "no active run" and race to the partial unique
- * index (AC-3). The loser retries once (it then pauses the winner), then gives up.
+ * index (AC-3). The loser retries (each retry pauses the winner), up to 3 attempts in
+ * total, then gives up.
  */
 export const withActiveRetry = async <T>(
   run: () => Promise<T>,
@@ -292,7 +293,9 @@ export const startFrom = async (
 
 /**
  * One statement upsert guarded by ownership and `in_progress`. FOR SHARE makes a
- * concurrent `complete` wait, so an answer never lands in a completed run.
+ * concurrent `complete` wait, so an answer never lands in a completed run. The second
+ * statement bumps `answers_version` under the run's row lock, so every saved answer, in
+ * whatever order concurrent saves commit, invalidates scores computed before it.
  */
 export const saveAnswer = async (
   userId: string,
@@ -315,7 +318,7 @@ export const saveAnswer = async (
       RETURNING question_id
     `),
     db.execute(sql`
-      UPDATE tool_run SET updated_at = now()
+      UPDATE tool_run SET updated_at = now(), answers_version = answers_version + 1
       WHERE id = ${runId}::uuid AND user_id = ${userId}::uuid AND status = 'in_progress'
     `),
   ]);
@@ -324,19 +327,21 @@ export const saveAnswer = async (
   return ok({ questionId, source });
 };
 
-/** Completes a run only if its answers still match what the scores were computed from. */
+/**
+ * Completes a run only if its answers still match what the scores were computed from:
+ * `answersVersion` is `run.answersVersion` from the same `runs.get` that returned them.
+ */
 export const complete = async (
   userId: string,
   runId: string,
   scores: unknown,
-  answerCount: number,
-  lastAnswerAt: string | null,
+  answersVersion: number,
   facts: readonly RunFactEntry[] = [],
 ): Promise<Result<RunRow, CompleteError>> => {
   const [, , , , runRows] = await db.batch([
-    // Lock first: a concurrent saveAnswer holds FOR SHARE. The fingerprint check below
-    // must run in a snapshot taken after that answer committed, which a plain UPDATE
-    // that merely waits on the row lock would not do (its subquery keeps the old snapshot).
+    // Lock first: a concurrent saveAnswer holds FOR SHARE and bumps answers_version.
+    // FOR UPDATE makes this batch wait for that answer to commit (and then see the new
+    // version), or makes the answer wait for this batch (and then find the run completed).
     db.execute(sql`
       SELECT id FROM tool_run
       WHERE id = ${runId}::uuid AND user_id = ${userId}::uuid AND status = 'in_progress'
@@ -347,8 +352,7 @@ export const complete = async (
       SET status = 'completed', scores = ${JSON.stringify(scores)}::jsonb,
           completed_at = now(), updated_at = now()
       WHERE id = ${runId}::uuid AND user_id = ${userId}::uuid AND status = 'in_progress'
-        AND (SELECT ROW(count(*), max(updated_at)) FROM tool_run_answer WHERE run_id = ${runId}::uuid)
-            IS NOT DISTINCT FROM ROW(${answerCount}::bigint, ${lastAnswerAt}::timestamptz)
+        AND answers_version = ${answersVersion}
     `),
     db.execute(sql`
       INSERT INTO report (id, run_id)

@@ -167,7 +167,7 @@ A **paused run on an old tool version** can't be resumed, because the card flow 
 | resume and restart cards | tool name, price | `getTool(runQuote.toolId)`: `name`, `creditPrice` |
 | approval card | available balance | `credits.getSummary` (spec 0004) |
 | card | question view, progress | `nextQuestion`, `progress` over the run's answers (spec 0005 `_kit`) |
-| completion | scores, fingerprint | `scoreRun` (spec 0005 AC-16) |
+| completion | scores, answers version | `scoreRun` (spec 0005 AC-16); `answersVersion` from the same `runs.get` |
 | run state note | active and paused runs, progress, hold | `runs.getActive` (one batch) |
 | run state note | last 5 completed runs and report status | existing `reports.listForConversation`, first 5 completed |
 | handleTurn | `metered` | AI path, not an approval continuation, and no `in_progress` run at turn start (from the same `getActive` read) |

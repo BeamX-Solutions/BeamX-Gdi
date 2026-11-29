@@ -179,7 +179,7 @@ export const evalDeps = (
     ownerOf: async () => ok(EVAL_USER),
     getRun: async (_o, runId) =>
       ok({
-        run: runRow(runId, "in_progress"),
+        run: { ...runRow(runId, "in_progress"), answersVersion: 0 },
         answers: [...(world.answers ?? [])],
       }),
     complete: async () => ok({}),

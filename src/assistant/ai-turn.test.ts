@@ -201,7 +201,7 @@ const fakeDeps = (
   ownerOf: async () => ok(USER),
   getRun: async () =>
     ok({
-      run: runRow(),
+      run: { ...runRow(), answersVersion: 0 },
       answers: [...(world.answers ?? [])],
     }),
   complete: async (_o, runId) => {
