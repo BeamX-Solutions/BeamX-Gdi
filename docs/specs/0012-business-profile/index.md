@@ -1,7 +1,7 @@
 # 0012. Shared business profile
 
 **Date**: 2026-11-26
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
