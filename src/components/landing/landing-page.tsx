@@ -30,6 +30,13 @@ import { ProductPreview } from "./product-preview";
 /** Where Start free goes: the empty chat, which works with no session (AC-4). */
 export const START_HREF = "/new";
 
+/**
+ * Links into the chat do not prefetch (AC-8). Prefetching `/new` pulls in the whole chat
+ * bundle (the markdown renderer, the AI SDK, Zod), about 1 MB, while the landing page is
+ * still loading. The chat loads on tap instead.
+ */
+const CHAT_LINK_PREFETCH = false;
+
 /** Each tool's icon; an unknown tool gets the sparkles. */
 const TOOL_ICONS: Readonly<Record<string, LucideIcon>> = {
   stellar: LightbulbIcon,
@@ -42,7 +49,7 @@ const container = "mx-auto w-full max-w-6xl px-4 md:px-6";
 function StartButton({ label = HERO.cta }: { readonly label?: string }) {
   return (
     <Button asChild size="lg" className="text-base">
-      <Link href={START_HREF}>
+      <Link href={START_HREF} prefetch={CHAT_LINK_PREFETCH}>
         {label}
         <ArrowRightIcon aria-hidden />
       </Link>
@@ -195,7 +202,7 @@ export function LandingCall({ privacyHref }: { readonly privacyHref: string }) {
             variant="secondary"
             className="shrink-0 self-start text-base md:self-center"
           >
-            <Link href={START_HREF}>
+            <Link href={START_HREF} prefetch={CHAT_LINK_PREFETCH}>
               {CALL_SECTION.cta}
               <ArrowRightIcon aria-hidden />
             </Link>
@@ -296,7 +303,9 @@ export function LandingPage({
     <div className="flex min-h-dvh flex-col">
       <Header>
         <Button asChild variant="outline">
-          <Link href={SIGN_IN_HREF}>Sign in</Link>
+          <Link href={SIGN_IN_HREF} prefetch={CHAT_LINK_PREFETCH}>
+            Sign in
+          </Link>
         </Button>
       </Header>
       <main className="flex-1">
