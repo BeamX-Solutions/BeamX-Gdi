@@ -26,6 +26,7 @@ describe("buildRunState", () => {
       active: {
         runId: "r1",
         toolId: "sample",
+        toolVersion: "2",
         answers: { stage: "selling" },
         latestShownId: "monthly_sales",
       },
@@ -41,12 +42,35 @@ describe("buildRunState", () => {
     expect(note).not.toContain("best_month");
   });
 
+  it("says an active run on an older tool version can't continue, with no questions", () => {
+    // Spec 0011 verify: a Beacon v1 run left in progress was described with v2's
+    // questions, so the model said "the next question is just below" and no card came.
+    const note = buildRunState({
+      ...base,
+      active: {
+        runId: "r1",
+        toolId: "sample",
+        toolVersion: "1",
+        answers: { stage: "selling" },
+        latestShownId: "monthly_sales",
+      },
+    });
+    expect(note).toContain(
+      "Active run: Sample (run r1), started on an older version of Sample, so it can't continue.",
+    );
+    expect(note).toContain("offer to stop it");
+    expect(note).not.toContain("Open question");
+    expect(note).not.toContain("questions answered");
+    expect(note).not.toContain("monthly_sales");
+  });
+
   it("falls back to the next question when the shown one is hidden", () => {
     const note = buildRunState({
       ...base,
       active: {
         runId: "r1",
         toolId: "sample",
+        toolVersion: "2",
         answers: { stage: "idea" },
         latestShownId: "monthly_sales",
       },

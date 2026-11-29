@@ -26,6 +26,8 @@ export type RunStateInput = {
   readonly active: {
     readonly runId: string;
     readonly toolId: string;
+    /** The version the run started on; another than the tool's current one can't go on. */
+    readonly toolVersion: string;
     readonly answers: Answers;
     /** The question id of the latest card shown for this run (the open card rule). */
     readonly latestShownId: string | null;
@@ -121,6 +123,12 @@ const activeLines = (
 ): readonly string[] => {
   const tool = input.getTool(active.toolId);
   if (!tool.ok) return [`Active run: ${active.toolId} (run ${active.runId}).`];
+  // The card flow refuses answers to a run on an older tool version (spec 0006), so
+  // listing today's questions would let the model promise a card that never comes.
+  if (tool.value.version !== active.toolVersion)
+    return [
+      `Active run: ${tool.value.name} (run ${active.runId}), started on an older version of ${tool.value.name}, so it can't continue. Do not ask its questions or say a card is coming. If the client wants to carry on, offer to stop it (stopRun, its held credits come back) and start a fresh run (startRun).`,
+    ];
   const visible = visibleQuestions(tool.value, active.answers);
   const answered = visible.filter((q) => active.answers[q.id] !== undefined);
   const open = openQuestion(tool.value, active.answers, active.latestShownId);
