@@ -17,7 +17,7 @@ _Steps derived from spec 0011 acceptance criteria. `/check verify` runs these; `
 - [ ] When it lands: header "Beacon", "Your five areas", "Critical flags" (only with critical flags), "Opportunities" (only with opportunity flags), then Executive Summary, Critical Priorities (Next 30 Days) when present, Strategic Recommendations, Growth Opportunities when present, Your Next Steps; nothing jumps → AC-8, AC-9
 - [ ] Flag lists show plain labels ("Cash crisis"), never codes (`CASH_CRISIS`) → AC-8
 - [ ] Open an older Beacon v1 report → it shows its original layout (What we found, rule sections, Talk to BeamX) → AC-3
-- [ ] A Beacon v1 run left in progress → "continue" starts a v2 run with the old answers offered on the prefill card → AC-4
+- [ ] A Beacon v1 run left in progress → "continue" gets "it started on an older version and can't continue", with no card promised; "yes" shows "Stop this run?", then "Start Beacon?" for a fresh v2 run at 150 credits → AC-4
 - [ ] A Stellar report shows the plain skeleton, no preview → AC-9
 - [ ] Refresh with a ready Beacon report → it still shows → AC-12
 - [ ] `/design`: "Generating, Beacon with its score preview", "Ready, Beacon" and "Ready, Beacon v1 (older report)" pass axe in both themes → AC-3, AC-8, AC-9
@@ -38,4 +38,4 @@ _Steps derived from spec 0011 acceptance criteria. `/check verify` runs these; `
 
 ## Acceptance criteria coverage
 
-- AC-1, AC-3: `report.test.ts` · AC-2: `scoring.test.ts`, `scoring.parity.test.ts` · AC-4: shared version change tests (spec 0005, 0006) · AC-5 to AC-8: `report.test.ts`, `fake-model.test.ts` · AC-9: `report-status.test.ts`, `report-panel-state.test.ts`, `report-payload.test.ts`, `/design` · AC-10: eval results · AC-11: shared runner tests (spec 0005), manual step above · AC-12: `beacon-flow.spec.ts` (fake and real model)
+- AC-1, AC-3: `report.test.ts` · AC-2: `scoring.test.ts`, `scoring.parity.test.ts` · AC-4: `run-state.test.ts` (the older version note), shared version change tests (spec 0005, 0006) · AC-5 to AC-8: `report.test.ts`, `fake-model.test.ts` · AC-9: `report-status.test.ts`, `report-panel-state.test.ts`, `report-payload.test.ts`, `/design` · AC-10: eval results · AC-11: shared runner tests (spec 0005), manual step above · AC-12: `beacon-flow.spec.ts` (fake and real model)

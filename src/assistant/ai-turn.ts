@@ -534,6 +534,7 @@ export const createAiTurn =
               : {
                   runId: active.run.id,
                   toolId: active.run.toolId,
+                  toolVersion: active.run.toolVersion,
                   answers: tool?.ok
                     ? answersFromRows(tool.value, active.answers)
                     : {},
