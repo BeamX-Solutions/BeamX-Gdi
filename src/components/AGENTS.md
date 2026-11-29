@@ -20,6 +20,7 @@ Shared UI for the whole workspace, built in spec [0003](../../docs/specs/0003-de
 | `legal/`        | The policy page body (`LegalDocumentView`), the "you agree to our Terms and Privacy notice" small print (`PolicyNotice`), the updated terms card (its Server Action comes in as a prop) and the `/design` gallery (spec 0017). Policy links open in a new tab so a chat or form is never lost   |
 | `profile/`      | The business profile page's list (`ProfileList`, edit with the real answer cards, remove) and its pure `profile-rows` (spec 0012)                                                                                                                                                               |
 | `fixtures/`     | Typed mock data for every state, used by `/design`, Vitest, and Playwright                                                                                                                                                                                                                      |
+| `landing/`      | The public landing page (spec 0018): `LandingPage` and its sections, server rendered; copy and the credit price line in `landing-copy.ts`, the product preview drawn with the real bubbles and report parts on `fixtures/landing.ts`                                                            |
 
 ## Conventions
 
@@ -30,6 +31,8 @@ Shared UI for the whole workspace, built in spec [0003](../../docs/specs/0003-de
 - One layout tree at a time: `useIsDesktop` picks desktop (rail, chat, resizable panel) or phone (drawer, sheet). Never render both and hide one with CSS.
 - Every tap target is at least 44 by 44px (inline text links are exempt). Animations must stop under reduced motion. The global rule in `globals.css` covers CSS animations and transitions only, so anything animated from JavaScript must check `prefers-reduced-motion` itself.
 - The live chat is `workspace/chat.tsx` (the `useChat` client, spec 0007); what the thread shows comes from the pure `chat-view.ts`, so thread rules (which card is live, busy and limit notices, Send again) get a Vitest case there.
+- A new chat starts at `/new`. `/` shows the workspace only to a visitor with a session cookie (otherwise the landing page), so a link that must open the chat points at `/new`; Sign in from outside the chat uses `SIGN_IN_HREF` (`/new?auth=sign-in`) from `auth/auth-link.ts`.
+- The landing page ships no chat code: it imports `Message` and `MessageContent` from `ai-elements/message-bubble.tsx` (no `"use client"`, no markdown renderer), never `message.tsx`, and its links into the chat set `prefetch={false}` so they do not pull the chat bundle.
 - The thread owns the only polite live region (`announce.ts`); do not add another.
 - The report panel draws a tool's `preview` blocks (spec 0011) above the skeleton or error card, and POSTs once per pending report and once per new `partial` state (`claimKey`, spec 0013). The preview uses `data-testid="report-preview"`, the ready report `report-view`.
 - A text answer card may be `multiline` (a text area) or `optional` (a Skip button that saves `""`, shown as "Skipped"); the chat part schema in `assistant/part-schemas.ts` must list any new question view field, since `z.object` drops unknown keys.

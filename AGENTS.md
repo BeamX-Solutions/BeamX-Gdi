@@ -61,6 +61,8 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title/` (`index.md` + `rationa
 - Conventional commit messages (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`).
 - Tests come with each feature: Vitest unit tests for pure logic, parity tests against original tool fixtures, Playwright for key flows.
 - Design system: build all UI to `DESIGN.md` (spec 0003); token values live in `src/app/globals.css`. Style only with tokens, never raw colors (`pnpm check:colors` enforces it).
+- `src/proxy.ts` (Next 16's middleware) runs on `/` only: with no Better Auth session cookie it rewrites to the static landing page at `/welcome`. It reads the cookie name only, never the DB or the session, and imports nothing from `src/auth/`, so keep it tiny.
+- A static page that needs a time based value (like the footer year) reads it through a `"use cache"` function with `cacheLife` (see `src/app/welcome/page.tsx`), never `new Date()` in the page itself, so the page stays prerendered.
 
 ## Tooling
 
