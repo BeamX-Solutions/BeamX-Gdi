@@ -33,6 +33,21 @@ describe("messages (AC-1, AC-8, AC-10)", () => {
     expect(page.messages[1]?.role).toBe("assistant");
   });
 
+  it("a repeated id in one batch keeps its last entry instead of failing the batch", async () => {
+    const u = await t.guest();
+    const conv = await conversations.create(u);
+    const id = newId();
+    const written = unwrap(
+      await messages.append(u, conv.id, [
+        { id, role: "user", parts: text("first") },
+        { id, role: "user", parts: text("last") },
+      ]),
+    );
+    expect(written).toBe(1);
+    const page = unwrap(await messages.listRecent(u, conv.id));
+    expect(page.messages.map((m) => m.parts)).toEqual([text("last")]);
+  });
+
   it("an id from another conversation is never touched", async () => {
     const u = await t.guest();
     const a = await conversations.create(u);

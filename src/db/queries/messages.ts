@@ -1,6 +1,7 @@
 import { and, desc, eq, lt, sql, type SQL } from "drizzle-orm";
 import { db } from "../client";
 import { conversation, message } from "../schema";
+import { decodeCursor, dedupeById, encodeCursor } from "./codecs";
 import { err, ok, type Result } from "@/lib/result";
 
 export type NewMessage = {
@@ -15,14 +16,6 @@ export type ListError =
   { readonly code: "not_found" } | { readonly code: "invalid_cursor" };
 
 export const DEFAULT_PAGE = 100;
-
-export const encodeCursor = (seq: number): string =>
-  Buffer.from(String(seq)).toString("base64url");
-
-export const decodeCursor = (cursor: string): number | null => {
-  const n = Number(Buffer.from(cursor, "base64url").toString());
-  return Number.isSafeInteger(n) && n > 0 ? n : null;
-};
 
 /** Newest first, one extra row to learn whether an older page exists. */
 export const pageQuery = (
@@ -71,7 +64,8 @@ export const clampLimit = (limit: number | undefined) =>
 
 /**
  * One batch: the first statement is the ownership signal (zero rows = not_found),
- * the second upserts the messages, joined to the owned conversation.
+ * the second upserts the messages, joined to the owned conversation. A repeated id in
+ * `messages` keeps its last entry.
  */
 export const append = async (
   userId: string,
@@ -95,7 +89,7 @@ export const append = async (
   }
 
   const values = sql.join(
-    messages.map(
+    dedupeById(messages).map(
       (m) =>
         sql`(${m.id}::uuid, ${m.role}::message_role, ${JSON.stringify(m.parts)}::jsonb, ${m.metadata === undefined ? null : JSON.stringify(m.metadata)}::jsonb)`,
     ),

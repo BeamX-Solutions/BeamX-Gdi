@@ -53,12 +53,6 @@ export const toAnswers = (
  * The latest raw `updated_at`. Postgres prints timestamps of one session in one offset
  * and drops trailing zeros in the fraction, so the strings sort like the instants.
  */
-const latest = (rows: readonly StoredAnswer[]): string | null =>
-  rows.reduce<string | null>(
-    (max, row) => (max === null || row.updatedAt > max ? row.updatedAt : max),
-    null,
-  );
-
 export type ScoreRunError =
   | StoredDataInvalid
   | ScoreError
@@ -73,8 +67,6 @@ export type RunFact = {
 
 export type ScoredRun = {
   readonly scores: unknown;
-  readonly answerCount: number;
-  readonly lastAnswerAt: string | null;
   /** Visible answers of linked questions, mapped by `toFact`; nulls left out. */
   readonly facts: readonly RunFact[];
 };
@@ -94,9 +86,8 @@ export const runFacts = (
   });
 
 /**
- * Scores a run from its stored answer rows (spec 0005, AC-16). The count and latest
- * `updated_at` come from all stored rows (hidden ones too), as `runs.complete`
- * compares them; the scores come from the visible answers only.
+ * Scores a run from its stored answer rows (spec 0005, AC-16), visible answers only.
+ * Whether the answers changed since is `runs.complete`'s check (`answers_version`).
  */
 export const scoreRun = (
   tool: Pick<ToolModule, "questions" | "score" | "scoresSchema">,
@@ -121,8 +112,6 @@ export const scoreRun = (
   }
   return ok({
     scores: scores.data,
-    answerCount: rows.length,
-    lastAnswerAt: latest(rows),
     facts: runFacts(tool, answers.value),
   });
 };

@@ -44,7 +44,11 @@ export type StepDeps = {
     runId: string,
   ) => Promise<
     Result<
-      { readonly run: TurnRun; readonly answers: readonly StoredAnswer[] },
+      {
+        /** `answersVersion` goes back to `complete` with scores from these answers. */
+        readonly run: TurnRun & { readonly answersVersion: number };
+        readonly answers: readonly StoredAnswer[];
+      },
       NotFound
     >
   >;
@@ -52,8 +56,7 @@ export type StepDeps = {
     ownerId: string,
     runId: string,
     scores: unknown,
-    answerCount: number,
-    lastAnswerAt: string | null,
+    answersVersion: number,
     /** The run's profile facts, written in the completion batch (spec 0012). */
     facts?: readonly RunFact[],
   ) => Promise<Result<unknown, CompleteError>>;
@@ -138,8 +141,7 @@ export const completeRun = async (
       id,
       runId,
       scored.value.scores,
-      scored.value.answerCount,
-      scored.value.lastAnswerAt,
+      read.value.run.answersVersion,
       scored.value.facts,
     ),
   );

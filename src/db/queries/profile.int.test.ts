@@ -25,14 +25,9 @@ const completedWith = async (
   await fundRun(u, run.id);
   for (const [q, [value, source]] of Object.entries(answers))
     unwrap(await runs.saveAnswer(u, run.id, q, value, source));
-  const saved = unwrap(await runs.get(u, run.id)).answers;
-  const last =
-    saved
-      .map((a) => a.updatedAt)
-      .sort()
-      .at(-1) ?? null;
+  const { run: saved } = unwrap(await runs.get(u, run.id));
   unwrap(
-    await runs.complete(u, run.id, { total: 1 }, saved.length, last, facts),
+    await runs.complete(u, run.id, { total: 1 }, saved.answersVersion, facts),
   );
   return run;
 };
@@ -97,8 +92,8 @@ describe("profile writes at completion (AC-5)", () => {
     const conv = await conversations.create(u);
     const { run } = unwrap(await runs.start(u, conv.id, "beacon", "2"));
     unwrap(await runs.saveAnswer(u, run.id, "business_name", "Ada", "client"));
-    // A stale fingerprint: the completion is refused, so the profile stays empty.
-    const result = await runs.complete(u, run.id, { total: 1 }, 99, null, [
+    // A stale answers version: the completion is refused, so the profile stays empty.
+    const result = await runs.complete(u, run.id, { total: 1 }, 99, [
       { key: "business_name", questionId: "business_name", value: "Ada" },
     ]);
     expect(result.ok).toBe(false);

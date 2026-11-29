@@ -3,9 +3,9 @@ import { z } from "zod";
 import { db } from "../client";
 import { newId } from "../id";
 import { conversation, toolRun } from "../schema";
+import { decodeCursor, decodeListCursor, encodeListCursor } from "./codecs";
 import {
   clampLimit,
-  decodeCursor,
   pageQuery,
   toPage,
   typedUserCountSince,
@@ -128,26 +128,6 @@ export const turnContext = async (
     },
     created: inserted.rows.length > 0,
   });
-};
-
-const encodeListCursor = (c: { lastMessageAt: string; id: string }) =>
-  Buffer.from(JSON.stringify([c.lastMessageAt, c.id])).toString("base64url");
-
-const decodeListCursor = (cursor: string): [string, string] | null => {
-  try {
-    const parsed: unknown = JSON.parse(
-      Buffer.from(cursor, "base64url").toString(),
-    );
-    if (
-      Array.isArray(parsed) &&
-      typeof parsed[0] === "string" &&
-      typeof parsed[1] === "string"
-    )
-      return [parsed[0], parsed[1]];
-    return null;
-  } catch {
-    return null;
-  }
 };
 
 /** Newest activity first. Keyset pagination on (last_message_at, id). */

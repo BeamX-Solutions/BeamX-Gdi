@@ -58,4 +58,24 @@ describe("conversations.history (feature #14)", () => {
       error: { code: "invalid_cursor" },
     });
   });
+
+  it("refuses a well formed cursor holding a bad timestamp or id, instead of throwing", async () => {
+    const u = await t.guest();
+    const forge = (value: unknown) =>
+      Buffer.from(JSON.stringify(value)).toString("base64url");
+    for (const cursor of [
+      forge(["not a date", "0196b4a0-0000-7000-8000-000000000000"]),
+      forge(["2026-02-31 10:00:00+00", "0196b4a0-0000-7000-8000-000000000000"]),
+      forge(["2026-11-20 10:00:00+00", "not-a-uuid"]),
+    ]) {
+      expect(await conversations.history(u, { cursor })).toEqual({
+        ok: false,
+        error: { code: "invalid_cursor" },
+      });
+      expect(await conversations.list(u, { cursor })).toEqual({
+        ok: false,
+        error: { code: "invalid_cursor" },
+      });
+    }
+  });
 });

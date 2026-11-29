@@ -50,8 +50,8 @@ describe("toAnswers", () => {
 });
 
 describe("scoreRun (AC-16)", () => {
-  it("scores visible answers, but counts every stored row", () => {
-    // monthly_sales is hidden (stage is idea): ignored by scoring, still counted.
+  it("scores visible answers only", () => {
+    // monthly_sales is hidden (stage is idea): ignored by scoring.
     const rows = [
       ...complete,
       row("monthly_sales", 900, "2026-11-20 10:00:02+00"),
@@ -60,18 +60,9 @@ describe("scoreRun (AC-16)", () => {
       ok: true,
       value: {
         scores: { points: 4 },
-        answerCount: 5,
-        lastAnswerAt: "2026-11-20 10:00:02+00",
         facts: [],
       },
     });
-  });
-
-  it("takes the latest raw updated_at string, fractions included", () => {
-    const result = scoreRun(sampleTool, complete);
-    expect(result.ok && result.value.lastAnswerAt).toBe(
-      "2026-11-20 10:00:01.5+00",
-    );
   });
 
   it("returns incomplete with the missing visible ids", () => {

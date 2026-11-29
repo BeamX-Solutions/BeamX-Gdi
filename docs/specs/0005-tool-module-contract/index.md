@@ -29,7 +29,7 @@ Every BeamX tool (Stellar, Beacon, Beacon Pro, Luna) becomes one folder under `s
 - **AC-12**: Every AI call the runner makes writes one `ai_usage` row (`purpose` `report`, idempotent `callKey` `report:<runId>:<attempt>:<phaseKey>:<try>`, cost from `src/lib/ai-cost.ts`), including failed and repair calls that returned usage. The row carries the run owner's `userId` and the `runId`. Before each phase, the runner calls `checkSpendCap(userId)`, which returns `Result<void, { code: "spend_cap" }>`. A refusal fails the attempt with kind `spend_cap` and makes no AI call. A call that throws without usage (a timeout or abort) records nothing; that gap is accepted.
 - **AC-13**: A stored run is read with the reader for its `tool_version`: the current module when the versions match, otherwise the module's `readers[version]`. A stored answer, score or content that fails its schema returns `stored_data_invalid`, which the panel shows as a friendly error card (no retry).
 - **AC-15**: A POST on a stale `generating` report whose `attempts` is already 3 calls `reports.failStale`. In one statement, that marks the report failed with kind `timeout` and releases the hold (spec 0004, AC-5). The client sees the exhausted card, and the credits are never stuck.
-- **AC-16**: `scoreRun(tool, answerRows)` (pure, in `_kit`) parses each stored answer with `parseAnswer`, keeps the visible ones, scores them, and parses the result with `scoresSchema`. It returns `{ scores, answerCount, lastAnswerAt }`, with the count and the raw latest `updated_at` string taken from all stored rows, as `runs.complete` compares them. An unparseable stored answer returns `stored_data_invalid`, and a missing visible answer returns `incomplete`.
+- **AC-16**: `scoreRun(tool, answerRows)` (pure, in `_kit`) parses each stored answer with `parseAnswer`, keeps the visible ones, scores them, and parses the result with `scoresSchema`. It returns `{ scores, facts }`. Whether the answers changed since is `runs.complete`'s check, on the `answersVersion` of the same `runs.get` (spec 0002; this replaced a returned answer count and latest `updated_at`). An unparseable stored answer returns `stored_data_invalid`, and a missing visible answer returns `incomplete`.
 - **AC-14**: Tools never name a model id. Each phase names a model role (`report`), and the runner resolves it through `src/assistant/models.ts`. A tool folder imports nothing from `assistant/`, `db/`, `app/` or another tool folder (only `tools/_contract.ts`, `tools/_kit/`, `zod` and `@/lib/result`), and an ESLint `no-restricted-imports` rule enforces this.
 
 ## Decision
@@ -222,7 +222,7 @@ The POST route sets `export const maxDuration = 800` (Vercel Pro limit, so the f
 | runner | `attempt` | the claimed report row's `attempts` |
 | GET | `phases[].done` | phase key present in `report.content` |
 | GET | `phases[].label`, total | the reader for the run's `tool_version` (phases come from the current module; old versions show `ready` only) |
-| runs.complete (#7 calls it) | `scores`, `answerCount`, `lastAnswerAt` | `scoreRun(tool, runs.get answer rows)` (AC-16) |
+| runs.complete (#7 calls it) | `scores`, `answersVersion` | `scores` from `scoreRun(tool, runs.get answer rows)` (AC-16); `answersVersion` from the same `runs.get` run row |
 | runner | run owner | `runs.ownerOf(runId)` inside `after()` |
 | Stellar scoring | blocker text in `actionItems` | first 80 characters of `speed_detail`, read only when `speed` is `almost` |
 | Stellar `toView` | `score_header` score, max, verdict | ported `score` out of `max` 100; level green → `good`, yellow → `caution`, red → `risk` |
@@ -270,7 +270,7 @@ The POST route sets `export const maxDuration = 800` (Vercel Pro limit, so the f
 - Version changed: a funded run stored with an old version; POST returns `409 version_changed`, and `attempts` and the hold are unchanged, verifies **AC-7**
 - Overlap: the runner's attempt is reclaimed between phases; the old runner stops before its next phase (mock call count), verifies **AC-7**, **AC-12**
 - Crash: the mock model throws a non provider error; the report ends `failed` with `unknown`, never stuck `generating`, verifies **AC-9**
-- scoreRun: hidden answers are ignored in scores but counted in `answerCount`; a corrupt stored value gives `stored_data_invalid`, verifies **AC-16**
+- scoreRun: hidden answers are ignored in scores; a corrupt stored value gives `stored_data_invalid`, verifies **AC-16**
 - Panel (Playwright on `/design` fixtures plus axe): the generating, failed with retry, exhausted and ready states, verifies **AC-11**
 
 ## Build plan

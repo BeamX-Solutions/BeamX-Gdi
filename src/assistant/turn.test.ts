@@ -72,6 +72,7 @@ const fakeDeps = (over: Partial<TurnDeps> = {}) => {
           toolId: "sample",
           toolVersion: "2",
           status: "in_progress",
+          answersVersion: 0,
         },
         answers: [...ALL_BUT_TEAM, row("team_size", 2, 4)],
       }),
