@@ -6,7 +6,8 @@ import { Header } from "@/components/workspace/header";
 /**
  * A policy page (spec 0017, AC-1): the typed content from `src/legal/`, with its "Last
  * updated" date and version, in the workspace's look. Static: it reads no session, so it
- * prerenders.
+ * prerenders. That is why the header link says "Back to BeamX", not "Back to chat": `/` is
+ * the chat for a signed in user and the landing page for a visitor.
  */
 export function LegalDocumentView({
   document,
@@ -23,7 +24,7 @@ export function LegalDocumentView({
           href="/"
           className="inline-flex min-h-11 items-center px-2 text-sm font-medium underline-offset-4 hover:underline"
         >
-          Back to chat
+          Back to BeamX
         </Link>
       </Header>
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-6 md:py-10">
