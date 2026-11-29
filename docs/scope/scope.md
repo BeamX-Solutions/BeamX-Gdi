@@ -33,7 +33,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 16 | Book a consultation | Slice 5 | in-progress |
 | 17 | File upload | Slice 6 | planned |
 | 18 | Privacy, terms & consent | Launch | done |
-| 19 | Public landing page & SEO | Launch | in-progress |
+| 19 | Public landing page & SEO | Launch | done |
 
 ## Foundations
 
@@ -295,7 +295,7 @@ spec [0017](../specs/0017-privacy-terms-consent/index.md) (engineer picks 2026-1
 - [x] Verify it: `/check verify privacy, terms & consent`
 - [x] Test it: `/test privacy, terms & consent` · merged in #37, CI integration tests green
 
-### 19. Public landing page & SEO · in-progress
+### 19. Public landing page & SEO · done
 A public page that explains the workspace and starts a guest chat. It has proper metadata, a sitemap, and social cards so it can be found and shared.
 **Done when:** the page renders server side with metadata and social cards, and its main button opens a guest chat.
 spec [0018](../specs/0018-landing-page-seo/index.md) (engineer picks 2026-11-28)

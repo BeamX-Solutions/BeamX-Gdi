@@ -1,7 +1,7 @@
 # 0018. Public landing page and SEO
 
 **Date**: 2026-11-28
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
