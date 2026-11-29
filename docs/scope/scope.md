@@ -23,7 +23,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 22 | Credits & billing | Slice 1 | done |
 | 21 | Abuse & AI cost guards | Slice 1 | done |
 | 8 | Accounts & sign up to save | Slice 2 | in-progress |
-| 9 | Shared business profile | Slice 2 | in-progress |
+| 9 | Shared business profile | Slice 2 | done |
 | 10 | Beacon health check in chat | Slice 3 | done |
 | 11 | Beacon becomes the Claude advisory | Slice 3 | in-progress |
 | 12 | Luna marketing plan in chat | Slice 3 | in-progress |
@@ -174,7 +174,7 @@ spec [0009](../specs/0009-accounts-sign-up/index.md) · code in `src/auth`, `src
 - [x] Verify it: `/check verify accounts & sign up to save`
 - [x] Test it: `/test accounts & sign up to save`
 
-### 9. Shared business profile · in-progress
+### 9. Shared business profile · done
 One profile (name, industry, size, location, goals, and so on) built from answers across tools, so the client never answers the same question twice. They can view and edit it.
 **Done when:** after one tool run, a second tool skips the questions the profile already answers, and the client can edit the profile.
 Design note (spec 0012): "skips" means the known facts arrive on the prefill card for a one tap confirm, and a fact crosses tools only when it maps exactly onto the new question's options.
@@ -185,7 +185,7 @@ spec [0012](../specs/0012-business-profile/index.md) (recommended picks, written
   - [x] Fact catalog, question mappings and round trip test (AC-1 to AC-4, AC-12)
   - [x] Profile facts on the prefill card (AC-6, AC-7)
   - [x] `/profile` page with edit and remove, and the end to end flow (AC-8, AC-9)
-- [ ] Verify it: `/check verify shared business profile`
+- [x] Verify it: `/check verify shared business profile`
 
 ## Slice 3: The other tools
 
