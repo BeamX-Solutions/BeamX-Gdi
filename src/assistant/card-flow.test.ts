@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { luna } from "@/tools/luna";
 import { sampleTool } from "@/tools/test-tools/sample";
 import {
   afterSave,
@@ -138,6 +139,22 @@ describe("questionPart", () => {
         note: "Try again",
       },
     });
+  });
+
+  // Spec 0013, AC-2: the card needs these to draw a text area and a Skip button.
+  it("keeps multiline and optional on a text card's view", () => {
+    const viewOf = (id: string) => {
+      const question = luna.questions.find((q) => q.id === id)!;
+      const part = questionPart(luna, RUN, {}, question);
+      if (part.type !== "data-question") throw new Error("not a card");
+      return part.data.view;
+    };
+    const website = viewOf("business-website");
+    expect(website).toMatchObject({ optional: true });
+    expect(website).not.toHaveProperty("multiline");
+    const pains = viewOf("customer-pain-points");
+    expect(pains).toMatchObject({ multiline: true, maxLength: 1000 });
+    expect(pains).not.toHaveProperty("optional");
   });
 });
 

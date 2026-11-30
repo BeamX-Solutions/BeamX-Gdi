@@ -162,6 +162,12 @@ const toView = (question: ToolQuestion) => {
         ...(question.maxLength === undefined
           ? {}
           : { maxLength: question.maxLength }),
+        ...(question.multiline === undefined
+          ? {}
+          : { multiline: question.multiline }),
+        ...(question.optional === undefined
+          ? {}
+          : { optional: question.optional }),
         ...(question.minValue === undefined
           ? {}
           : { minValue: question.minValue }),
