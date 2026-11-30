@@ -25,7 +25,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 8 | Accounts & sign up to save | Slice 2 | in-progress |
 | 9 | Shared business profile | Slice 2 | done |
 | 10 | Beacon health check in chat | Slice 3 | done |
-| 11 | Beacon becomes the Claude advisory | Slice 3 | in-progress |
+| 11 | Beacon becomes the Claude advisory | Slice 3 | done |
 | 12 | Luna marketing plan in chat | Slice 3 | in-progress |
 | 13 | Ask about your results | Slice 4 | in-progress |
 | 14 | Chat & report history | Slice 4 | in-progress |
@@ -201,7 +201,7 @@ spec [0010](../specs/0010-beacon-health-check/index.md)
   - [x] Thread end to end: Playwright flow, a real model run, and the assistant eval results (AC-12, AC-13)
 - [x] Verify it: `/check verify beacon health check in chat` · core flow verified 2026-11-24; real model steps (AC-7, AC-8) and the report failure path (AC-12) skipped, Anthropic API out of credit; see verify.md
 
-### 11. Beacon becomes the Claude advisory · in-progress
+### 11. Beacon becomes the Claude advisory · done
 Decided 2026-11-26: there is one health check, and it is the premium one. The old rule based Beacon is scrapped and the standalone Beacon Pro's full Claude advisory ships under the name Beacon (v2), at 150 credits, so prices rise Stellar (30), Beacon (150), Luna (500). The score shows at once and the advisory lands when Claude finishes; older v1 reports keep opening.
 **Done when:** a client gets a Beacon score with its five areas and flags straight away, then the full advisory in the panel; older Beacon reports still open; Beacon costs 150 credits.
 spec [0011](../specs/0011-beacon-advisory/index.md)
@@ -210,7 +210,7 @@ spec [0011](../specs/0011-beacon-advisory/index.md)
   - [x] The advisory phase, check, view and score preview (AC-5 to AC-9)
   - [x] Beacon v2 at 150, v1 reader, rule advisory removed (AC-1 to AC-4)
   - [x] Assistant eval and the end to end thread (AC-10 to AC-12)
-- [ ] Verify it: `/check verify beacon becomes the claude advisory`
+- [x] Verify it: `/check verify beacon becomes the claude advisory` · verified 2026-11-29: all 12 AC met (v1 report, v1 run left in progress on real Claude, three failures and the refund driven in the app); see verify.md
 
 ### 12. Luna marketing plan in chat · in-progress
 Run Luna's long questionnaire (50 questions: 12 about the business, 38 across 9 marketing areas) in chat without wearing the client out. Progress is shown, the client can stop and resume, and the plan is generated at the end. Luna has no scoring: the plan is written by Claude in five phases in a row, which won't fit in one request, so each finished phase is saved and a failure resumes from the phase that broke.

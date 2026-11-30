@@ -1,7 +1,7 @@
 # 0011. Beacon becomes the Claude advisory
 
 **Date**: 2026-11-26
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
