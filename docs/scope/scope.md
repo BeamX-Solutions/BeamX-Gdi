@@ -26,7 +26,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 9 | Shared business profile | Slice 2 | done |
 | 10 | Beacon health check in chat | Slice 3 | done |
 | 11 | Beacon becomes the Claude advisory | Slice 3 | done |
-| 12 | Luna marketing plan in chat | Slice 3 | in-progress |
+| 12 | Luna marketing plan in chat | Slice 3 | done |
 | 13 | Ask about your results | Slice 4 | in-progress |
 | 14 | Chat & report history | Slice 4 | in-progress |
 | 15 | Report PDF & email | Slice 5 | in-progress |
@@ -212,7 +212,7 @@ spec [0011](../specs/0011-beacon-advisory/index.md)
   - [x] Assistant eval and the end to end thread (AC-10 to AC-12)
 - [x] Verify it: `/check verify beacon becomes the claude advisory` · verified 2026-11-29: all 12 AC met (v1 report, v1 run left in progress on real Claude, three failures and the refund driven in the app); see verify.md
 
-### 12. Luna marketing plan in chat · in-progress
+### 12. Luna marketing plan in chat · done
 Run Luna's long questionnaire (50 questions: 12 about the business, 38 across 9 marketing areas) in chat without wearing the client out. Progress is shown, the client can stop and resume, and the plan is generated at the end. Luna has no scoring: the plan is written by Claude in five phases in a row, which won't fit in one request, so each finished phase is saved and a failure resumes from the phase that broke.
 Design note (spec 0001, 2026-11-22): the app runs on Vercel Hobby (300 seconds per function call), so the plan runs one phase per call, chained on the server, the way the standalone Luna already runs on Hobby; spec 0005's AC-7 changes with it.
 **Done when:** a client can pause midway, come back, finish, and get the full marketing plan in the panel, and a plan that fails partway resumes from the failed phase.
@@ -225,7 +225,7 @@ spec [0013](../specs/0013-luna-marketing-plan/index.md) (recommended picks, writ
   - [x] Luna questions, cards, progress by square (AC-1 to AC-4)
   - [x] The five phases and the plan view (AC-5, AC-11)
   - [x] Profile links, eval, end to end with leaving midway (AC-12, AC-13)
-- [ ] Verify it: `/check verify luna marketing plan in chat`
+- [x] Verify it: `/check verify luna marketing plan in chat` · verified 2026-12-01: every AC met; AC-2 failed on 2026-11-30 (no text area, no Skip), fixed in #50 and rechecked; real Claude run end to end; see verify.md
 
 ## Slice 4: Conversation around results
 

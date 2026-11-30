@@ -1,4 +1,4 @@
-# Verify: Luna marketing plan in chat · spec 0013 · updated 2026-11-30
+# Verify: Luna marketing plan in chat · spec 0013 · updated 2026-12-01
 
 _Steps derived from spec 0013 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
 
@@ -10,6 +10,13 @@ _Steps derived from spec 0013 acceptance criteria. `/check verify` runs these; `
 - Migration `0006_report_partial` is applied to the dev branch.
 - Not run locally on a throwaway branch: the `partial reports` cases in `report-phases.int.test.ts` (no Neon API key here). CI runs them.
 - Not yet run in the browser with real models: the whole flow end to end. Run it once `api.vercel.com` is reachable (start `pnpm start` without `E2E_FAKE_AI`, then `npx playwright test e2e/luna-flow.spec.ts --project=desktop-light`).
+
+## Rechecked by `/check verify` (2026-12-01) · PASS
+
+- On `main` after #50 (`b8f0400`): `pnpm test` 99 files, 1290 passed; the build passed.
+- AC-2 in the browser (fake model, desktop light and phone dark): the website card shows Skip; a tap saves `""` (read from `tool_run_answer`) and the thread shows "Skipped". The 7 long text questions in the first two squares show a text area, and a two line answer is saved with its line break; business name stays a one line input. axe found nothing on either card. The run then went on to all 50 answers and a ready plan (one attempt).
+- `luna-flow.spec.ts` passed again on desktop light and phone dark.
+- Still not checked at run time: the phase token budgets (no test asserts them).
 
 ## Recorded by `/check verify` (2026-11-30) · FAIL on AC-2
 
@@ -25,7 +32,7 @@ _Steps derived from spec 0013 acceptance criteria. `/check verify` runs these; `
 
 - [x] "I need a marketing plan for my restaurant" → "Start Luna?" with "This uses 500 credits." → AC-1, AC-13
 - [x] Cards show "Your business · Area 1 of 10 · Question 4 of 12", then "<square> · Area n of 10 · Question i of k" → AC-3
-- [ ] Long text questions show a text area; the website card has Skip, and a skipped answer shows "Skipped" → AC-2
+- [x] Long text questions show a text area; the website card has Skip, and a skipped answer shows "Skipped" → AC-2
 - [x] Leave the chat after a few squares and come back → the open card waits; nothing answered is asked again → AC-4
 - [x] After the last card the panel ticks one step at a time ("Studying your business" … "Preparing your templates and ROI") → AC-6, AC-8
 - [x] Close the tab after two steps, reopen the chat → the plan continues from step three → AC-9
