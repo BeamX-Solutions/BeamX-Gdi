@@ -12,6 +12,8 @@ import type { StoredAnswer, ToolModule } from "@/tools/registry";
 import { sampleTool } from "@/tools/test-tools/sample";
 import {
   AI_REPLIES,
+  ANSWER_OWED,
+  answerOwed,
   createAiTurn,
   INSTRUCTIONS_MESSAGE,
   sumUsage,
@@ -1089,6 +1091,58 @@ describe("prompt layout (AC-13)", () => {
     expect(JSON.stringify(b?.tools).indexOf("startRun")).toBeLessThan(
       JSON.stringify(b?.tools).indexOf("saveAnswer"),
     );
+  });
+});
+
+// Spec 0014, AC-5 with spec 0016: with thinking on, the model can draft its answer in
+// its thinking, show the strategy call card, and then take the answer as given.
+describe("an answer owed after the strategy call card", () => {
+  const step = (text: string, ...tools: string[]) => ({
+    text,
+    toolCalls: tools.map((toolName) => ({ toolName })),
+  });
+
+  it("is owed only when the card was shown and no step wrote text", () => {
+    expect(answerOwed([])).toBe(false);
+    expect(answerOwed([step("", "readReport")])).toBe(false);
+    expect(
+      answerOwed([step("", "readReport"), step("", "offerConsultation")]),
+    ).toBe(true);
+    expect(
+      answerOwed([
+        step("", "readReport"),
+        step("You scored 100.", "offerConsultation"),
+      ]),
+    ).toBe(false);
+    expect(answerOwed([step("  ", "offerConsultation")])).toBe(true);
+  });
+
+  it("tells the next step when the card came with no reply text", async () => {
+    const world = makeWorld();
+    const { model, calls } = scriptedModel([
+      { calls: [{ toolName: "offerConsultation", input: {} }] },
+      { text: "Your report scored 100 out of 100." },
+    ]);
+    await read(
+      await createAiTurn(fakeDeps(world, model))(
+        textTurn(world, "m1", "what did my report say?"),
+      ),
+    );
+    expect(JSON.stringify(calls[0]?.prompt)).not.toContain(ANSWER_OWED);
+    expect(JSON.stringify(calls[1]?.prompt)).toContain(ANSWER_OWED);
+  });
+
+  it("says nothing once the reply text is written", async () => {
+    const world = makeWorld();
+    const { model, calls } = scriptedModel([
+      { text: "Your report scored 100 out of 100." },
+    ]);
+    await read(
+      await createAiTurn(fakeDeps(world, model))(
+        textTurn(world, "m1", "what did my report say?"),
+      ),
+    );
+    expect(seen(calls)).not.toContain(ANSWER_OWED);
   });
 });
 
