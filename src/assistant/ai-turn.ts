@@ -649,7 +649,10 @@ export const createAiTurn =
         steps.push(step);
       },
       providerOptions: {
-        anthropic: { ...model.providerOptions.anthropic, fallbacks: "default" },
+        anthropic: {
+          ...model.providerOptions.anthropic,
+          ...(model.refusalFallback ? { fallbacks: "default" } : {}),
+        },
       },
     });
 

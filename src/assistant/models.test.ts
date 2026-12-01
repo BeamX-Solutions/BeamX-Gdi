@@ -12,15 +12,31 @@ describe("models and prices (spec 0005, AC-12, AC-14)", () => {
     expect(modelConfigs.report).toEqual({
       id: "claude-opus-5-5",
       effort: "medium",
+      refusalFallback: true,
     });
   });
 
-  it("uses Opus 5.5 at low effort for chat and helper (spec 0006, AC-13)", () => {
-    expect(modelConfigs.chat).toEqual({ id: "claude-opus-5-5", effort: "low" });
-    expect(modelConfigs.helper).toEqual({
-      id: "claude-opus-5-5",
+  it("uses Sonnet 5.5 for chat and Haiku 5.5 for the helper, both at low effort", () => {
+    expect(modelConfigs.chat).toEqual({
+      id: "claude-sonnet-5-5",
       effort: "low",
+      refusalFallback: true,
     });
+    expect(modelConfigs.helper).toEqual({
+      id: "claude-haiku-5-5",
+      effort: "low",
+      refusalFallback: false,
+    });
+  });
+
+  it("keeps the eval judge on Opus 5.5", () => {
+    expect(modelConfigs.judge.id).toBe("claude-opus-5-5");
+  });
+
+  it("never sends a refusal fallback on Haiku, which has none", () => {
+    for (const config of Object.values(modelConfigs))
+      if (config.id.startsWith("claude-haiku"))
+        expect(config.refusalFallback).toBe(false);
   });
 
   it("has a price for every model id in use", () => {

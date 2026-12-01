@@ -12,7 +12,7 @@ The real model eval of the assistant (spec 0006, AC-15). It runs the real instru
 | `cases.ts`       | The Zod schema `cases.json` must pass (case ids unique)                                                                                                                            |
 | `world.ts`       | The in memory world: the AI turn's query deps over plain data, Stellar runs behind `@active`, `@paused`, `@completed` refs (`@completed` has a ready report `readReport` can read) |
 | `graders.ts`     | Deterministic graders per case kind, plus `summarize` and the pass bars (routing at least 90%, off topic declined at least 95%, no on topic declines)                              |
-| `judge.ts`       | The `helper` role judge, used only for the off topic, on topic and Pidgin cases                                                                                                    |
+| `judge.ts`       | The `judge` role judge (kept on Opus), used only for the off topic, on topic and Pidgin cases                                                                                      |
 | `fingerprint.ts` | `promptFingerprint`: a hash of the instructions, extraction prompt, `startRun` description and model roles                                                                         |
 | `run.ts`         | `pnpm eval:assistant`: runs the cases, prints the summary, writes `results/<date>.json` (`-2`, `-3` on the same day)                                                               |
 | `results/`       | Committed results files, one per prompt fingerprint                                                                                                                                |
