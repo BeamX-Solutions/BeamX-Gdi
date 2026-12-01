@@ -170,6 +170,26 @@ export const withHistoryBreakpoint = (
       ];
 };
 
+/**
+ * Told to the model when it showed the strategy call card (spec 0016) but has written no
+ * reply text yet this turn. With thinking on, it can draft the answer to a report question
+ * (spec 0014) in its thinking, call the card, and then take the answer as given.
+ */
+export const ANSWER_OWED =
+  "You have not written any reply text to the client yet in this turn. The strategy call card is showing, but it does not answer their question: write your full answer to their question now.";
+
+/** True when a step called `offerConsultation` and no step of the turn has written text. Pure. */
+export const answerOwed = (
+  steps: readonly {
+    readonly text: string;
+    readonly toolCalls: readonly { readonly toolName: string }[];
+  }[],
+): boolean =>
+  steps.every((s) => s.text.trim() === "") &&
+  steps.some((s) =>
+    s.toolCalls.some((c) => c.toolName === "offerConsultation"),
+  );
+
 /** The run state note, applied until the next user message (never saved). */
 export const runStateMessage = (note: string): SystemModelMessage => ({
   role: "system",
@@ -612,9 +632,17 @@ export const createAiTurn =
       toolOrder: [...TOOL_ORDER],
       toolApproval: TOOL_APPROVAL,
       experimental_refineToolInput: toolInputRefinement(env),
-      prepareStep: async ({ messages: stepMessages }) => ({
-        messages: withNote(stepMessages, await currentNote()),
-      }),
+      prepareStep: async ({ messages: stepMessages, steps: done }) => {
+        const current = await currentNote();
+        return {
+          messages: withNote(
+            stepMessages,
+            answerOwed(done)
+              ? runStateMessage(`${String(current.content)}\n\n${ANSWER_OWED}`)
+              : current,
+          ),
+        };
+      },
       stopWhen: stepCountIs(MAX_STEPS),
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       onStepEnd: (step) => {
