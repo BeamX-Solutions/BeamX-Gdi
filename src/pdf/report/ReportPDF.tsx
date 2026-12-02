@@ -25,6 +25,9 @@ export type ReportPdfProps = {
   readonly logo: string;
 };
 
+/** A4 height in points; the footer is placed from the top of the page. */
+const A4_HEIGHT = 841.89;
+
 const s = StyleSheet.create({
   page: {
     fontFamily: "Montserrat",
@@ -33,6 +36,8 @@ const s = StyleSheet.create({
     paddingTop: 44,
     paddingBottom: 56,
     paddingHorizontal: 48,
+    // react-pdf hands this down as fixed points (1.45 × 10 = 14.5), not as a ratio,
+    // so any style with a larger font sets its own lineHeight or its lines overlap.
     lineHeight: 1.45,
   },
   header: {
@@ -44,13 +49,28 @@ const s = StyleSheet.create({
     paddingBottom: 12,
     marginBottom: 18,
   },
+  headerText: { flex: 1, marginRight: 16 },
+  logo: { height: 28, flexShrink: 0 },
   eyebrow: { fontSize: 8, color: C.slate, letterSpacing: 1.2, fontWeight: 600 },
-  title: { fontSize: 20, fontWeight: 700, color: C.navyDeep, marginTop: 2 },
+  title: {
+    fontSize: 20,
+    lineHeight: 1.2,
+    fontWeight: 700,
+    color: C.navyDeep,
+    marginTop: 2,
+  },
   meta: { fontSize: 9, color: C.slate, marginTop: 2 },
   block: { marginBottom: 16 },
-  h2: { fontSize: 13, fontWeight: 700, color: C.navy, marginBottom: 6 },
+  h2: {
+    fontSize: 13,
+    lineHeight: 1.3,
+    fontWeight: 700,
+    color: C.navy,
+    marginBottom: 6,
+  },
   h3: {
     fontSize: 11,
+    lineHeight: 1.35,
     fontWeight: 600,
     color: C.ink,
     marginTop: 6,
@@ -74,7 +94,12 @@ const s = StyleSheet.create({
     padding: 14,
     marginBottom: 16,
   },
-  scoreNum: { fontSize: 28, fontWeight: 800, color: C.navyDeep },
+  scoreNum: {
+    fontSize: 28,
+    lineHeight: 1.15,
+    fontWeight: 800,
+    color: C.navyDeep,
+  },
   barTrack: {
     height: 6,
     backgroundColor: C.lineSoft,
@@ -82,9 +107,12 @@ const s = StyleSheet.create({
     marginTop: 2,
   },
   rule: { borderBottomWidth: 1, borderBottomColor: C.line, marginVertical: 8 },
+  // Anchored from the top: react-pdf 4.x misplaces a `fixed` absolute element set by
+  // `bottom` (its offset grows page by page, off the page), and an explicit height
+  // drops the page number. The Luna port hit the same bug (luna/styles.ts).
   footer: {
     position: "absolute",
-    bottom: 24,
+    top: A4_HEIGHT - 36,
     left: 48,
     right: 48,
     flexDirection: "row",
@@ -321,13 +349,13 @@ export function ReportPDF({
     >
       <Page size="A4" style={s.page}>
         <View style={s.header} fixed>
-          <View>
+          <View style={s.headerText}>
             <Text style={s.eyebrow}>BEAMX {toolName.toUpperCase()} REPORT</Text>
             <Text style={s.title}>{business ?? `Your ${toolName} report`}</Text>
             <Text style={s.meta}>{date}</Text>
           </View>
           {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image has no alt */}
-          <Image src={logo} style={{ height: 28 }} />
+          <Image src={logo} style={s.logo} />
         </View>
         {blocks.map((b, n) => (
           <Block key={n} block={b} />
