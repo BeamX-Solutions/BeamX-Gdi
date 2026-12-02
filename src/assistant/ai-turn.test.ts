@@ -96,10 +96,15 @@ const chunksFor = (reply: Reply): StreamPart[] => {
 
 /** A model that plays `replies` in order, one per step, and records each prompt. */
 const scriptedModel = (replies: readonly Reply[]) => {
-  const calls: { prompt: unknown; tools: unknown }[] = [];
+  const calls: { prompt: unknown; tools: unknown; providerOptions: unknown }[] =
+    [];
   const model = new MockLanguageModelV4({
     doStream: async (options) => {
-      calls.push({ prompt: options.prompt, tools: options.tools });
+      calls.push({
+        prompt: options.prompt,
+        tools: options.tools,
+        providerOptions: options.providerOptions,
+      });
       const reply = replies[calls.length - 1] ?? { text: "Okay." };
       return { stream: simulateReadableStream({ chunks: chunksFor(reply) }) };
     },
@@ -268,11 +273,13 @@ const fakeDeps = (
     id: "mock",
     model,
     providerOptions: { anthropic: { effort: "low" } },
+    refusalFallback: true,
   }),
   helperModel: () => ({
     id: "mock-helper",
     model: failingHelper,
     providerOptions: { anthropic: { effort: "low" } },
+    refusalFallback: false,
   }),
   recordUsage: async (input) => {
     world.usage.push(input);
@@ -1042,6 +1049,33 @@ describe("typed answers during a run (AC-8, AC-9)", () => {
 // AC-13 prompt layout, AC-14 failures
 // ---------------------------------------------------------------------------
 
+describe("refusal fallback", () => {
+  const fallbacksSent = async (refusalFallback: boolean) => {
+    const world = makeWorld({ answers: [] });
+    const chat = scriptedModel([{ text: "Hi." }]);
+    await read(
+      await createAiTurn(
+        fakeDeps(world, chat.model, {
+          model: () => ({
+            id: "mock",
+            model: chat.model,
+            providerOptions: { anthropic: { effort: "low" } },
+            refusalFallback,
+          }),
+        }),
+      )(textTurn(world, "m1", "hello")),
+    );
+    const options = chat.calls[0]?.providerOptions as
+      { anthropic?: Record<string, unknown> } | undefined;
+    return options?.anthropic?.fallbacks;
+  };
+
+  it("sends fallbacks only when the chat model has one", async () => {
+    expect(await fallbacksSent(true)).toBe("default");
+    expect(await fallbacksSent(false)).toBeUndefined();
+  });
+});
+
 describe("prompt layout (AC-13)", () => {
   it("keeps tools and instructions byte stable, with the note last and two breakpoints", async () => {
     const world = makeWorld({ answers: [] });
@@ -1647,6 +1681,7 @@ const helperReplying = (text: string | Error) => {
       id: "mock-helper",
       model,
       providerOptions: { anthropic: { effort: "low" as const } },
+      refusalFallback: false,
     }),
   };
 };

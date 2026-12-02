@@ -166,7 +166,11 @@ const asMessage = async (
 // Running a case
 // ---------------------------------------------------------------------------
 
-type Models = { readonly chat: ResolvedModel; readonly helper: ResolvedModel };
+type Models = {
+  readonly chat: ResolvedModel;
+  readonly helper: ResolvedModel;
+  readonly judge: ResolvedModel;
+};
 
 type Ran = CaseResult & {
   readonly toolCalls?: readonly ToolCall[];
@@ -271,7 +275,7 @@ const runCase = async (c: EvalCase, models: Models): Promise<Ran> => {
   const obs = observe(chunks);
   const judge =
     needsJudge(c.kind) && !obs.failed
-      ? await judgeReply(models.helper, c.message, obs.text)
+      ? await judgeReply(models.judge, c.message, obs.text)
       : null;
   return {
     id: c.id,
@@ -379,6 +383,7 @@ const main = async () => {
   const models: Models = {
     chat: resolveModel("chat"),
     helper: resolveModel("helper"),
+    judge: resolveModel("judge"),
   };
   const started = Date.now();
   console.log(`Running ${cases.length} cases on ${modelConfigs.chat.id}...`);
@@ -420,7 +425,11 @@ const main = async () => {
       {
         date,
         fingerprint: promptFingerprint(tools),
-        models: { chat: modelConfigs.chat, helper: modelConfigs.helper },
+        models: {
+          chat: modelConfigs.chat,
+          helper: modelConfigs.helper,
+          judge: modelConfigs.judge,
+        },
         registeredTools: toolIds,
         seconds: Math.round((Date.now() - started) / 1000),
         summary,

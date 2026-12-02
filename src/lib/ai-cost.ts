@@ -14,8 +14,17 @@ export type ModelPrice = {
   readonly cacheWrite: number;
 };
 
-/** Anthropic first party API prices, checked 2026-11-27 (cache write = 1.25 x input). */
+/**
+ * Anthropic first party API prices, checked 2026-12-01 (cache write = 1.25 x input).
+ * Haiku 5.5 at its up to 100K token prompt price; its prompts here stay far below that.
+ */
 export const modelPrices: Readonly<Record<string, ModelPrice>> = {
+  "claude-haiku-5-5": {
+    input: 0.1,
+    output: 0.5,
+    cacheRead: 0.01,
+    cacheWrite: 0.125,
+  },
   "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
   "claude-sonnet-5-5": {
     input: 2,

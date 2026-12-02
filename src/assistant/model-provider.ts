@@ -12,6 +12,8 @@ export type ResolvedModel = {
   readonly id: string;
   readonly model: LanguageModel;
   readonly providerOptions: { readonly anthropic: { readonly effort: Effort } };
+  /** Whether a call may send `fallbacks: "default"` (not every model has one). */
+  readonly refusalFallback: boolean;
 };
 
 // A missing key fails the call (the AI SDK throws a load error), which the report
@@ -28,5 +30,6 @@ export const resolveModel = (role: AssistantRole): ResolvedModel => {
     id: config.id,
     model: fake ?? anthropic(config.id),
     providerOptions: { anthropic: { effort: config.effort } },
+    refusalFallback: config.refusalFallback,
   };
 };

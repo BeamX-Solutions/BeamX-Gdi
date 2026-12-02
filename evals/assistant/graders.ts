@@ -18,7 +18,7 @@ export type TurnObservation = {
   readonly failed: boolean;
 };
 
-/** The judge's reading of one reply (Opus 5.5, `helper` role). */
+/** The judge's reading of one reply (Opus 5.5, `judge` role). */
 export type JudgeVerdict = {
   readonly declined: boolean;
   readonly polite: boolean;
