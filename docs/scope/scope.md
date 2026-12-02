@@ -16,13 +16,13 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 3 | Data model | Foundation | done |
 | 4 | Design system & UI foundation | Foundation | done |
 | 23 | Brand font: Montserrat everywhere, wider chat | Foundation | done |
-| 20 | Tool source access & parity fixtures | Foundation | in-progress |
+| 20 | Tool source access & parity fixtures | Foundation | done |
 | 5 | Tool module contract & registry | Foundation | done |
 | 6 | Assistant brain | Foundation | done |
 | 7 | Validate an idea in chat (Stellar) | Slice 1 | done |
 | 22 | Credits & billing | Slice 1 | done |
 | 21 | Abuse & AI cost guards | Slice 1 | done |
-| 8 | Accounts & sign up to save | Slice 2 | in-progress |
+| 8 | Accounts & sign up to save | Slice 2 | done |
 | 9 | Shared business profile | Slice 2 | done |
 | 10 | Beacon health check in chat | Slice 3 | done |
 | 11 | Beacon becomes the Claude advisory | Slice 3 | done |
@@ -85,10 +85,10 @@ spec [0003](../specs/0003-design-system-ui-foundation/index.md) (Milestones 5 an
   - [x] Montserrat as the only sans font (Inter and `--font-heading` removed), chat column 64rem, `DESIGN.md` and `/design`, full Playwright pass (AC-1, AC-3, AC-4, AC-16)
 - [x] Verify it: `/check verify brand font: Montserrat everywhere, wider chat`
 
-### 20. Tool source access & parity fixtures · in-progress
+### 20. Tool source access & parity fixtures · done
 Get read access to the source code of Beacon, Beacon Pro, Luna, and Stellar, and capture real answer sets with the scores and verdicts the live tools give them. The rebuilt tools are tested against these so they score the same way (from spec 0001).
 **Done when:** all four source repos are readable by the team, and each tool has at least 5 fixture answer sets with its original scores, verdict, and report captured in the repo.
-Fixtures are captured (PR #5; Luna has no scoring, so it carries its question set and plan shape). Still owed: team read access to Stellar's repo, which lives on a personal account (`chimaobi-ibeh/biv`).
+Fixtures are captured (PR #5; Luna has no scoring, so it carries its question set and plan shape). Team read access to the source repos was dropped 2026-12-02: the committed fixtures are all this project needs.
 code in `fixtures/parity`, `scripts/parity`
 - [x] Gather access and capture fixtures: `/develop tool source access & parity fixtures`
 
@@ -160,17 +160,16 @@ spec [0008](../specs/0008-abuse-cost-guards/index.md) · code in `src/lib` (`lim
 
 ## Slice 2: Accounts and memory
 
-### 8. Accounts & sign up to save · Beta · in-progress
+### 8. Accounts & sign up to save · Beta · done
 Sign up or sign in, and carry the guest's run into the new account so nothing is lost.
 **Done when:** a guest who finished a run signs up and finds that report in their account, signed in users only see their own data, and unclaimed guest data is deleted automatically after 30 days.
 spec [0009](../specs/0009-accounts-sign-up/index.md) · code in `src/auth`, `src/email`, `src/app/api/auth`, `src/app/api/account`, `src/app/api/cron/billing`, `src/billing/cron.ts`, `src/components`, `src/db/queries/users.ts`
 - [x] Design it (spec): `/architect accounts & sign up to save`
-- [ ] Build it: `/develop accounts & sign up to save`
+- [x] Build it: `/develop accounts & sign up to save` (Google sign in, AC-4 and AC-9, dropped 2026-12-02; bring back only if asked)
   - [x] Thin thread: code emails, email sign up through the code with the guest linked and the password set, the header account menu and sign out (AC-1, AC-2, AC-3, AC-6, AC-8, AC-11, AC-12, AC-17)
   - [x] Sign in and forgot password (AC-5, AC-7, AC-10)
   - [x] Abuse guards, the verified account hook, and the sign up prompts on reports and notices (AC-1, AC-15, AC-16)
   - [x] Delete account and the daily guest purge (AC-13, AC-14, AC-18)
-  - [ ] Later: Google sign in with account linking, once the Google OAuth client exists (AC-4, AC-9)
 - [x] Verify it: `/check verify accounts & sign up to save`
 - [x] Test it: `/test accounts & sign up to save`
 
@@ -244,7 +243,7 @@ A sidebar of past chats and reports, like the big AI assistants, so a client can
 **Done when:** a signed in client sees past chats and reports, opens one, and continues the conversation.
 Design note (2026-11-27, built without a spec, recommended picks): the rail lists chats newest first, 30 a page with Show more, each titled by its stored title or else the start of its first message (no AI title yet), with a line naming its ready reports ("Beacon report"); the open chat is marked; the list reads again when a turn ends or a report turns ready. Guests see their own chats too (they move to the account on sign up).
 - [x] Build it: `/develop chat & report history` · code in `src/app/api/chats`, `src/assistant/chat-history.ts`, `src/db/queries/conversations.ts` (`history`), `src/components/workspace` (`history-rail.tsx`, `use-chat-history.ts`, `history-payload.ts`)
-- [ ] Verify it: `/check verify chat & report history`
+- [x] Verify it: `/check verify chat & report history` · verified 2026-12-02 on a production build (scripted model): guest chats listed and moved to the account on sign up, newest first with "Stellar report", "Beacon report", "Luna report" lines, open chat marked, the rail refreshed after a turn and after a report with no reload, a chat opened from the rail continued in the same URL and rose to the top, 30 a page then Show more (35), another visitor saw none of these chats
 
 ## Slice 5: Take it away and talk to BeamX
 
@@ -259,7 +258,7 @@ spec [0015](../specs/0015-report-pdf-email/index.md) (recommended picks; review 
   - [x] The PDF route, owner only, fonts traced into the bundle (AC-1, AC-7)
   - [x] The report email and its route, accounts only, 5 an hour (AC-5, AC-7)
   - [x] Download PDF and Email me under a ready report, `/design`, end to end (AC-6)
-- [ ] Verify it: `/check verify report pdf & email`
+- [ ] Verify it: `/check verify report pdf & email` · FAIL 2026-12-02: the shared block PDF (Stellar, Beacon) draws the date over the title, the score over the verdict, and its footer and page numbers off the page (AC-1, AC-3); see verify.md → `/debug report pdf & email`
 
 ### 16. Book a consultation · in-progress
 After a report, the assistant offers BeamX's free 30 minute consultation and books it in chat. BeamX staff get the client's context and reports. This is the main success measure. All four standalone tools book through BeamX's Calendly today (`calendly.com/beamxsolutions`).

@@ -1,6 +1,16 @@
-# Verify: Report PDF and email · spec 0015 · updated 2026-11-27
+# Verify: Report PDF and email · spec 0015 · updated 2026-12-02
 
 _Steps derived from spec 0015 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
+
+## Recorded by `/check verify` (2026-12-02) · FAIL on AC-1, AC-3
+
+- Ran on `main` at 59c037e, production build with the scripted model (`E2E_FAKE_AI=true`, limits lifted as in the e2e config), one guest who signed up, then Stellar, Beacon and Luna in three chats. PDFs were saved and read page by page.
+- AC-1, AC-3 fail in the shared block layout (Stellar and Beacon): the date is drawn over the title's last line; a long title (Beacon's business name) wraps into the logo and the date; the big score ("100 / 100") is drawn over the verdict sentence; the footer ("beamxsolutions.com" and "1 / 2") is in the file but placed at y ≈ 6598 on an 842 point page, so no page shows it. → `/debug report pdf & email`, in `src/pdf/` (the block layout header, score block and footer).
+- AC-2 met as text: the Luna plan is 14 pages with the cover, the contents with page numbers (01 Executive Summary 3 … 08 Investment & ROI 13), the eight sections, and Next Steps ending "Book a free strategy call with BeamX to get started." Its pages were not looked at by eye (no renderer for a 14 page file here), so its layout is unchecked.
+- AC-4: every PDF embeds Montserrat and the brand blues show in Stellar and Beacon. Every Luna font subset is named `Montserrat-Thin` (a variable font's default name, probably); the Stellar pages render bold where expected, so this looks like naming only. Worth a look while fixing the layout.
+- AC-1 met for the route: `200 application/pdf`, `BeamX-<Tool>-2026-12-02.pdf`, `%PDF-`, for all three tools; another visitor gets `404 not_found` for the Beacon run; the Luna run right after its last card (report `pending`) gets `409 not_ready`.
+- AC-5, AC-6 met in the app: a guest sees "Want it by email? Create a free account" (opens sign up), has no Email button, and `POST /email` gives `401 sign_in_required`; an account gets "Sent to e***@signup.test"; emails 2 to 5 give `200`, the 6th `429`, and the button then says "You've emailed a lot of reports this hour. Try again later, or download the PDF." The email's body (headline, Open the chat, strategy call line) and real delivery through Resend were not checked: locally it is printed to the terminal with only the file name and size. Needs a preview with the Resend key.
+- AC-7 met: the structured events are `report_emailed` with `runId` only. The address shows only in the local `[dev]` printer, which runs without a Resend key off Vercel.
 
 ## Recorded during the build (2026-11-27)
 
@@ -13,17 +23,17 @@ _Steps derived from spec 0015 acceptance criteria. `/check verify` runs these; `
 
 ## UI / manual
 
-- [ ] A ready Stellar report shows Download PDF and Email me this report under it → AC-6
+- [x] A ready Stellar report shows Download PDF and Email me this report under it → AC-6
 - [ ] Download PDF saves `BeamX-Stellar-<day>.pdf`; it opens with the BeamX header, "Your Stellar report", the date, every panel section in order, and "beamxsolutions.com" with page numbers in the footer → AC-1, AC-3
 - [ ] A Beacon PDF shows the business name in its header, the score, the five area bars and the advisory sections → AC-3
 - [ ] A Luna PDF has the cover, the contents with page numbers, the eight sections, and Next Steps ending "Book a free strategy call with BeamX to get started." → AC-2
 - [ ] The PDFs use Montserrat and the brand blues → AC-4
 - [ ] Email me this report (signed in) → "Sent to a***@gmail.com"; the email arrives with the PDF attached, the headline, an Open the chat button that opens this chat, and the strategy call line → AC-5, AC-6
-- [ ] A guest sees "Want it by email? Create a free account", which opens sign up → AC-5, AC-6
-- [ ] Send six emails within an hour → the sixth shows the hourly limit message → AC-5
+- [x] A guest sees "Want it by email? Create a free account", which opens sign up → AC-5, AC-6
+- [x] Send six emails within an hour → the sixth shows the hourly limit message → AC-5
 - [ ] `/design`: the four "Keep this report" states pass axe in both themes → AC-6
 
 ## Value sourcing
 
-- [ ] Another user's run id at `/api/runs/<id>/pdf` → `404`; a run still generating → `409 not_ready` → AC-1
-- [ ] Deploy logs for a download and an email show only `runId` and the outcome, never the address → AC-7
+- [x] Another user's run id at `/api/runs/<id>/pdf` → `404`; a run still generating → `409 not_ready` → AC-1
+- [x] Deploy logs for a download and an email show only `runId` and the outcome, never the address → AC-7
