@@ -2,6 +2,13 @@
 
 _Steps derived from spec 0015 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
 
+## Fixed by `/debug` (2026-12-02) · rerun `/check verify` to confirm
+
+- Overlaps: the page's `lineHeight: 1.45` reaches every child as a fixed 14.5 points, not a ratio, so the 20 point title and the 28 point score got 14.5 point lines (measured: wrapped title lines 14.5 apart). The title, headings and score now set their own `lineHeight` (title lines 24 apart). The header's text column now has `flex: 1` and a gap, so a long business name wraps before the logo.
+- Footer: react-pdf 4.9 misplaces a `fixed` absolute element anchored with `bottom` (y 6598 on page 1, 474310 on page 2), and an explicit height drops the page number. Anchored from the top instead (`A4_HEIGHT - 36`): "beamxsolutions.com" and "1 / 2", "2 / 2" now sit 28 points above the bottom edge of every page. Checked by eye on a two page Beacon PDF with a long business name.
+- Luna's layout inherits the same way, but its cover sets its own line height (the 22 point business name wraps 26.8 apart) and its section titles fit on one line, so nothing overlaps there.
+- Still owed: a regression test (`/test report pdf & email`).
+
 ## Recorded by `/check verify` (2026-12-02) · FAIL on AC-1, AC-3
 
 - Ran on `main` at 59c037e, production build with the scripted model (`E2E_FAKE_AI=true`, limits lifted as in the e2e config), one guest who signed up, then Stellar, Beacon and Luna in three chats. PDFs were saved and read page by page.
