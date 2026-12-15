@@ -72,6 +72,12 @@ import { Thread } from "./thread";
 import type { MessageView, ThreadEntry } from "./types";
 import { WorkspaceShell } from "./workspace-shell";
 
+/** What an empty chat says above the starters. */
+export const EMPTY_CHAT = {
+  title: "Tell BeamX about your business",
+  text: "Check an idea, measure your business health or build a marketing plan. Say what you need in your own words.",
+} as const;
+
 export const STARTER_PROMPTS = [
   "I have a business idea",
   "What can BeamX do?",
@@ -582,16 +588,22 @@ function LiveChat({
           >
             <OpenReportOnArrival runId={latest?.runId ?? null} />
             {items.length === 0 ? (
-              <Suggestions aria-label="Ways to start">
-                {STARTER_PROMPTS.map((prompt) => (
-                  <Suggestion
-                    key={prompt}
-                    suggestion={prompt}
-                    disabled={busy}
-                    onClick={(text) => void send(text)}
-                  />
-                ))}
-              </Suggestions>
+              <div className="my-auto flex flex-col gap-6 py-8">
+                <div className="flex max-w-xl flex-col gap-2">
+                  <h2 className="text-2xl font-semibold">{EMPTY_CHAT.title}</h2>
+                  <p className="text-muted-foreground">{EMPTY_CHAT.text}</p>
+                </div>
+                <Suggestions aria-label="Ways to start">
+                  {STARTER_PROMPTS.map((prompt) => (
+                    <Suggestion
+                      key={prompt}
+                      suggestion={prompt}
+                      disabled={busy}
+                      onClick={(text) => void send(text)}
+                    />
+                  ))}
+                </Suggestions>
+              </div>
             ) : null}
             {copy ? (
               <ErrorCard

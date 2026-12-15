@@ -7,6 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export type ErrorKind = "ai_error" | "network" | "limit_reached" | "spend_cap";
 
@@ -27,6 +28,10 @@ type ErrorCardProps = {
   };
 };
 
+/** Failures get destructive accents; limits are notices, not errors, so they stay neutral. */
+const isFailure = (kind: ErrorKind): boolean =>
+  kind === "ai_error" || kind === "network";
+
 const kindIcon: Readonly<Record<ErrorKind, LucideIcon>> = {
   ai_error: CloudAlertIcon,
   network: WifiOffIcon,
@@ -35,8 +40,9 @@ const kindIcon: Readonly<Record<ErrorKind, LucideIcon>> = {
 };
 
 /**
- * Every expected failure, shown inline in the thread or the report panel. Neutral surface,
- * destructive accents (never verdict colors), a short message, one action (and at most
+ * Every expected failure, shown inline in the thread or the report panel. Neutral surface;
+ * real failures (`ai_error`, `network`) get destructive accents, limits stay neutral
+ * (never verdict colors), a short message, one action (and at most
  * one outlined second action). It is not a
  * live region: the Thread owns the one live region, so the caller sets the thread status
  * when a failure should be spoken.
@@ -53,10 +59,19 @@ export function ErrorCard({
     <section
       data-error-kind={kind}
       aria-label={title}
-      className="flex w-full min-w-0 flex-col gap-3 rounded-xl border border-destructive/40 bg-card p-4 text-card-foreground md:p-5"
+      className={cn(
+        "flex w-full min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground md:p-5",
+        isFailure(kind) && "border-destructive/40",
+      )}
     >
       <div className="flex min-w-0 items-start gap-3">
-        <Icon className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
+        <Icon
+          className={cn(
+            "mt-0.5 size-5 shrink-0",
+            isFailure(kind) ? "text-destructive" : "text-muted-foreground",
+          )}
+          aria-hidden
+        />
         <div className="flex min-w-0 flex-col gap-1">
           <p className="font-semibold wrap-anywhere">{title}</p>
           <p className="text-sm wrap-anywhere text-muted-foreground">

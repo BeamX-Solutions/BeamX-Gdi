@@ -1,17 +1,13 @@
 import Link from "next/link";
-import {
-  ArrowRightIcon,
-  CalendarCheckIcon,
-  HeartPulseIcon,
-  LightbulbIcon,
-  MegaphoneIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRightIcon, ShieldCheckIcon } from "lucide-react";
 import { SIGN_IN_HREF } from "@/components/auth/auth-link";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/workspace/header";
+import {
+  Message,
+  MessageContent,
+} from "@/components/ai-elements/message-bubble";
+import { VerdictBadge } from "@/components/report/verdict-badge";
 import type { ReportFixture } from "@/components/fixtures/report";
 import type { MessageView } from "@/components/workspace/types";
 import {
@@ -19,6 +15,8 @@ import {
   FOOTER,
   HERO,
   PRIVACY_LINE,
+  REPORT_SHEET,
+  STEP_SAMPLES,
   STEPS_SECTION,
   TOOLS_SECTION,
   copyright,
@@ -37,13 +35,6 @@ export const START_HREF = "/new";
  */
 const CHAT_LINK_PREFETCH = false;
 
-/** Each tool's icon; an unknown tool gets the sparkles. */
-const TOOL_ICONS: Readonly<Record<string, LucideIcon>> = {
-  stellar: LightbulbIcon,
-  beacon: HeartPulseIcon,
-  luna: MegaphoneIcon,
-};
-
 const container = "mx-auto w-full max-w-6xl px-4 md:px-6";
 
 function StartButton({ label = HERO.cta }: { readonly label?: string }) {
@@ -57,28 +48,54 @@ function StartButton({ label = HERO.cta }: { readonly label?: string }) {
   );
 }
 
+/** What the hero's preview draws: the chat, the score, and the report's next steps. */
+export type LandingPreview = {
+  readonly messages: readonly MessageView[];
+  readonly report: ReportFixture;
+  readonly nextSteps: readonly string[];
+};
+
+/**
+ * A printed report page tucked behind the preview, its next steps showing below it: the
+ * report the chat ends in. Decorative (the preview figure carries the meaning), so hidden
+ * from screen readers and from phones.
+ */
+function ReportSheet({ steps }: { readonly steps: readonly string[] }) {
+  return (
+    <div
+      aria-hidden
+      className="absolute top-16 right-0 bottom-0 hidden w-4/5 rotate-[1.5deg] flex-col justify-end gap-3 rounded-lg border bg-card p-5 text-card-foreground shadow-sm lg:flex"
+    >
+      <p className="text-sm font-medium text-muted-foreground">
+        {REPORT_SHEET.title}
+      </p>
+      <ol className="flex flex-col gap-2 text-sm">
+        {steps.map((step, i) => (
+          <li key={step} className="flex gap-3">
+            <span className="text-muted-foreground tabular-nums">{i + 1}</span>
+            {step}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 /** Hero: the headline, the one line, Start free, and the product preview (AC-3). */
 export function LandingHero({
   headline,
   preview,
 }: {
   readonly headline: string;
-  readonly preview: {
-    readonly messages: readonly MessageView[];
-    readonly report: ReportFixture;
-  };
+  readonly preview: LandingPreview;
 }) {
   return (
-    <section
-      aria-labelledby="hero-title"
-      className="border-b bg-linear-to-b from-accent/60 to-background"
-    >
+    <section aria-labelledby="hero-title" className="border-b bg-muted/60">
       <div
         className={`${container} grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-24`}
       >
         <div className="flex min-w-0 flex-col items-start gap-6">
-          <p className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-sm font-medium text-muted-foreground">
-            <span aria-hidden className="size-2 rounded-full bg-brand-orange" />
+          <p className="text-sm font-medium text-muted-foreground">
             {HERO.eyebrow}
           </p>
           <h1
@@ -95,7 +112,15 @@ export function LandingHero({
             <p className="text-sm text-muted-foreground">{HERO.note}</p>
           </div>
         </div>
-        <ProductPreview messages={preview.messages} report={preview.report} />
+        <div className="relative min-w-0 lg:pr-10 lg:pb-28">
+          <ReportSheet steps={preview.nextSteps} />
+          <div className="relative">
+            <ProductPreview
+              messages={preview.messages}
+              report={preview.report}
+            />
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -111,40 +136,90 @@ export function LandingTools({
 }) {
   return (
     <section aria-labelledby="tools-title" className="py-14 md:py-20">
-      <div className={`${container} flex flex-col gap-8`}>
-        <div className="flex max-w-2xl flex-col gap-3">
+      <div
+        className={`${container} grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16`}
+      >
+        <div className="flex max-w-xl flex-col gap-3">
           <h2 id="tools-title" className="text-3xl font-semibold">
             {TOOLS_SECTION.title}
           </h2>
           <p className="text-lg text-muted-foreground">{TOOLS_SECTION.intro}</p>
         </div>
-        <ul className="grid gap-4 md:grid-cols-3">
-          {tools.map((tool) => {
-            const Icon = TOOL_ICONS[tool.id] ?? SparklesIcon;
-            return (
-              <li
-                key={tool.id}
-                className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-5 text-card-foreground shadow-sm"
-              >
-                <span className="flex size-11 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                  <Icon aria-hidden className="size-5" />
-                </span>
-                <div className="flex flex-1 flex-col gap-2">
-                  <h3 className="text-xl font-semibold">{tool.name}</h3>
-                  <p className="wrap-anywhere text-muted-foreground">
-                    {tool.summary}
-                  </p>
-                </div>
-                <p className="border-t pt-4 text-sm font-medium">
-                  {toolPrice(tool.creditPrice, ngnPerCredit)}
-                </p>
-              </li>
-            );
-          })}
+        <ul className="flex min-w-0 flex-col divide-y border-y">
+          {tools.map((tool) => (
+            <li
+              key={tool.id}
+              className="grid min-w-0 gap-2 py-5 md:grid-cols-[8rem_1fr_auto] md:items-baseline md:gap-6"
+            >
+              <h3 className="text-xl font-semibold">{tool.name}</h3>
+              <p className="wrap-anywhere text-muted-foreground">
+                {tool.summary}
+              </p>
+              <p className="text-sm font-medium whitespace-nowrap tabular-nums md:text-right">
+                {toolPrice(tool.creditPrice, ngnPerCredit)}
+              </p>
+            </li>
+          ))}
         </ul>
       </div>
     </section>
   );
+}
+
+/**
+ * The product fragment above a step: the owner's message, an answer card's chips, the
+ * score. Drawn with the real bubble and badge on plain words, decorative (the step text
+ * says it), so hidden from screen readers.
+ */
+function StepSample({ step }: { readonly step: number }) {
+  const frame =
+    "flex h-36 flex-col justify-center gap-3 rounded-xl border bg-card p-4 text-card-foreground";
+  switch (step) {
+    case 0:
+      return (
+        <div aria-hidden className={frame}>
+          <Message from="user">
+            <MessageContent>
+              <p>{STEP_SAMPLES.message}</p>
+            </MessageContent>
+          </Message>
+        </div>
+      );
+    case 1:
+      return (
+        <div aria-hidden className={frame}>
+          <p className="text-sm font-medium">{STEP_SAMPLES.question}</p>
+          <div className="flex flex-wrap gap-2">
+            {STEP_SAMPLES.options.map((option) => (
+              <span
+                key={option}
+                className={
+                  option === STEP_SAMPLES.picked
+                    ? "rounded-full border border-brand-sky bg-accent px-3 py-1 text-sm text-accent-foreground"
+                    : "rounded-full border px-3 py-1 text-sm"
+                }
+              >
+                {option}
+              </span>
+            ))}
+          </div>
+        </div>
+      );
+    default:
+      return (
+        <div aria-hidden className={frame}>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-3xl font-semibold tabular-nums">
+              {STEP_SAMPLES.score}
+              <span className="text-lg font-medium text-muted-foreground">
+                /{STEP_SAMPLES.max}
+              </span>
+            </p>
+            <VerdictBadge verdict="caution" label={STEP_SAMPLES.verdictLabel} />
+          </div>
+        </div>
+      );
+  }
 }
 
 /** How it works, in three steps (AC-3). */
@@ -152,7 +227,7 @@ export function LandingSteps() {
   return (
     <section
       aria-labelledby="steps-title"
-      className="border-y bg-muted/50 py-14 md:py-20"
+      className="border-y bg-muted/60 py-14 md:py-20"
     >
       <div className={`${container} flex flex-col gap-8`}>
         <h2 id="steps-title" className="text-3xl font-semibold">
@@ -160,17 +235,16 @@ export function LandingSteps() {
         </h2>
         <ol className="grid gap-6 md:grid-cols-3">
           {STEPS_SECTION.steps.map((step, i) => (
-            <li key={step.title} className="flex min-w-0 gap-4">
+            <li key={step.title} className="flex min-w-0 flex-col gap-2">
+              <StepSample step={i} />
               <span
                 aria-hidden
-                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-base font-semibold text-primary-foreground"
+                className="pt-2 text-sm font-medium text-muted-foreground tabular-nums"
               >
                 {i + 1}
               </span>
-              <div className="flex min-w-0 flex-col gap-1">
-                <h3 className="text-lg font-semibold">{step.title}</h3>
-                <p className="text-muted-foreground">{step.text}</p>
-              </div>
+              <h3 className="text-lg font-semibold">{step.title}</h3>
+              <p className="text-muted-foreground">{step.text}</p>
             </li>
           ))}
         </ol>
@@ -184,22 +258,18 @@ export function LandingCall({ privacyHref }: { readonly privacyHref: string }) {
   return (
     <section aria-labelledby="call-title" className="py-14 md:py-20">
       <div className={`${container} flex flex-col gap-8`}>
-        <div className="flex flex-col gap-6 rounded-2xl bg-primary p-6 text-primary-foreground md:flex-row md:items-center md:justify-between md:p-10">
-          <div className="flex min-w-0 gap-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/15">
-              <CalendarCheckIcon aria-hidden className="size-5" />
-            </span>
-            <div className="flex min-w-0 flex-col gap-2">
-              <h2 id="call-title" className="text-2xl font-semibold">
-                {CALL_SECTION.title}
-              </h2>
-              <p className="max-w-2xl">{CALL_SECTION.text}</p>
-            </div>
+        <div className="flex flex-col gap-6 rounded-xl border bg-card p-6 text-card-foreground md:flex-row md:items-center md:justify-between md:p-8">
+          <div className="flex min-w-0 flex-col gap-2">
+            <h2 id="call-title" className="text-2xl font-semibold">
+              {CALL_SECTION.title}
+            </h2>
+            <p className="max-w-2xl text-muted-foreground">
+              {CALL_SECTION.text}
+            </p>
           </div>
           <Button
             asChild
             size="lg"
-            variant="secondary"
             className="shrink-0 self-start text-base md:self-center"
           >
             <Link href={START_HREF} prefetch={CHAT_LINK_PREFETCH}>
@@ -289,10 +359,7 @@ export function LandingPage({
   readonly headline: string;
   readonly tools: readonly LandingTool[];
   readonly ngnPerCredit: number;
-  readonly preview: {
-    readonly messages: readonly MessageView[];
-    readonly report: ReportFixture;
-  };
+  readonly preview: LandingPreview;
   readonly year: number;
   readonly company: string;
   readonly companySite: string;
@@ -301,7 +368,7 @@ export function LandingPage({
 }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header>
+      <Header size="large">
         <Button asChild variant="outline">
           <Link href={SIGN_IN_HREF} prefetch={CHAT_LINK_PREFETCH}>
             Sign in

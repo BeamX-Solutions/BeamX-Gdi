@@ -6,6 +6,8 @@ The look and the building blocks of the BeamX Workspace. Spec: [0003](docs/specs
 
 A calm, trusted advisor. Mostly neutral surfaces, the BeamX royal blue from the logo as the one strong color, sky blue for focus and progress, and a small touch of orange. Green, yellow, and red are kept for score verdicts only. Medium rounded corners, Montserrat (the BeamX brand font) for all text, plenty of space.
 
+Quiet chrome, one bright moment: the score report (a large "62/100" in tabular figures, the verdict badge, the bars) carries the color; navigation, sections and notices stay neutral. No hue gradients or washes behind content, no icon tiles, no filled bands. The dark theme's surfaces are a neutral graphite with a trace of the brand hue, never navy, so the brand blue and the verdicts read against them.
+
 **Rule: style only with tokens.** No raw hex, `rgb`, `oklch`, or Tailwind palette colors (`bg-blue-600`) in `src/components/` or `src/app/`. A CI step fails the build if it finds one.
 
 ## Brand colors (sampled from `public/brand/logo-original.png`)
@@ -43,7 +45,7 @@ All are CSS variables in `oklch`, switched by the `dark` class on `<html>`. If a
 | `--input`                      | Input borders                                                                        |
 | `--ring`                       | Focus ring (2px, offset 2px)                                                         |
 | `--brand-sky`                  | Progress fill, selected chip border, small accents                                   |
-| `--brand-orange`               | Decoration only                                                                      |
+| `--brand-orange`               | Decoration only. Held in reserve: nothing uses it today                              |
 | `--logo-badge`                 | White badge behind the logo PNG in dark theme (its blue and ink text vanish on dark) |
 | `--destructive`                | Destructive actions and error card accents. Never a verdict                          |
 | `--verdict-good`               | Green verdict fill, strong score bars                                                |
@@ -113,7 +115,7 @@ Every shared component has a section here (props, states, usage rules) and an en
 
 ### BrandMark
 
-`BrandMark({ variant: "logo" | "mark", className? })`. `logo` is the full lockup at 28px tall in the header; `mark` is the X alone, used in the collapsed rail and on phones under 400px wide. Alt text is "BeamX Solutions". In the dark theme the logo sits on a white rounded badge (`--logo-badge`), because its blue and ink text vanish on dark. Do not recolor the files.
+`BrandMark({ variant: "logo" | "mark", className? })`. `logo` is the full lockup at 28px tall in the header (36px with `size="large"`, on the landing page); `mark` is the X alone, used in the collapsed rail and on phones under 400px wide. Alt text is "BeamX Solutions". In the dark theme both the logo and the mark sit on a white rounded badge (`--logo-badge`), because their blue and ink vanish on dark. Do not recolor the files.
 
 ### WorkspaceShell
 
@@ -129,7 +131,7 @@ Usage rules: text containers use `min-w-0` and `wrap-anywhere`, so long words an
 
 ### Header
 
-`Header({ children? })`. The brand mark, a menu button below `lg` that opens the history drawer, and a menu holding the `ThemeToggle`. `children` go beside the menu (the run progress bar is passed to the shell, not here).
+`Header({ children?, size? })`. `size="large"` (landing page only) makes the bar 64px tall with the 36px logo. The brand mark, a menu button below `lg` that opens the history drawer, and a menu holding the `ThemeToggle`. `children` go beside the menu (the run progress bar is passed to the shell, not here).
 
 ### HistoryRail
 
@@ -166,6 +168,8 @@ Added from the registry (`https://elements.ai-sdk.dev`, `ai-elements` CLI 1.9.1,
 
 `Thread({ messages, status, children, label? })`. `messages` are `{ id, role, markdown, streaming }`. Assistant text renders as streaming markdown on the muted surface; the user's text is plain on `--primary`. Cards, the "View report" card, and error cards go in `children`, after the last message.
 
+An empty chat (`/new`) shows a title ("Tell BeamX about your business"), one line on what the tools do, and the starter chips, centered in the thread so the first screen has no dead band.
+
 States: empty, streaming (the message has `aria-busy`), idle, scrolled up (shows "Jump to latest"). It sticks to the bottom while text streams, unless the reader scrolled up.
 
 Live region: the Thread owns the only `aria-live="polite"` region. A finished assistant reply is announced once, in full, when `streaming` turns false; each new status text is announced when it changes. Replies never announce token by token. Do not add another live region inside the thread.
@@ -180,7 +184,7 @@ Live region: the Thread owns the only `aria-live="polite"` region. A finished as
 
 - Grows with its text up to 6 lines, then scrolls. 16px text.
 - Desktop (fine pointer): Enter sends, Shift+Enter adds a line. Touch screens (coarse pointer): Enter adds a line; only Send sends. Enter never sends while a word is being composed (`isComposing`).
-- Send is off for empty (trimmed) text and for text over `maxLength`. A counter like "3,712 / 4,000" shows past 90% of the limit, at 16px.
+- Send is off for empty (trimmed) text and for text over `maxLength`; while off it shows as a `secondary` button, not a faded primary one. A counter like "3,712 / 4,000" shows past 90% of the limit, at 16px.
 - `hint` shows small text above the field, like "Or type your answer" while an answer card is open. The composer stays usable while a card is open.
 - `onSend` gets the trimmed text only. What it means is the caller's job. After a card is answered, the caller moves focus here with `ref.current.focus()`.
 - Pads for the phone safe area.
@@ -225,9 +229,9 @@ The public page at `/` for a visitor with no session (spec 0018), in `src/compon
 
 ### LandingTools
 
-`LandingTools({ tools, ngnPerCredit })`. One card per tool: an icon on `--accent`, the name, the tool module's own `summary`, and the price as "30 credits (₦3,000)" (`toolPrice`). Three columns from `md`.
+`LandingTools({ tools, ngnPerCredit })`. A rate card: the section title on the left from `lg`, and a ruled list on the right with one row per tool, the name, the tool module's own `summary`, and the price as "30 credits (₦3,000)" (`toolPrice`) in tabular figures, right aligned from `md`. No icons.
 
-Usage rules: one orange dot in the hero's eyebrow is the only orange; the strategy call band is `--primary` with a `secondary` button. Verdict colors appear only inside the preview's report parts.
+Usage rules: the hero and How it works sit on flat `--muted` bands (60%), Tools and the call on plain `--background`, so the page alternates surfaces; never a hue gradient or wash. The hero eyebrow is plain muted text. The hero preview has a printed report page tucked behind it (`ReportSheet`, desktop only, decorative and `aria-hidden`) showing the report's next steps. Each How it works step has a product fragment above it (`StepSample`: the owner's message bubble, an answer card's chips, the score with its badge), drawn from the words in `STEP_SAMPLES` and `aria-hidden`, then a muted step number, the title and the text. The strategy call is a bordered `--card` with the one primary button. Verdict colors appear only inside the preview's report parts and the third step's badge.
 
 ## Report parts
 
@@ -263,7 +267,7 @@ Use verdict colors only for verdicts and score bars. Never for errors (use `--de
 
 ### ErrorCard
 
-`ErrorCard({ kind, title, message, action })`. One card for every expected failure, inline in the thread or the panel. A neutral card with a destructive border and icon (never verdict colors), a short plain message, and exactly one primary action. `action` is `{ label, onAction }` or `{ label, href }`.
+`ErrorCard({ kind, title, message, action })`. One card for every expected failure, inline in the thread or the panel. A neutral card with a short plain message and exactly one primary action, never verdict colors. Real failures (`ai_error`, `network`) get a destructive border and icon; limits (`limit_reached`, `spend_cap`) are notices, not errors, so they keep the plain border and a muted icon. The same goes for `CreditsBanner`: `error` is destructive, the `warn` expiry notice is neutral. `action` is `{ label, onAction }` or `{ label, href }`.
 
 | Kind            | Icon        | Default action label  | Behavior                                              |
 | --------------- | ----------- | --------------------- | ----------------------------------------------------- |

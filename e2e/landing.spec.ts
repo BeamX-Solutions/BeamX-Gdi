@@ -5,7 +5,7 @@ import { scan, TURN_MS } from "./flow-helpers";
 // free and Sign in, and what search engines and link previews read. The chat steps use
 // the scripted fake model and need the database, like the other flow tests.
 
-const HEADLINE = "Understand and grow your business";
+const HEADLINE = "Know what to fix first in your business";
 
 const headline = (page: Page) =>
   page.getByRole("heading", { level: 1, name: HEADLINE });

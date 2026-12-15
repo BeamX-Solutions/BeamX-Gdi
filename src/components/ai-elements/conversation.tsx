@@ -41,7 +41,7 @@ export function Conversation({
         <div
           ref={contentRef}
           className={cn(
-            "flex min-w-0 flex-col gap-4 px-3 py-4",
+            "flex min-h-full min-w-0 flex-col gap-4 px-3 py-4",
             contentClassName,
           )}
         >

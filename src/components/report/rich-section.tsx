@@ -21,11 +21,7 @@ function Part({ part }: { readonly part: RichPart }) {
         </p>
       );
     case "note":
-      return (
-        <p className="wrap-anywhere text-muted-foreground italic">
-          {part.text}
-        </p>
-      );
+      return <p className="wrap-anywhere text-muted-foreground">{part.text}</p>;
     case "label":
       return <p className="font-semibold wrap-anywhere">{part.text}</p>;
     case "subheading":
