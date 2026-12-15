@@ -12,6 +12,7 @@ import {
   Text,
 } from "@react-email/components";
 import { EmailFooter } from "./footer";
+import { EmailLogo } from "./logo";
 import {
   consultationEmailCopy,
   type ConsultationEmailInput,
@@ -49,6 +50,7 @@ export function ConsultationEmail(
             padding: 32,
           }}
         >
+          <EmailLogo appUrl={input.appUrl} />
           <Heading
             style={{ color: ROYAL_BLUE, fontSize: 22, margin: "0 0 16px" }}
           >
