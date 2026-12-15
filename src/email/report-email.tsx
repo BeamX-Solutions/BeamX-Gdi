@@ -15,6 +15,7 @@ import {
   Text,
 } from "@react-email/components";
 import { EmailFooter } from "./footer";
+import { EmailLogo } from "./logo";
 import { reportEmailCopy, type ReportEmailInput } from "./report-copy";
 
 const ROYAL_BLUE = "#02428E";
@@ -41,6 +42,7 @@ export function ReportEmail(
             padding: 32,
           }}
         >
+          <EmailLogo appUrl={input.appUrl} />
           <Heading style={{ color: ROYAL_BLUE, fontSize: 22, margin: 0 }}>
             {copy.heading}
           </Heading>
