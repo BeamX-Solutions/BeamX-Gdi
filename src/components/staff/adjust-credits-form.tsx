@@ -38,8 +38,8 @@ type Step =
 
 /**
  * Add or remove credits with a reason (spec 0021, AC-5): edit, then a confirm step with
- * the new balance and what is on hold, then the result. The key is made when the form
- * opens, so a double submit saves once (AC-11).
+ * the new balance and what is on hold, then the result. The key makes a double submit
+ * save once (AC-11).
  */
 export function AdjustCreditsForm({
   clientId,
@@ -50,7 +50,9 @@ export function AdjustCreditsForm({
   const [direction, setDirection] = useState<"add" | "remove">("add");
   const [credits, setCredits] = useState("");
   const [reason, setReason] = useState("");
-  const [key, setKey] = useState(() => crypto.randomUUID());
+  // Made on the first Review and kept until a save succeeds, so a double submit
+  // (or a retry after a lost response) saves once. Never made during render.
+  const [key, setKey] = useState<string | null>(null);
   const [step, setStep] = useState<Step>({ kind: "edit", problem: null });
   const [pending, startTransition] = useTransition();
   const [current, setCurrent] = useState(account);
@@ -61,7 +63,9 @@ export function AdjustCreditsForm({
   const line = confirmLine(current, starterGrant, amount);
 
   const review = () => {
-    const problem = adjustProblem(input);
+    const k = key ?? crypto.randomUUID();
+    setKey(k);
+    const problem = adjustProblem({ ...input, key: k });
     setStep(problem ? { kind: "edit", problem } : { kind: "confirm" });
   };
 
@@ -72,7 +76,7 @@ export function AdjustCreditsForm({
         setCurrent({ balance: outcome.balance, held: outcome.held });
         setCredits("");
         setReason("");
-        setKey(crypto.randomUUID());
+        setKey(null);
         // The balance line and the ledger above are server rendered.
         router.refresh();
       }
