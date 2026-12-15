@@ -94,6 +94,13 @@ const schema = z.object({
     (v) => (v === "" ? undefined : v),
     z.string().min(1).optional(),
   ),
+  // Vercel Blob (spec 0019): the private store for chat file uploads, set by Vercel when
+  // the store is connected. Optional at boot: without it the paperclip says uploads are
+  // unavailable and nothing is uploaded.
+  BLOB_READ_WRITE_TOKEN: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.string().min(1).optional(),
+  ),
   // Resend (spec 0009): the 6 digit code emails for sign up and password reset. Both are
   // required in production; in dev without a key the code is logged to the console.
   RESEND_API_KEY: z.preprocess(
@@ -251,6 +258,7 @@ export const env: Env = skip
       CRON_SECRET: process.env.CRON_SECRET || undefined,
       BILLING_HASH_SECRET: process.env.BILLING_HASH_SECRET || undefined,
       PAYSTACK_SECRET_KEY: process.env.PAYSTACK_SECRET_KEY || undefined,
+      BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN || undefined,
       RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
       EMAIL_FROM: process.env.EMAIL_FROM || undefined,
       CALENDLY_URL:
