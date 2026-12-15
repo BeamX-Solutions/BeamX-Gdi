@@ -24,6 +24,8 @@ import { openAuthFromUrl } from "@/components/auth/auth-link";
 import type { CreditSummary } from "@/billing/summary";
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { LiveCreditSummary } from "@/components/credits/credit-chip";
+import { sentFiles } from "@/components/files/attachments";
+import { useAttachments } from "@/components/files/use-attachments";
 import { ErrorCard } from "@/components/feedback/error-card";
 import { panelView } from "@/components/report/report-panel-state";
 import { ReportShare } from "@/components/report/report-share";
@@ -62,6 +64,7 @@ import {
   threadItems,
   withoutMessageOf,
   withoutPartOf,
+  type SavedFileStates,
   type ThreadItem,
   type ViewMessage,
 } from "./chat-view";
@@ -88,6 +91,8 @@ type ChatProps = {
   /** The chat's id on `/c/[id]`; on `/` a fresh one is made, used from the first send. */
   readonly conversationId?: string;
   readonly initialMessages?: readonly ChatUIMessage[];
+  /** What the saved chat knows about its files (spec 0019, AC-15). */
+  readonly savedFiles?: SavedFileStates;
   /** The page is still loading the saved chat: show the shell, composer off. */
   readonly loading?: boolean;
   /** The header credit chip, seeded on the server (spec 0007, AC-9). */
@@ -128,7 +133,10 @@ function ChatFrame({
   activeId,
   refreshKey = "",
   notice: aboveComposer = null,
+  onDropFiles,
 }: {
+  /** Files dropped anywhere on the chat column (spec 0019, AC-1). */
+  readonly onDropFiles?: (files: readonly File[]) => void;
   readonly thread: ReactNode;
   readonly composer: ReactNode;
   /** Shown between the thread and the composer; it never blocks the chat. */
@@ -178,9 +186,24 @@ function ChatFrame({
           report={report}
           reportTitle={reportName}
         >
-          {thread}
-          {aboveComposer}
-          {composer}
+          <div
+            className="contents"
+            onDragOver={(event) => {
+              if (!onDropFiles || !event.dataTransfer.types.includes("Files"))
+                return;
+              event.preventDefault();
+              event.dataTransfer.dropEffect = "copy";
+            }}
+            onDrop={(event) => {
+              if (!onDropFiles || event.dataTransfer.files.length === 0) return;
+              event.preventDefault();
+              onDropFiles([...event.dataTransfer.files]);
+            }}
+          >
+            {thread}
+            {aboveComposer}
+            {composer}
+          </div>
         </WorkspaceShell>
         <Toast message={notice} onDone={clearNotice} />
       </NoticeContext.Provider>
@@ -225,6 +248,7 @@ function useBrowserId(): string | null {
 export function Chat({
   conversationId,
   initialMessages,
+  savedFiles,
   loading,
   chip,
   toolNames = {},
@@ -239,6 +263,7 @@ export function Chat({
     <LiveChat
       id={id}
       initialMessages={initialMessages ?? []}
+      savedFiles={savedFiles}
       chip={chip}
       toolNames={toolNames}
       buy={buy}
@@ -276,6 +301,7 @@ type UserParts = ChatUIMessage["parts"];
 function LiveChat({
   id,
   initialMessages,
+  savedFiles,
   chip,
   toolNames,
   buy,
@@ -283,6 +309,8 @@ function LiveChat({
 }: {
   readonly id: string;
   readonly initialMessages: readonly ChatUIMessage[];
+  /** What the saved chat knows about its files (spec 0019, AC-15). */
+  readonly savedFiles?: SavedFileStates;
   readonly chip?: ReactNode;
   readonly toolNames: Readonly<Record<string, string>>;
   readonly buy?: BuyCredits;
@@ -366,6 +394,34 @@ function LiveChat({
     },
   });
 
+  // Files waiting in the composer (spec 0019). Only accounts upload; a guest's
+  // paperclip shows the sign up prompt.
+  const attachments = useAttachments({
+    conversationId: id,
+    userId:
+      session.data && !session.data.user.isAnonymous
+        ? session.data.user.id
+        : null,
+    sentInChat: messages.reduce(
+      (n, m) =>
+        m.role === "user"
+          ? n + m.parts.filter((part) => part.type === "data-file").length
+          : n,
+      0,
+    ),
+  });
+
+  // Sent files deleted in this tab; their chips show "File removed" (AC-15).
+  const [removedFiles, setRemovedFiles] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
+  const removeFile = (fileId: string) => {
+    void fetch(`/api/files/${fileId}`, { method: "DELETE" }).then((res) => {
+      if (res.ok || res.status === 404)
+        setRemovedFiles((set) => new Set([...set, fileId]));
+    });
+  };
+
   const busy =
     session.isPending ||
     signingIn ||
@@ -391,7 +447,17 @@ function LiveChat({
           return;
         }
       }
-      await sendMessage({ text });
+      const files = sentFiles(attachments.items);
+      if (files.length === 0) await sendMessage({ text });
+      else {
+        attachments.clear();
+        await sendMessage({
+          parts: [
+            ...(text === "" ? [] : [{ type: "text" as const, text }]),
+            ...files.map((data) => ({ type: "data-file" as const, data })),
+          ],
+        });
+      }
     } finally {
       setSigningIn(false);
       inFlight.current = false;
@@ -463,12 +529,16 @@ function LiveChat({
       if (text !== null) composer.current?.restore(text);
     },
     edit: setEditing,
+    removeFile,
   };
 
   const viewMessages = messages as readonly ViewMessage[];
   const streamingId =
     status === "streaming" ? (messages.at(-1)?.id ?? null) : null;
-  const items = threadItems(viewMessages, streamingId);
+  const items = threadItems(viewMessages, streamingId, {
+    saved: savedFiles,
+    removed: removedFiles,
+  });
   const latest = latestReport(items);
   const shown =
     items.flatMap((i) =>
@@ -591,6 +661,7 @@ function LiveChat({
       <ChatFrame
         chip={chip}
         notice={notice}
+        onDropFiles={(files) => composer.current?.attachFiles(files)}
         // The rail reads again when a turn ends or a report turns ready (feature #14).
         activeId={messages.length > 0 ? id : undefined}
         refreshKey={`${busy ? "busy" : messages.length}:${reportReady ? "ready" : ""}`}
@@ -660,6 +731,7 @@ function LiveChat({
             hint={cardOpen ? "Or type your answer" : undefined}
             onSend={(text) => void send(text)}
             disabled={busy}
+            attach={{ state: attachments, guest }}
           />
         }
       />
