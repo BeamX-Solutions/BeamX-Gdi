@@ -5,6 +5,7 @@ import { billingConfig } from "@/billing/config";
 import { coveringPacks } from "@/billing/pricing";
 import { PrefillCard } from "@/components/answer-cards/prefill-card";
 import { NextStepCard } from "./next-step-card";
+import { FileChips } from "@/components/files/file-chips";
 import { ConfirmCard } from "@/components/credits/confirm-card";
 import { CreditChip } from "@/components/credits/credit-chip";
 import { SIGN_UP_LABEL } from "@/components/auth/auth-copy";
@@ -458,6 +459,57 @@ export function ChatGallery() {
                 label: "Fresh bread delivered to offices before 8am",
                 source: "run",
                 fromTool: "Stellar",
+              },
+            ]}
+            onAcceptAll={() => undefined}
+            onEdit={() => undefined}
+          />
+        </div>
+      </Block>
+
+      <Block title="Attached files">
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="flex flex-col">
+            <FileChips
+              onRemove={() => undefined}
+              files={[
+                {
+                  fileId: "0193a000-0000-7000-8000-0000000000f1",
+                  name: "march-sales.csv",
+                  size: 18_400,
+                  state: "ready",
+                },
+                {
+                  fileId: "0193a000-0000-7000-8000-0000000000f2",
+                  name: "bank-statement.pdf",
+                  size: 2_310_000,
+                  state: "reading",
+                },
+                {
+                  fileId: "0193a000-0000-7000-8000-0000000000f3",
+                  name: "old-plan.pdf",
+                  size: 940_000,
+                  state: "failed",
+                  reason: "password_protected",
+                },
+                {
+                  fileId: "0193a000-0000-7000-8000-0000000000f4",
+                  name: "shop-photo.jpg",
+                  size: 510_000,
+                  state: "missing",
+                },
+              ]}
+            />
+          </div>
+          <PrefillCard
+            title="From your file: march-sales.csv"
+            items={[
+              {
+                questionId: "monthly-revenue",
+                prompt: "What is your average monthly revenue?",
+                label: "₦1,240,000",
+                source: "file",
+                fromFile: "march-sales.csv",
               },
             ]}
             onAcceptAll={() => undefined}

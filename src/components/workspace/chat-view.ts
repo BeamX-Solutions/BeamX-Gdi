@@ -16,12 +16,16 @@ import {
   chatMetadata,
   answerData,
   errorData,
+  fileData,
+  fileStatusData,
   prefillData,
   prefillResponseData,
   questionData,
   reportData,
   type AnswerData,
   type ErrorData,
+  type FileData,
+  type FileStatusData,
   type PrefillData,
   type QuestionData,
   type ReportData,
@@ -105,6 +109,12 @@ export type ThreadItem =
       readonly available: number;
       readonly shortfall: number;
     }
+  /** Files sent with a user message (spec 0019), with how reading each went. */
+  | {
+      readonly kind: "files";
+      readonly id: string;
+      readonly files: readonly SentFile[];
+    }
   /** The strategy call card (spec 0016); its live state comes from its own poll. */
   | {
       readonly kind: "consultation";
@@ -113,6 +123,64 @@ export type ThreadItem =
     };
 
 export type ConsultationData = z.infer<typeof consultationOutput>;
+
+/**
+ * What the saved chat knows about each file its messages carry, read when the page
+ * loads: a file whose row is gone is `missing` ("File removed", AC-15).
+ */
+export type SavedFileStates = Readonly<
+  Record<string, Pick<FileStatusData, "state" | "reason">>
+>;
+
+/** The saved state of each file the messages carry, from the chat's file rows. Pure. */
+export const savedFileStates = (
+  messages: readonly ViewMessage[],
+  rows: readonly {
+    readonly id: string;
+    readonly status: "uploaded" | "reading" | "ready" | "failed";
+    readonly failureReason: string | null;
+  }[],
+): SavedFileStates => {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const out: Record<string, Pick<FileStatusData, "state" | "reason">> = {};
+  for (const m of messages) {
+    if (m.role !== "user") continue;
+    for (const { part } of partsOf(m)) {
+      const sent = parse(filePart, part);
+      if (!sent) continue;
+      const row = byId.get(sent.data.fileId);
+      const reason = fileStatusData.shape.reason.safeParse(
+        row?.failureReason ?? undefined,
+      );
+      // A file not yet read shows "Sent": a read cut short must not spin forever.
+      if (row?.status === "uploaded" || row?.status === "reading") continue;
+      out[sent.data.fileId] =
+        row === undefined
+          ? { state: "missing" }
+          : row.status === "ready"
+            ? { state: "ready" }
+            : {
+                state: "failed",
+                ...(reason.success && reason.data !== undefined
+                  ? { reason: reason.data }
+                  : {}),
+              };
+    }
+  }
+  return out;
+};
+
+/** Where a chip's state comes from, strongest first: removed here, the reply, the page. */
+export type FileStateSources = {
+  readonly saved?: SavedFileStates;
+  readonly removed?: ReadonlySet<string>;
+};
+
+/** A sent file's chip: `sent` until the reply reports on it. */
+export type SentFile = FileData & {
+  readonly state: FileStatusData["state"] | "sent";
+  readonly reason?: FileStatusData["reason"];
+};
 
 // ---------------------------------------------------------------------------
 // Part shapes
@@ -128,6 +196,8 @@ const answerPart = dataPart("answer", answerData);
 const prefillPart = dataPart("prefill", prefillData);
 const prefillResponsePart = dataPart("prefill-response", prefillResponseData);
 const reportPart = dataPart("report", reportData);
+const filePart = dataPart("file", fileData);
+const fileStatusPart = dataPart("file-status", fileStatusData);
 const errorPart = dataPart("error", errorData);
 
 const approvalResponsePart = z.object({
@@ -203,6 +273,9 @@ type Facts = {
   readonly taps: ReadonlyMap<string, boolean>;
   /** Tool calls that reached an end state, with the state. */
   readonly ended: ReadonlyMap<string, string>;
+  /** The latest read status of each sent file (spec 0019). */
+  readonly fileStates: ReadonlyMap<string, FileStatusData>;
+  readonly fileSources?: FileStateSources;
 };
 
 const partsOf = (m: ViewMessage) =>
@@ -214,6 +287,7 @@ const gather = (messages: readonly ViewMessage[]): Facts => {
   const reported = new Set<string>();
   const taps = new Map<string, boolean>();
   const ended = new Map<string, string>();
+  const fileStates = new Map<string, FileStatusData>();
   for (const m of messages)
     for (const { part, id } of partsOf(m)) {
       const question = parse(questionPart, part);
@@ -232,8 +306,10 @@ const gather = (messages: readonly ViewMessage[]): Facts => {
       const tool = parse(toolPart, part);
       if (tool && TERMINAL.has(tool.state))
         ended.set(tool.toolCallId, tool.state);
+      const status = parse(fileStatusPart, part);
+      if (status) fileStates.set(status.data.fileId, status.data);
     }
-  return { views, lastAnswer, reported, taps, ended };
+  return { views, lastAnswer, reported, taps, ended, fileStates };
 };
 
 const approvalState = (
@@ -337,6 +413,25 @@ const messageItems = (
       continue;
     }
     if (m.role === "user") {
+      const file = parse(filePart, part);
+      if (file) {
+        const fileId = file.data.fileId;
+        const status = facts.fileSources?.removed?.has(fileId)
+          ? { state: "missing" as const }
+          : (facts.fileStates.get(fileId) ??
+            facts.fileSources?.saved?.[fileId]);
+        const chip: SentFile = {
+          ...file.data,
+          state: status?.state ?? "sent",
+          ...(status?.reason === undefined ? {} : { reason: status.reason }),
+        };
+        // A message's files read as one row of chips.
+        const last = items.at(-1);
+        if (last?.kind === "files")
+          items[items.length - 1] = { ...last, files: [...last.files, chip] };
+        else items.push({ kind: "files", id, files: [chip] });
+        continue;
+      }
       const answer = parse(answerPart, part);
       if (answer) {
         const k = key(answer.data.runId, answer.data.questionId);
@@ -412,8 +507,9 @@ const messageItems = (
 export const threadItems = (
   messages: readonly ViewMessage[],
   streamingId: string | null,
+  fileSources: FileStateSources = {},
 ): readonly ThreadItem[] => {
-  const facts = gather(messages);
+  const facts = { ...gather(messages), fileSources };
   const lastId = messages.at(-1)?.id;
   return messages.flatMap((m) =>
     m.role === "system"

@@ -64,6 +64,12 @@ export const limitKeys = {
   /** Data exports per user per UTC hour (spec 0017, AC-7); `hour` is `YYYY-MM-DDTHH`. */
   dataExport: (userId: string, hour: string) =>
     `limit:data_export:${userId}:${hour}`,
+  /** File reads per account per Lagos day (spec 0019, AC-7). */
+  fileReads: (userId: string, day: string) =>
+    `limit:file_reads:${userId}:${day}`,
+  /** File uploads per account per UTC hour (spec 0019, AC-7); `hour` is `YYYY-MM-DDTHH`. */
+  fileUploads: (userId: string, hour: string) =>
+    `limit:file_uploads:${userId}:${hour}`,
 } as const;
 
 /**
@@ -88,7 +94,10 @@ export type LimitName =
   // Spec 0015's report emails.
   | "report_email"
   // Spec 0017's data exports.
-  | "data_export";
+  | "data_export"
+  // Spec 0019's file reads and uploads.
+  | "file_read"
+  | "file_upload";
 
 /** The per minute windows: AI turns per user, card taps per user, every POST per IP. */
 export type BurstWindow = "user" | "cards" | "ip";

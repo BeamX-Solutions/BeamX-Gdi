@@ -12,6 +12,7 @@ import {
   creditAccount,
   creditHold,
   creditLedger,
+  file,
   message,
   payment,
   policyAcceptance,
@@ -74,6 +75,7 @@ const statements = (userId: string) =>
         questionId: toolRunAnswer.questionId,
         value: toolRunAnswer.value,
         source: toolRunAnswer.source,
+        fileId: toolRunAnswer.fileId,
         updatedAt: toolRunAnswer.updatedAt,
       })
       .from(toolRunAnswer)
@@ -164,6 +166,21 @@ const statements = (userId: string) =>
       .from(policyAcceptance)
       .where(eq(policyAcceptance.userId, userId))
       .orderBy(asc(policyAcceptance.acceptedAt)),
+    // Spec 0019, AC-10: the client's files and their text, never the blob path.
+    db
+      .select({
+        id: file.id,
+        conversationId: file.conversationId,
+        name: file.originalName,
+        contentType: file.contentType,
+        sizeBytes: file.sizeBytes,
+        status: file.status,
+        extractedText: file.extractedText,
+        createdAt: file.createdAt,
+      })
+      .from(file)
+      .where(eq(file.userId, userId))
+      .orderBy(asc(file.createdAt)),
   ] as const;
 
 type Rows<T> = T extends PromiseLike<infer R> ? R : never;
@@ -183,6 +200,7 @@ export type ExportRows = {
   readonly payments: Rows<Statements[10]>;
   readonly consultations: Rows<Statements[11]>;
   readonly policies: Rows<Statements[12]>;
+  readonly files: Rows<Statements[13]>;
 };
 
 /** Every row the user owns, in one round trip. */
@@ -201,6 +219,7 @@ export const readAll = async (userId: string): Promise<ExportRows> => {
     payments,
     consultations,
     policies,
+    files,
   ] = await db.batch(statements(userId));
   return {
     user: userRows,
@@ -216,5 +235,6 @@ export const readAll = async (userId: string): Promise<ExportRows> => {
     payments,
     consultations,
     policies,
+    files,
   };
 };

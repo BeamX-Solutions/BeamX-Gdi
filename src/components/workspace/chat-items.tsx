@@ -25,6 +25,7 @@ import type { BuyCredits } from "@/components/credits/buy";
 import { ShortBalanceCard } from "@/components/credits/short-balance-card";
 import { StopCard } from "@/components/credits/stop-card";
 import { ErrorCard } from "@/components/feedback/error-card";
+import { FileChips } from "@/components/files/file-chips";
 import { chatErrorCopy } from "@/components/feedback/error-copy";
 import { prefillResponseText, reportTitle } from "./chat-copy";
 import type { ThreadItem } from "./chat-view";
@@ -58,6 +59,8 @@ export type ChatActions = {
   readonly openReport: (runId: string) => void;
   /** Hides a notice that was never saved (a limit notice's Got it). */
   readonly dismiss: (itemId: string) => void;
+  /** Deletes a sent file (spec 0019, AC-15); its chip then shows "File removed". */
+  readonly removeFile?: (fileId: string) => void;
   readonly edit: (itemId: string | null) => void;
 };
 
@@ -174,6 +177,8 @@ export function ChatItem({
           {prefillResponseText(item.accepted, item.editPrompt)}
         </p>
       );
+    case "files":
+      return <FileChips files={item.files} onRemove={actions.removeFile} />;
     case "report":
       return <ReportCard data={item.data} onOpen={actions.openReport} />;
     case "error": {

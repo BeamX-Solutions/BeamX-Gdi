@@ -1,7 +1,7 @@
 # 0019. File upload in the chat
 
 **Date**: 2026-12-15
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

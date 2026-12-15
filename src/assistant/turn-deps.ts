@@ -6,6 +6,7 @@ import * as chains from "@/db/queries/chains";
 import * as consultations from "@/db/queries/consultations";
 import * as conversations from "@/db/queries/conversations";
 import * as credits from "@/db/queries/credits";
+import * as files from "@/db/queries/files";
 import * as messages from "@/db/queries/messages";
 import * as profile from "@/db/queries/profile";
 import * as runs from "@/db/queries/runs";
@@ -21,7 +22,9 @@ import { giveBackRun, takeRun } from "@/lib/limits";
 import { guestSpendCap, withSpend } from "@/lib/spend-cap";
 import { getReader, getTool, tools } from "@/tools/registry";
 import { createAiTurn, type AiTurnDeps } from "./ai-turn";
+import { fileReadDeps } from "./file-deps";
 import { resolveModel } from "./model-provider";
+import { readTurnFiles } from "./read-file";
 import type { SavedMessage } from "./parts";
 import type { TurnDeps } from "./turn";
 
@@ -105,6 +108,8 @@ const aiTurnDeps: AiTurnDeps = {
   },
   chainCompletedRun: chains.completedRun,
   chainLatestCompleted: chains.latestCompleted,
+  readTurnFiles: (input) => readTurnFiles(fileReadDeps, input),
+  readyFiles: files.readyTexts,
   getSummary: async (ownerId) =>
     toCreditSummary(await credits.getSummary(ownerId)),
   runQuote: credits.runQuote,

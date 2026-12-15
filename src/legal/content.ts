@@ -68,6 +68,7 @@ export const privacyNotice = (
           "Your chat messages with the assistant.",
           "Your answers to each tool's questions, and the reports written from them.",
           "Your business profile: facts about your business that the tools remember so you are not asked twice.",
+          "Files you attach to a chat (with an account): the file itself, its name, type and size, and the text we read from it, so the assistant can answer from it and offer answers to a tool's questions.",
           "If you create an account: your email address, your first name, and a securely hashed password.",
           "Credit and payment records: credits bought, held and spent, and each payment's amount, status and date. Paystack handles your card; we never see or store card details.",
           "Strategy call bookings: the time you booked and the booking's reference.",
@@ -83,6 +84,7 @@ export const privacyNotice = (
           "To bill credits and keep payment records, for the contract and because the law requires records of payments.",
           "To protect the service from abuse and runaway costs, which is our legitimate interest.",
           "To arrange a strategy call when you book one.",
+          "To read the files you attach and answer from them, as part of the service you ask for. Nothing from a file is saved as a tool answer until you confirm it.",
         ),
         p(
           "We do not sell your data, use it for advertising, or use it to train AI models.",
@@ -96,9 +98,9 @@ export const privacyNotice = (
           "These companies process data for us, only to provide their part of the service:",
         ),
         list(
-          "Anthropic, for the AI that reads your messages and answers and writes your reports. This processing happens outside Nigeria, mainly in the United States.",
+          "Anthropic, for the AI that reads your messages, answers and attached files and writes your reports. This processing happens outside Nigeria, mainly in the United States.",
           "Neon, for our database, stored in Frankfurt, Germany.",
-          "Vercel, which hosts the app, with its servers in Frankfurt.",
+          "Vercel, which hosts the app and stores the files you attach, with its servers in Frankfurt.",
           "Upstash, for short lived counters that enforce usage limits, in Frankfurt.",
           "Resend, which sends our emails (sign in codes and reports you ask us to email).",
           "Paystack, which takes payments for credits.",
@@ -115,6 +117,7 @@ export const privacyNotice = (
         list(
           `If you use BeamX as a guest without an account, your chats, reports and profile are deleted after ${facts.guestDeleteDays} days without use.`,
           "With an account, we keep your data until you delete your account.",
+          "An attached file, and the text read from it, stays until you remove it from the chat, delete the chat, or delete your account. A file you upload but never send is deleted after a day.",
           `Unused credits expire after ${facts.creditExpiryMonths} months without use; we remind you before.`,
           "Payment records are kept for as long as tax and accounting law requires, even after you delete your account, but no longer linked to you.",
         ),
@@ -140,7 +143,7 @@ export const privacyNotice = (
         list(
           "Get a copy of your data: use Download my data in the account menu for a file of everything we hold about you.",
           "Correct it: edit or remove any fact on your business profile page.",
-          "Delete it: use Delete account in the account menu. Your chats, reports, profile and credits go at once.",
+          "Delete it: remove a file from its chat at any time, or use Delete account in the account menu. Your chats, files, reports, profile and credits go at once.",
           "Object to or ask us to limit a use of your data, by emailing us.",
           "Complain to the Nigeria Data Protection Commission (ndpc.gov.ng), or to your local data protection authority if you live outside Nigeria.",
         ),

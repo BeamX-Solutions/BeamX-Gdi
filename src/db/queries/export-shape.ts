@@ -76,6 +76,7 @@ export const toExport = (rows: ExportRows, exportedAt: Date) => {
           questionId: a.questionId,
           value: a.value,
           source: a.source,
+          fileId: a.fileId,
           updatedAt: a.updatedAt,
         })),
         report:
@@ -109,6 +110,16 @@ export const toExport = (rows: ExportRows, exportedAt: Date) => {
     })),
     consultations: rows.consultations,
     policyAcceptances: rows.policies,
+    files: rows.files.map((f) => ({
+      id: f.id,
+      conversationId: f.conversationId,
+      name: f.name,
+      type: f.contentType,
+      sizeBytes: f.sizeBytes,
+      status: f.status,
+      createdAt: f.createdAt,
+      text: f.extractedText,
+    })),
   };
 };
 

@@ -16,6 +16,7 @@ import {
 import { newId } from "../id";
 import { user } from "./auth";
 import { conversation } from "./chat";
+import { file } from "./files";
 
 const ts = (name: string) =>
   timestamp(name, { withTimezone: true, mode: "string" });
@@ -101,13 +102,18 @@ export const toolRunAnswer = pgTable(
     questionId: text("question_id").notNull(),
     value: jsonb("value").$type<unknown>().notNull(),
     source: answerSource("source").notNull(),
+    // Set exactly when `source` is `file` (spec 0019, AC-5); cleared when the file goes.
+    fileId: uuid("file_id").references(() => file.id, { onDelete: "set null" }),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at")
       .notNull()
       .defaultNow()
       .$onUpdate(() => sql`now()`),
   },
-  (t) => [unique("tool_run_answer_run_question").on(t.runId, t.questionId)],
+  (t) => [
+    unique("tool_run_answer_run_question").on(t.runId, t.questionId),
+    index("tool_run_answer_file_idx").on(t.fileId),
+  ],
 );
 
 export const report = pgTable(

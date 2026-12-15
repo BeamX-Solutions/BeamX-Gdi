@@ -22,6 +22,7 @@ const empty = {
   payments: [],
   consultations: [],
   policies: [],
+  files: [],
 };
 
 const deps = (over: Partial<Deps> = {}): Deps => ({

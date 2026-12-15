@@ -14,7 +14,12 @@ import { AccountControl } from "@/components/auth/account-control";
 import { CreditChip } from "@/components/credits/credit-chip";
 import * as conversations from "@/db/queries/conversations";
 import * as credits from "@/db/queries/credits";
+import * as files from "@/db/queries/files";
 import { Chat } from "@/components/workspace/chat";
+import {
+  savedFileStates,
+  type ViewMessage,
+} from "@/components/workspace/chat-view";
 import { startCheckoutAction } from "@/app/credits/actions";
 import { TermsNotice } from "@/app/terms/notice";
 
@@ -44,7 +49,7 @@ async function SavedChat({ params }: Pick<PageProps<"/c/[id]">, "params">) {
   const userId = user?.id ?? null;
   // The thread, the chip's credits and the terms check in parallel: Frankfurt is far
   // from Nigeria.
-  const [page, summary, termsCard] = await Promise.all([
+  const [page, summary, termsCard, fileRows] = await Promise.all([
     loadChat(
       { open: conversations.open, ownerOf: conversations.ownerOf },
       userId,
@@ -52,6 +57,8 @@ async function SavedChat({ params }: Pick<PageProps<"/c/[id]">, "params">) {
     ),
     userId === null ? null : credits.getSummary(userId),
     needsTermsCard(user),
+    // Chips of deleted or failed files (spec 0019, AC-15). Only accounts upload.
+    user === null || user.isAnonymous ? [] : files.listForChat(user.id, id),
   ]);
   if (page.kind === "not_found") notFound();
   const credit = toCreditSummary(summary);
@@ -59,6 +66,10 @@ async function SavedChat({ params }: Pick<PageProps<"/c/[id]">, "params">) {
     <Chat
       conversationId={id}
       initialMessages={page.messages}
+      savedFiles={savedFileStates(
+        page.messages as readonly ViewMessage[],
+        fileRows,
+      )}
       toolNames={toolNames()}
       buy={startCheckoutAction}
       notice={termsCard ? <TermsNotice /> : null}

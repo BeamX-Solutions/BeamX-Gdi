@@ -10,6 +10,7 @@ import {
   isAnsweredNotice,
   isNoticeItem,
   refusedText,
+  savedFileStates,
   takenUserMessageId,
   type ViewMessage,
 } from "./chat-view";
@@ -602,5 +603,74 @@ describe("threadItems: the strategy call card (spec 0016, AC-1)", () => {
     expect(
       threadItems([offer({ ok: false, error: "try_again" })], null),
     ).toEqual([]);
+  });
+});
+
+describe("threadItems: sent files (spec 0019)", () => {
+  const F1 = "0190a000-0000-7000-8000-0000000000f1";
+  const F2 = "0190a000-0000-7000-8000-0000000000f2";
+  const filePart = (fileId: string, name: string) => ({
+    type: "data-file",
+    data: { fileId, name, contentType: "text/csv", size: 2048 },
+  });
+  const status = (fileId: string, state: string, reason?: string) => ({
+    type: "data-file-status",
+    data: { fileId, state, ...(reason ? { reason } : {}) },
+  });
+  const sent = user(
+    "u1",
+    text("how are sales"),
+    filePart(F1, "a.csv"),
+    filePart(F2, "b.csv"),
+  );
+  const chips = (items: ReturnType<typeof threadItems>) =>
+    items.flatMap((i) =>
+      i.kind === "files" ? [i.files.map((f) => f.state)] : [],
+    );
+
+  it("groups a message's files into one row of chips, Sent until the reply reports", () => {
+    expect(kinds([sent])).toEqual(["text", "files"]);
+    expect(chips(threadItems([sent], null))).toEqual([["sent", "sent"]]);
+  });
+
+  it("takes each file's latest status from the reply", () => {
+    const reply = assistant(
+      "a1",
+      status(F1, "reading"),
+      status(F1, "ready"),
+      status(F2, "failed", "password_protected"),
+    );
+    const items = threadItems([sent, reply], null);
+    expect(chips(items)).toEqual([["ready", "failed"]]);
+    const row = items.find((i) => i.kind === "files");
+    expect(row?.kind === "files" && row.files[1]?.reason).toBe(
+      "password_protected",
+    );
+  });
+
+  it("shows a file removed in this tab or gone from the saved chat as missing", () => {
+    expect(
+      chips(threadItems([sent], null, { removed: new Set([F1]) })),
+    ).toEqual([["missing", "sent"]]);
+    const saved = savedFileStates(
+      [sent],
+      [{ id: F2, status: "failed", failureReason: "too_many_pages" }],
+    );
+    expect(saved).toEqual({
+      [F1]: { state: "missing" },
+      [F2]: { state: "failed", reason: "too_many_pages" },
+    });
+  });
+
+  it("leaves an unread saved file as Sent, never a spinner", () => {
+    expect(
+      savedFileStates(
+        [sent],
+        [
+          { id: F1, status: "reading", failureReason: null },
+          { id: F2, status: "ready", failureReason: null },
+        ],
+      ),
+    ).toEqual({ [F2]: { state: "ready" } });
   });
 });

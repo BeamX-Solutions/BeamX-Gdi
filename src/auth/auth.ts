@@ -4,10 +4,12 @@ import { APIError } from "better-auth/api";
 import { anonymous, emailOTP, haveIBeenPwned } from "better-auth/plugins";
 import { db } from "@/db/client";
 import * as audit from "@/db/queries/audit";
+import * as files from "@/db/queries/files";
 import * as policies from "@/db/queries/policies";
 import * as schema from "@/db/schema";
 import type { CodePurpose } from "@/email/copy";
 import { sendCodeEmail } from "@/email/send";
+import { deleteBlobs } from "@/files/blob-store";
 import { env } from "@/lib/env";
 import { afterUserWrite } from "./account-verified";
 import { linkGuestAccount } from "./link";
@@ -65,6 +67,8 @@ export const auth = betterAuth({
       // Spec 0021, AC-7: Better Auth runs the delete itself, so the audit row is written
       // just before it. A failed write throws and the account is not deleted.
       beforeDelete: async (deleted) => {
+        // Spec 0019, AC-9: the blobs go before the rows cascade away with the user.
+        await deleteBlobs(await files.pathnamesForUser(deleted.id));
         await audit.record({
           action: "account_delete",
           actorUserId: deleted.id,

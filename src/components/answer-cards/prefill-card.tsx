@@ -14,6 +14,8 @@ export type PrefillItem = {
   readonly source?: "client" | "chat" | "profile" | "file" | "run";
   /** The source run's tool name, for a `run` item (spec 0020). */
   readonly fromTool?: string;
+  /** The file's name, for a `file` item (spec 0019). */
+  readonly fromFile?: string;
 };
 
 type PrefillCardProps = {
