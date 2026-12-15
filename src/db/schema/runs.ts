@@ -31,6 +31,8 @@ export const answerSource = pgEnum("answer_source", [
   "profile",
   "chat",
   "file",
+  // Carried over from the run this one followed (spec 0020, AC-4).
+  "run",
 ]);
 export const reportStatus = pgEnum("report_status", [
   "pending",
@@ -62,6 +64,11 @@ export const toolRun = pgTable(
       (): AnyPgColumn => toolRun.id,
       { onDelete: "set null" },
     ),
+    // The Stellar or Beacon run this one followed (spec 0020, AC-11).
+    sourceRunId: uuid("source_run_id").references(
+      (): AnyPgColumn => toolRun.id,
+      { onDelete: "set null" },
+    ),
     completedAt: ts("completed_at"),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at")
@@ -73,6 +80,7 @@ export const toolRun = pgTable(
     index("tool_run_user_created_idx").on(t.userId, t.createdAt.desc()),
     index("tool_run_conversation_idx").on(t.conversationId),
     index("tool_run_based_on_idx").on(t.basedOnRunId),
+    index("tool_run_source_run_idx").on(t.sourceRunId),
     uniqueIndex("tool_run_one_active_per_conversation")
       .on(t.conversationId)
       .where(sql`${t.status} = 'in_progress'`),

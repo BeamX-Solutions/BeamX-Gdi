@@ -17,3 +17,20 @@ describe("prefillOrigins", () => {
     expect(prefillOrigins([{}, { source: "chat" }])).toEqual([null, null]);
   });
 });
+
+describe("prefillOrigins, carried answers (spec 0020, AC-4)", () => {
+  it("always labels an item carried from an earlier run with its tool", () => {
+    expect(
+      prefillOrigins([
+        { source: "run", fromTool: "Stellar" },
+        { source: "run", fromTool: "Stellar" },
+      ]),
+    ).toEqual(["From your Stellar report", "From your Stellar report"]);
+    expect(
+      prefillOrigins([
+        { source: "chat" },
+        { source: "run", fromTool: "Beacon" },
+      ]),
+    ).toEqual(["From our chat", "From your Beacon report"]);
+  });
+});

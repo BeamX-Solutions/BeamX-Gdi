@@ -3,6 +3,7 @@
  * their body here, from the light `reports.status` row, the current tool module, and
  * (only when the report is ready and GET loaded the run) the parsed report view.
  */
+import type { NextStep } from "./chain";
 import type { CreditSummary } from "@/billing/summary";
 import {
   reportErrorCopy,
@@ -42,6 +43,8 @@ export type ReportStatusPayload = {
   readonly preview?: readonly ReportBlock[];
   /** The chip's credits on the status poll (spec 0007, AC-9); null with no account. */
   readonly summary?: CreditSummary | null;
+  /** The next tool to suggest, only on a ready report (spec 0020, AC-1). */
+  readonly nextStep?: NextStep;
 };
 
 export type StoredDataInvalid = { readonly code: "stored_data_invalid" };

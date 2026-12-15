@@ -293,12 +293,12 @@ spec [0019](../specs/0019-file-upload/index.md) (engineer picks 2026-12-15)
 ### 20. Tool chaining · in-progress
 After a Stellar or Beacon report, BeamX suggests Luna and carries answers over from the earlier run, which the client confirms.
 **Done when:** a client taps the next step under a report, approves Luna's price, and sees answers from their earlier report on the prefill card.
-spec [0020](../specs/0020-tool-chaining/index.md) (engineer picks 2026-12-15)
+spec [0020](../specs/0020-tool-chaining/index.md) (engineer picks 2026-12-15) · code in `src/assistant/chain.ts`, `src/assistant/extract-run.ts`, `src/db/queries/chains.ts`, `src/components/workspace/next-step-card.tsx`
 - [x] Design it (spec): `/architect tool chaining`
-- [ ] Build it: `/develop tool chaining`
-  - [ ] Migration and the Stellar to Luna thread: card, chain message, approval, carried prefill (AC-1, AC-3, AC-4, AC-5, AC-11)
-  - [ ] Beacon to Luna and the assistant's sentence (AC-1, AC-2)
-  - [ ] Edges: start by words, existing plan, credits and sign up, failure, owner checks, profile write (AC-6 to AC-10, AC-12)
+- [x] Build it: `/develop tool chaining`
+  - [x] Migration and the Stellar to Luna thread: card, chain message, approval, carried prefill (AC-1, AC-3, AC-4, AC-5, AC-11)
+  - [x] Beacon to Luna and the assistant's sentence (AC-1, AC-2)
+  - [x] Edges: start by words, existing plan, credits and sign up, failure, owner checks, profile write (AC-6 to AC-10, AC-12)
 - [ ] Verify it: `/check verify tool chaining`
 
 ### 21. Staff console · in-progress · Beta

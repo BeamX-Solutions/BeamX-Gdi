@@ -196,6 +196,8 @@ export const evalDeps = (
     },
     ensureAccount: async () => ({ created: false, granted: 0 }),
     startRunWithHold: async () => ok({ runId: RUN_IDS.active }),
+    chainCompletedRun: async () => null,
+    chainLatestCompleted: async () => null,
     getSummary: async () => null,
     runQuote: async (_o, runId) => {
       const quote = quoteOf(world, runId);

@@ -59,7 +59,15 @@ import {
   type OwnerBox,
   type ToolEvent,
 } from "./tools";
-import { prefillOffers, prefillOfferTitle, type ProfileFact } from "./prefill";
+import { chainRequest } from "./chain";
+import { extractFromRun } from "./extract-run";
+import {
+  prefillOffers,
+  prefillOfferTitle,
+  type ProfileFact,
+  type RunFacts,
+} from "./prefill";
+import { readReportResult } from "./tools/read-report";
 import {
   partsStream,
   type ActiveRead,
@@ -245,6 +253,7 @@ const prefillPart = (
     readonly questionId: string;
     readonly value: AnswerValue;
     readonly source?: AnswerSource;
+    readonly fromTool?: string;
   }[],
 ): ServerPart | null => {
   const shown = items.flatMap((item) => {
@@ -257,6 +266,7 @@ const prefillPart = (
             value: item.value,
             label: formatAnswer(question, item.value),
             ...(item.source === undefined ? {} : { source: item.source }),
+            ...(item.fromTool === undefined ? {} : { fromTool: item.fromTool }),
           },
         ]
       : [];
@@ -264,6 +274,56 @@ const prefillPart = (
   return shown.length === 0
     ? null
     : { type: "data-prefill", data: { runId, title, items: shown } };
+};
+
+/**
+ * Answers carried from the run this one follows (spec 0020, AC-4, AC-9): the source
+ * run's answers and report read by the helper model. Null on any failure, so the run
+ * starts with chat and profile facts only.
+ */
+const carriedFacts = async (
+  deps: AiTurnDeps,
+  turn: { readonly conversationId: string; readonly owner: OwnerBox },
+  live: Live,
+  sourceRunId: string,
+): Promise<RunFacts | null> => {
+  try {
+    const read = await deps.readRun(turn.owner.current, sourceRunId);
+    if (!read.ok) return null;
+    const sourceTool = deps.getTool(read.value.run.toolId);
+    const reader = deps.getReader(
+      read.value.run.toolId,
+      read.value.run.toolVersion,
+    );
+    if (!sourceTool.ok || !reader.ok) return null;
+    const toolName = sourceTool.value.name;
+    const report = readReportResult(read.value, reader, toolName);
+    const facts = await extractFromRun(
+      {
+        model: deps.helperModel,
+        recordUsage: deps.recordUsage,
+        log: deps.log,
+        now: deps.now,
+      },
+      {
+        tool: live.tool,
+        source: {
+          toolName,
+          questions: reader.value.questions,
+          answers: read.value.answers,
+          reportText: report.ok ? report.text : "",
+        },
+        answers: live.answers,
+        ownerId: turn.owner.current,
+        conversationId: turn.conversationId,
+        runId: live.run.id,
+      },
+    );
+    return facts.length === 0 ? null : { toolName, facts };
+  } catch {
+    deps.log("chain_carry", { outcome: "failed", proposed: 0, valid: 0 });
+    return null;
+  }
 };
 
 /**
@@ -292,7 +352,8 @@ const startedParts = async (
     case "new": {
       // Known facts from the chat and the business profile, read side by side
       // (spec 0012, AC-6). A failed profile read only leaves its facts out.
-      const [facts, profile] = await Promise.all([
+      const sourceRunId = started.from.sourceRunId;
+      const [facts, profile, carried] = await Promise.all([
         extractKnownFacts(
           {
             model: deps.helperModel,
@@ -310,8 +371,11 @@ const startedParts = async (
           },
         ),
         deps.profileFacts(turn.owner.current).catch(() => []),
+        sourceRunId === undefined
+          ? Promise.resolve(null)
+          : carriedFacts(deps, turn, live, sourceRunId),
       ]);
-      const offers = prefillOffers(tool, answers, facts, profile);
+      const offers = prefillOffers(tool, answers, facts, profile, carried);
       const card = prefillPart(tool, run.id, prefillOfferTitle(offers), offers);
       return card === null ? firstCard() : [card];
     }
@@ -586,6 +650,7 @@ export const createAiTurn =
       owner,
       isGuest: ctx.isGuest,
       ip: ctx.ip,
+      chain: chainRequest(history),
       record: (event: ToolEvent) => {
         events.push(event);
       },

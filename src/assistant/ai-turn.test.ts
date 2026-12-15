@@ -228,6 +228,8 @@ const fakeDeps = (
     return ok({});
   },
   ensureAccount: async () => ({ created: false, granted: 0 }),
+  chainCompletedRun: async () => null,
+  chainLatestCompleted: async () => null,
   startRunWithHold: async (_o, _c, toolId, _v, price) => {
     world.started.push({ toolId, price });
     world.answers = [];

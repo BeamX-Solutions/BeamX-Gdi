@@ -114,6 +114,25 @@ export const reportPayloadSchema = z.object({
   preview: z.array(reportBlockSchema).optional(),
   /** The header chip's credits, on the GET (spec 0007, AC-9); null with no account. */
   summary: creditSummarySchema.nullable().optional(),
+  /** The next tool to suggest, only on a ready report (spec 0020, AC-1). */
+  nextStep: z
+    .object({
+      sourceRunId: z.uuid(),
+      toolId: z.string(),
+      toolName: z.string(),
+      price: z.number().int().nonnegative(),
+      sentence: z.string(),
+      existing: z
+        .object({
+          runId: z.uuid(),
+          status: z.enum(["completed", "open"]),
+          conversationId: z.uuid().nullable(),
+        })
+        .nullable(),
+    })
+    .optional(),
 });
+
+export type NextStepPayload = NonNullable<ReportPayload["nextStep"]>;
 
 export type ReportPayload = z.infer<typeof reportPayloadSchema>;

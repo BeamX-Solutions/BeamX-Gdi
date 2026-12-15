@@ -14,6 +14,38 @@ const RUN = "0190a000-0000-7000-8000-000000000001";
 
 const user = (parts: unknown[]) => ({ id: MSG, role: "user", parts });
 
+describe("classifyMessage, next step taps (spec 0020, AC-3)", () => {
+  const chain = {
+    type: "data-chain",
+    data: { sourceRunId: RUN, toolId: "luna" },
+  };
+
+  it("treats typed text plus one chain part as a text turn", () => {
+    const tap = classifyMessage(
+      user([{ type: "text", text: "Build my marketing plan" }, chain]),
+    );
+    expect(tap.ok && tap.value.turn).toEqual({
+      kind: "text",
+      text: "Build my marketing plan",
+    });
+  });
+
+  it("refuses a chain part alone, two of them, or one mixed with a card part", () => {
+    expect(classifyMessage(user([chain])).ok).toBe(false);
+    expect(
+      classifyMessage(user([{ type: "text", text: "x" }, chain, chain])).ok,
+    ).toBe(false);
+    expect(
+      classifyMessage(
+        user([
+          chain,
+          { type: "data-retry", data: { runId: RUN, action: "complete" } },
+        ]),
+      ).ok,
+    ).toBe(false);
+  });
+});
+
 describe("classifyMessage (AC-1)", () => {
   it("routes a lone card part to the card path", () => {
     const answer = classifyMessage(

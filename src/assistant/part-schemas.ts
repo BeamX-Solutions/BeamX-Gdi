@@ -104,7 +104,9 @@ export const prefillData = z.object({
         value: answerValue,
         label: z.string(),
         /** Kept when accepted (AC-5b, "From your last run"); `chat` when absent. */
-        source: z.enum(["client", "chat", "profile", "file"]).optional(),
+        source: z.enum(["client", "chat", "profile", "file", "run"]).optional(),
+        /** The source run's tool name, for a `run` item (spec 0020, AC-4). */
+        fromTool: z.string().max(40).optional(),
       }),
     )
     .readonly(),
@@ -162,11 +164,22 @@ export const retryData = z.object({
   action: z.literal("complete"),
 });
 
+/**
+ * Sent with the text of a next step tap (spec 0020, AC-3): the run whose report the tap
+ * follows and the tool to start. Untrusted: the server checks the run before using it.
+ */
+export const chainData = z.object({
+  sourceRunId: z.uuid(),
+  toolId: z.string().min(1).max(40),
+});
+
+export type ChainData = z.infer<typeof chainData>;
+
 export type QuestionData = z.infer<typeof questionData>;
 export type AnswerData = z.infer<typeof answerData>;
 export type PrefillData = z.infer<typeof prefillData>;
 /** Where a saved answer came from (`tool_run_answer.source`). */
-export type AnswerSource = "client" | "chat" | "profile" | "file";
+export type AnswerSource = "client" | "chat" | "profile" | "file" | "run";
 export type PrefillResponseData = z.infer<typeof prefillResponseData>;
 export type ReportData = z.infer<typeof reportData>;
 export type ErrorData = z.infer<typeof errorData>;
@@ -199,6 +212,7 @@ export type ChatDataParts = {
   readonly report: ReportData;
   readonly error: ErrorData;
   readonly retry: RetryData;
+  readonly chain: ChainData;
 };
 
 /** The schemas by part name, in the shape `useChat`'s `dataPartSchemas` takes. */
@@ -210,4 +224,5 @@ export const chatDataPartSchemas = {
   report: reportData,
   error: errorData,
   retry: retryData,
+  chain: chainData,
 } as const;

@@ -15,6 +15,7 @@ export const MAX_TYPED_CHARS = 4_000;
 
 import {
   answerData,
+  chainData,
   prefillResponseData,
   questionData,
   retryData,
@@ -38,6 +39,7 @@ export {
   errorKinds,
   errorData,
   retryData,
+  chainData,
   chatDataPartSchemas,
 } from "./part-schemas";
 export type {
@@ -50,6 +52,7 @@ export type {
   ReportData,
   ErrorData,
   RetryData,
+  ChainData,
   ChatDataParts,
 } from "./part-schemas";
 
@@ -90,6 +93,7 @@ const userPart = z.discriminatedUnion("type", [
     data: prefillResponseData,
   }),
   z.object({ type: z.literal("data-retry"), data: retryData }),
+  z.object({ type: z.literal("data-chain"), data: chainData }),
   approvalPart,
 ]);
 
@@ -143,7 +147,13 @@ export const classifyMessage = (
   if (approvals.length === parts.length)
     return done({ kind: "approval", responses: approvals });
 
-  if (parts.some((p) => p.type.startsWith("data-")))
+  // A next step tap is typed text plus one `data-chain` part (spec 0020); every other
+  // card part travels alone.
+  const chains = parts.filter((p) => p.type === "data-chain").length;
+  if (
+    chains > 1 ||
+    parts.some((p) => p.type.startsWith("data-") && p.type !== "data-chain")
+  )
     return err({ code: "invalid_message" });
   const text = parts
     .flatMap((p) => (p.type === "text" ? [p.text] : []))

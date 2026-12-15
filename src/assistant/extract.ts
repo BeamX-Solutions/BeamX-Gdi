@@ -67,7 +67,7 @@ export type KnownFact = {
 };
 
 /** A question as the extraction prompt shows it. */
-const describeQuestion = (q: ToolQuestion) => {
+export const describeQuestion = (q: ToolQuestion) => {
   const base = { id: q.id, prompt: q.prompt, kind: q.kind };
   switch (q.kind) {
     case "single":
@@ -132,11 +132,12 @@ export const usableFacts = (
   });
 };
 
-const usageInput = (
-  deps: ExtractDeps,
-  input: ExtractInput,
+export const usageInput = (
+  deps: Pick<ExtractDeps, "log">,
+  input: Pick<ExtractInput, "ownerId" | "conversationId" | "runId">,
   modelId: string,
   usage: LanguageModelUsage,
+  call = "extraction",
 ): UsageInput => {
   const tokens = {
     inputTokens: usage.inputTokens ?? 0,
@@ -147,7 +148,7 @@ const usageInput = (
   const cost = costUsd(modelId, tokens);
   if (!cost.ok) deps.log("ai_cost_unknown_model", { model: modelId });
   return {
-    callKey: `${input.runId}:extraction`,
+    callKey: `${input.runId}:${call}`,
     userId: input.ownerId,
     conversationId: input.conversationId,
     runId: input.runId,

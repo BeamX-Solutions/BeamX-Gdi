@@ -10,6 +10,7 @@ import { billingConfig } from "@/billing/config";
 import { priceStillValid } from "@/billing/pricing";
 import type { ToolModule } from "@/tools/registry";
 import { asOwner } from "../card-steps";
+import { resolveSource } from "../chain";
 import type { ToolEnv } from "./env";
 import {
   cardBalance,
@@ -34,6 +35,12 @@ export const startRunInput = (tools: readonly ToolModule[]) =>
     toolId: z.enum(tools.map((t) => t.id)).describe("The tool to start."),
     shownPrice: serverField("The price on the approval card."),
     availableBalance: serverField("The balance on the approval card."),
+    sourceRunId: z
+      .uuid()
+      .optional()
+      .describe(
+        "The earlier run this one follows. Leave this out; the server fills it in.",
+      ),
   });
 
 export type StartRunInput = z.infer<ReturnType<typeof startRunInput>>;
@@ -52,10 +59,27 @@ export const refineStartRun =
     const found = env.deps.getTool(input.toolId);
     if (!found.ok) return bare;
     try {
+      // The run this one follows (spec 0020): written by the server only, so a changed
+      // source makes the approval stale like a changed price.
+      const [availableBalance, sourceRunId] = await Promise.all([
+        cardBalance(env),
+        resolveSource(
+          {
+            tools: env.deps.tools,
+            completedRun: env.deps.chainCompletedRun,
+            latestCompleted: env.deps.chainLatestCompleted,
+            now: env.deps.now,
+          },
+          env.owner.current,
+          input.toolId,
+          env.chain,
+        ),
+      ]);
       return {
         ...bare,
         shownPrice: found.value.creditPrice,
-        availableBalance: await cardBalance(env),
+        availableBalance,
+        ...(sourceRunId === null ? {} : { sourceRunId }),
       };
     } catch {
       return bare;
@@ -73,7 +97,11 @@ export const startRunTool = (env: ToolEnv) =>
   tool({
     description: startRunDescription(env.deps.tools),
     inputSchema: startRunInput(env.deps.tools),
-    execute: async ({ toolId, shownPrice }): Promise<StartRunOutput> => {
+    execute: async ({
+      toolId,
+      shownPrice,
+      sourceRunId,
+    }): Promise<StartRunOutput> => {
       const { deps, conversationId } = env;
       const done = (output: StartRunOutput) => {
         deps.log("assistant_tool", {
@@ -105,6 +133,8 @@ export const startRunTool = (env: ToolEnv) =>
                 toolId,
                 picked.version,
                 price,
+                // Checked again inside the insert against the current owner (AC-10).
+                sourceRunId ?? null,
               ),
           );
           env.owner.current = owner.current;
@@ -113,7 +143,10 @@ export const startRunTool = (env: ToolEnv) =>
               kind: "started",
               runId: result.value.runId,
               toolId,
-              from: { kind: "new" },
+              from:
+                sourceRunId === undefined
+                  ? { kind: "new" }
+                  : { kind: "new", sourceRunId },
             });
             return withSummary(env, {
               ok: true,

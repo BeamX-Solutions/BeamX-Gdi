@@ -6,6 +6,7 @@
  *
  * Never throws for an expected case: every outcome is a status code and a JSON body.
  */
+import type { NextStep } from "./chain";
 import type {
   ClaimError,
   ReportError,
@@ -52,6 +53,11 @@ export type ReportApiDeps = {
   ) => Result<ToolReader, UnknownTool | UnsupportedVersion>;
   /** The chip's credits for the status poll (spec 0007, AC-9), null with no account. */
   readonly summary: (userId: string) => Promise<CreditSummary | null>;
+  /** The next step card under a ready report (spec 0020, AC-1, AC-7), or null. */
+  readonly nextStep: (
+    userId: string,
+    runId: string,
+  ) => Promise<NextStep | null>;
   readonly runner: RunnerDeps;
   readonly log: RunnerDeps["log"];
 };
@@ -182,9 +188,20 @@ export const getReport = async (
     reportStatus(deps, request),
     deps.summary(request.userId).catch(() => undefined),
   ]);
-  return response.status === 404 || summary === undefined
-    ? response
-    : { status: response.status, body: { ...response.body, summary } };
+  if (response.status === 404) return response;
+  // Only a ready report suggests the next tool, never a partial or failed one (AC-1).
+  const nextStep =
+    response.body.status === "ready"
+      ? await deps.nextStep(request.userId, request.runId).catch(() => null)
+      : null;
+  return {
+    status: response.status,
+    body: {
+      ...response.body,
+      ...(summary === undefined ? {} : { summary }),
+      ...(nextStep === null ? {} : { nextStep }),
+    },
+  };
 };
 
 const reportStatus = async (

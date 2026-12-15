@@ -72,3 +72,57 @@ describe("prefillOfferTitle (AC-7)", () => {
     expect(prefillOfferTitle([p, c])).toBe(PREFILL_OFFER_TITLES.both);
   });
 });
+
+// Spec 0020, AC-4 and AC-5: answers carried from an earlier run.
+describe("prefillOffers with an earlier run", () => {
+  const luna = (() => {
+    const found = getTool("luna");
+    if (!found.ok) throw new Error("luna is not registered");
+    return found.value;
+  })();
+  const run = {
+    toolName: "Stellar",
+    facts: [
+      { questionId: "business-name", value: "From the report" },
+      { questionId: "core-problem-solved", value: "Fresh bread every morning" },
+    ],
+  };
+
+  it("offers run facts after chat and profile, labelled with the tool", () => {
+    const offers = prefillOffers(
+      luna,
+      {},
+      [{ questionId: "business-name", value: "Ada Bakes" }],
+      [],
+      run,
+    );
+    expect(offers).toEqual([
+      { questionId: "business-name", value: "Ada Bakes", source: "chat" },
+      {
+        questionId: "core-problem-solved",
+        value: "Fresh bread every morning",
+        source: "run",
+        fromTool: "Stellar",
+      },
+    ]);
+  });
+
+  it("lets a profile fact win over the run for the same question", () => {
+    const offers = prefillOffers(
+      luna,
+      {},
+      [],
+      [{ key: "business_name", value: "Ada Foods" }],
+      run,
+    );
+    expect(offers[0]).toMatchObject({
+      questionId: "business-name",
+      source: "profile",
+    });
+  });
+
+  it("titles a card of run facts alone with the report", () => {
+    const offers = prefillOffers(luna, {}, [], [], run);
+    expect(prefillOfferTitle(offers)).toBe("From your Stellar report");
+  });
+});

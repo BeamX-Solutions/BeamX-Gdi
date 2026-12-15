@@ -217,6 +217,7 @@ export const startRunWithHold = async (
   toolId: string,
   toolVersion: string,
   price: number,
+  sourceRunId: string | null = null,
 ): Promise<
   Result<{ run: RunRow; hold: HoldRow; pausedRunId: string | null }, HoldError>
 > => {
@@ -225,7 +226,14 @@ export const startRunWithHold = async (
   try {
     const outcome = await withActiveRetry(async () => {
       const [paused, , , , , created, hold] = await db.batch([
-        ...startStatements(userId, conversationId, runId, toolId, toolVersion),
+        ...startStatements(
+          userId,
+          conversationId,
+          runId,
+          toolId,
+          toolVersion,
+          sourceRunId,
+        ),
         holdForRunStatement(userId, runId, holdId, price),
         assertRunExists(userId, runId),
         assertHoldPlaced(holdId),

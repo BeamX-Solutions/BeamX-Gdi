@@ -76,6 +76,11 @@ export const startStatements = (
   runId: string,
   toolId: string,
   toolVersion: string,
+  /**
+   * The run this one follows (spec 0020, AC-11). Written only when it is a completed run
+   * of the same user, checked inside the insert, so a stale or foreign id links nothing.
+   */
+  sourceRunId: string | null = null,
 ) =>
   [
     db
@@ -90,8 +95,10 @@ export const startStatements = (
       )
       .returning({ id: toolRun.id }),
     db.execute(sql`
-      INSERT INTO tool_run (id, user_id, conversation_id, tool_id, tool_version)
-      SELECT ${runId}::uuid, c.user_id, c.id, ${toolId}, ${toolVersion}
+      INSERT INTO tool_run (id, user_id, conversation_id, tool_id, tool_version, source_run_id)
+      SELECT ${runId}::uuid, c.user_id, c.id, ${toolId}, ${toolVersion},
+        (SELECT s.id FROM tool_run s
+          WHERE s.id = ${sourceRunId}::uuid AND s.user_id = c.user_id AND s.status = 'completed')
       FROM conversation c
       WHERE c.id = ${conversationId}::uuid AND c.user_id = ${userId}::uuid
     `),

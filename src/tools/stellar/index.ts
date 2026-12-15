@@ -22,4 +22,9 @@ export const stellar = defineTool({
   score: scoreStellar,
   phases: [analysisPhase],
   toView: stellarView,
+  nextStep: {
+    toolId: "luna",
+    pitch: "Luna builds the marketing plan to reach your first customers.",
+    fact: (scores) => `Your idea scored ${scores.score} out of 100.`,
+  },
 });

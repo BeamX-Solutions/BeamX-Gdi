@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { billingConfig } from "@/billing/config";
 import { coveringPacks } from "@/billing/pricing";
 import { PrefillCard } from "@/components/answer-cards/prefill-card";
+import { NextStepCard } from "./next-step-card";
 import { ConfirmCard } from "@/components/credits/confirm-card";
 import { CreditChip } from "@/components/credits/credit-chip";
 import { SIGN_UP_LABEL } from "@/components/auth/auth-copy";
@@ -143,6 +144,17 @@ function LimitNotice({
 }
 
 /** Chat thread, composer, answer cards, and run progress, on fixture data (spec 0003). */
+/** A next step under a Stellar report, for the gallery (spec 0020). */
+const NEXT_STEP = {
+  sourceRunId: "0193a000-0000-7000-8000-0000000000c1",
+  toolId: "luna",
+  toolName: "Luna",
+  price: 500,
+  sentence:
+    "Your idea scored 62 out of 100. Luna builds the marketing plan to reach your first customers.",
+  existing: null,
+} as const;
+
 export function ChatGallery() {
   const composerRef = useRef<ComposerHandle | null>(null);
   const [sent, setSent] = useState<readonly MessageView[]>([]);
@@ -413,6 +425,44 @@ export function ChatGallery() {
           <div className="flex items-start">
             <CreditChip initial={{ available: 30, held: 0 }} />
           </div>
+        </div>
+      </Block>
+
+      <Block title="Next step and carried answers">
+        <div className="grid gap-4 md:grid-cols-2">
+          <NextStepCard step={NEXT_STEP} onStart={() => undefined} />
+          <NextStepCard
+            step={{
+              ...NEXT_STEP,
+              existing: {
+                runId: "0193a000-0000-7000-8000-0000000000c2",
+                status: "completed",
+                conversationId: "0193a000-0000-7000-8000-0000000000c3",
+              },
+            }}
+            onStart={() => undefined}
+          />
+          <PrefillCard
+            title="What I already know"
+            items={[
+              {
+                questionId: "business-name",
+                prompt: "What is your business name?",
+                label: "Ada Bakes",
+                source: "chat",
+              },
+              {
+                questionId: "core-problem-solved",
+                prompt:
+                  "In one clear sentence, what is the main problem your business solves?",
+                label: "Fresh bread delivered to offices before 8am",
+                source: "run",
+                fromTool: "Stellar",
+              },
+            ]}
+            onAcceptAll={() => undefined}
+            onEdit={() => undefined}
+          />
         </div>
       </Block>
 

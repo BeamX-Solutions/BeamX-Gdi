@@ -11,7 +11,9 @@ export type PrefillItem = {
   /** The answer as the client reads it (`formatAnswer`, written by the server). */
   readonly label: string;
   /** Where it came from; labelled per item when a card mixes sources (spec 0012). */
-  readonly source?: "client" | "chat" | "profile" | "file";
+  readonly source?: "client" | "chat" | "profile" | "file" | "run";
+  /** The source run's tool name, for a `run` item (spec 0020). */
+  readonly fromTool?: string;
 };
 
 type PrefillCardProps = {

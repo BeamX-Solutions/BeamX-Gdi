@@ -5,6 +5,7 @@
  * kept only as a reader so its stored reports still open.
  */
 import { defineTool } from "../_contract";
+import { weakestFirst } from "./categories";
 import { beaconQuestions } from "./questions";
 import { advisoryPhase, beaconContentSchema } from "./report";
 import { beaconScoresSchema, scoreBeacon } from "./scoring";
@@ -28,4 +29,14 @@ export const beacon = defineTool({
   toView: beaconView,
   toPreview: beaconPreview,
   readers: { "1": beaconV1Reader },
+  nextStep: {
+    toolId: "luna",
+    pitch: "Luna builds a marketing plan around what your report found.",
+    fact: (scores) => {
+      const weakest = weakestFirst(scores.categories)[0];
+      return weakest
+        ? `Your weakest area is ${weakest[1].name.toLowerCase()}.`
+        : null;
+    },
+  },
 });

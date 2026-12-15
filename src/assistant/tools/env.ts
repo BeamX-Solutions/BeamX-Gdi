@@ -22,7 +22,7 @@ import type {
   UnsupportedVersion,
 } from "@/tools/registry";
 import type { LogFn, NotFound, StepDeps } from "../card-steps";
-import type { AnswerSource } from "../parts";
+import type { AnswerSource, ChainData } from "../parts";
 import type { ActiveRead } from "../turn";
 import type { ReportRead } from "./read-report";
 
@@ -62,14 +62,30 @@ export type AssistantToolDeps = Pick<StepDeps, "ownerOf"> & {
     isGuest: boolean,
     ip: string | null,
   ) => Promise<unknown>;
-  /** `credits.startRunWithHold`, reduced to what the tool reads. */
+  /**
+   * `credits.startRunWithHold`, reduced to what the tool reads. `sourceRunId` links the
+   * run it follows (spec 0020), checked again inside the insert.
+   */
   readonly startRunWithHold: (
     ownerId: string,
     conversationId: string,
     toolId: string,
     toolVersion: string,
     price: number,
+    sourceRunId?: string | null,
   ) => Promise<Result<{ readonly runId: string }, HoldError>>;
+  /** `chains.completedRun`: the owner's completed run, or null (spec 0020, AC-10). */
+  readonly chainCompletedRun: (
+    ownerId: string,
+    runId: string,
+  ) => Promise<{ readonly id: string; readonly toolId: string } | null>;
+  /** `chains.latestCompleted`: the newest completed run of these tools since a time (AC-6). */
+  readonly chainLatestCompleted: (
+    ownerId: string,
+    toolIds: readonly string[],
+    since: string,
+  ) => Promise<{ readonly id: string; readonly toolId: string } | null>;
+  readonly now: () => number;
   /** `credits.getSummary` as the chip's numbers, or null with no account (spec 0007). */
   readonly getSummary: (ownerId: string) => Promise<CreditSummary | null>;
   /** `credits.runQuote`: a run and its active hold, read before a money card. */
@@ -125,7 +141,7 @@ export type AssistantToolDeps = Pick<StepDeps, "ownerOf"> & {
  * run's answers to offer on the prefill card (a restart after a version change, AC-5b).
  */
 export type StartedFrom =
-  | { readonly kind: "new" }
+  | { readonly kind: "new"; readonly sourceRunId?: string }
   | { readonly kind: "copy" }
   | { readonly kind: "offer"; readonly previousRunId: string };
 
@@ -164,6 +180,8 @@ export type ToolEnv = {
   readonly isGuest: boolean;
   /** The client IP for the IP run limit, or null when unknown. */
   readonly ip: string | null;
+  /** The next step tap of the client's latest message, unchecked (spec 0020, AC-3). */
+  readonly chain: ChainData | null;
   readonly record: (event: ToolEvent) => void;
   /** What the tools did so far this turn, oldest first. */
   readonly recorded: () => readonly ToolEvent[];

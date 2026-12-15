@@ -1,7 +1,7 @@
 # 0020. Tool chaining: next step and carried answers
 
 **Date**: 2026-12-15
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
