@@ -307,3 +307,62 @@ describe("approvals across messages (spec 0006, approval mechanics)", () => {
     expect(pendingApprovals(answered, [tap(true)])).toEqual([]);
   });
 });
+
+describe("files on a message (spec 0019)", () => {
+  const ID = "0190a000-0000-7000-8000-000000000099";
+  const file = (n: number) => ({
+    type: "data-file" as const,
+    data: {
+      fileId: `0190a000-0000-7000-8000-00000000f00${n}`,
+      name: `f${n}.csv`,
+      contentType: "text/csv",
+      size: 10,
+    },
+  });
+  const msg = (parts: readonly unknown[]) => ({ id: ID, role: "user", parts });
+
+  it("accepts typed text with up to 3 files", () => {
+    const r = classifyMessage(
+      msg([{ type: "text", text: "see" }, file(1), file(2), file(3)]),
+    );
+    expect(r).toMatchObject({
+      ok: true,
+      value: { turn: { kind: "text", text: "see" } },
+    });
+  });
+  it("turns a files only message into a line the model reads", () => {
+    const r = classifyMessage(msg([file(1), file(2)]));
+    expect(r).toMatchObject({
+      ok: true,
+      value: {
+        turn: { kind: "text", text: "[Attached files: f1.csv, f2.csv]" },
+      },
+    });
+  });
+  it("refuses a fourth file, a repeated file, and files with a card part", () => {
+    expect(classifyMessage(msg([file(1), file(2), file(3), file(4)])).ok).toBe(
+      false,
+    );
+    expect(classifyMessage(msg([file(1), file(1)])).ok).toBe(false);
+    expect(
+      classifyMessage(
+        msg([
+          file(1),
+          {
+            type: "data-retry",
+            data: { runId: ID.replace("99", "01"), action: "complete" },
+          },
+        ]),
+      ).ok,
+    ).toBe(false);
+  });
+  it("shows a sent file to the model as one line", () => {
+    const view = toModelView([
+      { id: ID, role: "user", parts: [{ type: "text", text: "hi" }, file(1)] },
+    ]);
+    expect(view[0]?.parts).toEqual([
+      { type: "text", text: "hi" },
+      { type: "text", text: "[Attached a file: f1.csv]" },
+    ]);
+  });
+});

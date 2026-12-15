@@ -175,6 +175,42 @@ export const chainData = z.object({
 
 export type ChainData = z.infer<typeof chainData>;
 
+/**
+ * A file sent with a user message (spec 0019, AC-1): what its chip shows. Untrusted: the
+ * server checks the file belongs to the user and the chat before reading it.
+ */
+export const fileData = z.object({
+  fileId: z.uuid(),
+  name: z.string().min(1).max(200),
+  contentType: z.string().max(200),
+  size: z.int().nonnegative(),
+});
+
+export type FileData = z.infer<typeof fileData>;
+
+export const fileReadStates = [
+  "reading",
+  "ready",
+  "failed",
+  "limit",
+  "missing",
+] as const;
+
+export const fileReadReasons = [
+  "too_many_pages",
+  "password_protected",
+  "unreadable",
+] as const;
+
+/** How reading a sent file went (spec 0019, AC-4, AC-6, AC-7), on the reply. */
+export const fileStatusData = z.object({
+  fileId: z.uuid(),
+  state: z.enum(fileReadStates),
+  reason: z.enum(fileReadReasons).optional(),
+});
+
+export type FileStatusData = z.infer<typeof fileStatusData>;
+
 export type QuestionData = z.infer<typeof questionData>;
 export type AnswerData = z.infer<typeof answerData>;
 export type PrefillData = z.infer<typeof prefillData>;
@@ -213,6 +249,8 @@ export type ChatDataParts = {
   readonly error: ErrorData;
   readonly retry: RetryData;
   readonly chain: ChainData;
+  readonly file: FileData;
+  readonly "file-status": FileStatusData;
 };
 
 /** The schemas by part name, in the shape `useChat`'s `dataPartSchemas` takes. */
@@ -225,4 +263,6 @@ export const chatDataPartSchemas = {
   error: errorData,
   retry: retryData,
   chain: chainData,
+  file: fileData,
+  "file-status": fileStatusData,
 } as const;

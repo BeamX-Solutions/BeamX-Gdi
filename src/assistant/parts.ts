@@ -16,6 +16,7 @@ export const MAX_TYPED_CHARS = 4_000;
 import {
   answerData,
   chainData,
+  fileData,
   prefillResponseData,
   questionData,
   retryData,
@@ -40,6 +41,8 @@ export {
   errorData,
   retryData,
   chainData,
+  fileData,
+  fileStatusData,
   chatDataPartSchemas,
 } from "./part-schemas";
 export type {
@@ -53,6 +56,8 @@ export type {
   ErrorData,
   RetryData,
   ChainData,
+  FileData,
+  FileStatusData,
   ChatDataParts,
 } from "./part-schemas";
 
@@ -94,6 +99,7 @@ const userPart = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("data-retry"), data: retryData }),
   z.object({ type: z.literal("data-chain"), data: chainData }),
+  z.object({ type: z.literal("data-file"), data: fileData }),
   approvalPart,
 ]);
 
@@ -116,6 +122,9 @@ export type TurnKind =
       readonly responses: readonly ApprovalResponse[];
     }
   | { readonly kind: "text"; readonly text: string };
+
+/** At most this many files on one message (spec 0019, AC-7: 3 reads a turn). */
+export const MAX_FILES_PER_MESSAGE = 3;
 
 export type InvalidMessage = { readonly code: "invalid_message" };
 
@@ -147,21 +156,38 @@ export const classifyMessage = (
   if (approvals.length === parts.length)
     return done({ kind: "approval", responses: approvals });
 
-  // A next step tap is typed text plus one `data-chain` part (spec 0020); every other
-  // card part travels alone.
+  // A next step tap is typed text plus one `data-chain` part (spec 0020), and typed text
+  // may carry up to 3 `data-file` parts (spec 0019); every other card part travels alone.
   const chains = parts.filter((p) => p.type === "data-chain").length;
+  const files = parts.flatMap((p) => (p.type === "data-file" ? [p.data] : []));
   if (
     chains > 1 ||
-    parts.some((p) => p.type.startsWith("data-") && p.type !== "data-chain")
+    files.length > MAX_FILES_PER_MESSAGE ||
+    new Set(files.map((f) => f.fileId)).size !== files.length ||
+    parts.some(
+      (p) =>
+        p.type.startsWith("data-") &&
+        p.type !== "data-chain" &&
+        p.type !== "data-file",
+    )
   )
     return err({ code: "invalid_message" });
-  const text = parts
+  const typed = parts
     .flatMap((p) => (p.type === "text" ? [p.text] : []))
     .join("\n")
     .trim();
+  // A message with only files still makes a turn: the model reads it as this line.
+  const text =
+    typed.length === 0 && files.length > 0
+      ? attachedLine(files.map((f) => f.name))
+      : typed;
   if (text.length === 0) return err({ code: "invalid_message" });
   return done({ kind: "text", text });
 };
+
+/** The line a sent file becomes in the model's view of the history. Pure. */
+export const attachedLine = (names: readonly string[]): string =>
+  `[Attached ${names.length === 1 ? "a file" : "files"}: ${names.join(", ")}]`;
 
 // ---------------------------------------------------------------------------
 // History for the model
@@ -427,6 +453,13 @@ export const toModelView = (
       if (p.type === "data-answer") {
         const text = answerText(views, p.data);
         return text === null ? [] : [{ type: "text", text }];
+      }
+      // A sent file is one line; its text reaches the model in the file block.
+      if (m.role === "user" && p.type === "data-file") {
+        const file = fileData.safeParse(p.data);
+        return file.success
+          ? [{ type: "text", text: attachedLine([file.data.name]) }]
+          : [];
       }
       // Reasoning goes back with its tool call: Anthropic needs the thinking that led
       // to a tool call when the call continues after an approval.

@@ -8,6 +8,7 @@
  * breakpoint 1 on the instructions; the history follows with breakpoint 2 on its last
  * message; the run state note comes last as a turn scoped system message.
  */
+import type { ReadyFile } from "@/db/queries/files";
 import type { RecentReport } from "@/db/queries/runs";
 import {
   createUIMessageStream,
@@ -39,6 +40,7 @@ import {
   type TurnRun,
 } from "./card-steps";
 import { extractKnownFacts, usableFacts } from "./extract";
+import { fileContextMessage } from "./file-context";
 import { INSTRUCTIONS } from "./instructions";
 import type { ResolvedModel } from "./model-provider";
 import {
@@ -67,6 +69,7 @@ import {
   type ProfileFact,
   type RunFacts,
 } from "./prefill";
+import type { FileReadState } from "./read-file";
 import { readReportResult } from "./tools/read-report";
 import {
   partsStream,
@@ -121,6 +124,18 @@ export type AiTurnDeps = StepDeps &
       ownerId: string,
       runId: string,
     ) => Promise<Result<readonly OldAnswer[], NotFound>>;
+    /** Reads the files a message sends (spec 0019), bound to its real dependencies. */
+    readonly readTurnFiles: (input: {
+      readonly ownerId: string;
+      readonly conversationId: string;
+      readonly messageId: string;
+      readonly fileIds: readonly string[];
+    }) => Promise<readonly FileReadState[]>;
+    /** The chat's `ready` files with their text, newest first (spec 0019). */
+    readonly readyFiles: (
+      ownerId: string,
+      conversationId: string,
+    ) => Promise<readonly ReadyFile[]>;
     readonly newId: () => string;
     readonly now: () => number;
   };
@@ -205,14 +220,28 @@ export const runStateMessage = (note: string): SystemModelMessage => ({
   providerOptions: { anthropic: { clearAt: "next_user_message" } },
 });
 
+/** A run state note: the only system message cleared at the next user message. */
+const isNote = (m: ModelMessage): boolean =>
+  m.role === "system" &&
+  (m.providerOptions?.anthropic as { clearAt?: unknown } | undefined)
+    ?.clearAt !== undefined;
+
 /**
- * The note goes last in every step. The history holds no system messages, so any
- * system message in a step's messages is an earlier copy of the note.
+ * The note goes last in every step. The history holds no system messages, so a note in
+ * a step's messages is an earlier copy; the file block (spec 0019) stays where it is.
  */
 export const withNote = (
   messages: readonly ModelMessage[],
   note: SystemModelMessage,
-): ModelMessage[] => [...messages.filter((m) => m.role !== "system"), note];
+): ModelMessage[] => [...messages.filter((m) => !isNote(m)), note];
+
+/** The files a typed message sends, by id (spec 0019). Pure. */
+export const sentFileIds = (ctx: AiTurnContext): readonly string[] =>
+  ctx.turn.kind === "text"
+    ? ctx.message.parts.flatMap((p) =>
+        p.type === "data-file" ? [p.data.fileId] : [],
+      )
+    : [];
 
 // ---------------------------------------------------------------------------
 // After the stream
@@ -578,12 +607,16 @@ export const createAiTurn =
     const started = deps.now();
     // The chat, the reports in other chats and the profile, side by side (spec 0014,
     // AC-4). A failed side read only leaves its lines out of the note.
-    const [chat, elsewhere, profile] = await Promise.all([
+    const [chat, elsewhere, profile, readyBefore] = await Promise.all([
       deps.openChat(ctx.ownerId, ctx.conversationId),
       deps
         .recentReports(ctx.ownerId, ctx.conversationId, OTHER_REPORTS_IN_NOTE)
         .catch(() => []),
       deps.profileFacts(ctx.ownerId).catch(() => []),
+      // The chat's files (spec 0019); a failed read only leaves them out.
+      deps
+        .readyFiles(ctx.ownerId, ctx.conversationId)
+        .catch((): readonly ReadyFile[] => []),
     ]);
     if (!chat.ok)
       return {
@@ -688,42 +721,85 @@ export const createAiTurn =
       settled.fail = resolve;
     });
 
-    const result = streamText({
-      model: model.model,
-      instructions: INSTRUCTIONS_MESSAGE,
-      messages,
-      allowSystemInMessages: true,
-      tools: assistantTools(env),
-      toolOrder: [...TOOL_ORDER],
-      toolApproval: TOOL_APPROVAL,
-      experimental_refineToolInput: toolInputRefinement(env),
-      prepareStep: async ({ messages: stepMessages, steps: done }) => {
-        const current = await currentNote();
-        return {
-          messages: withNote(
-            stepMessages,
-            answerOwed(done)
-              ? runStateMessage(`${String(current.content)}\n\n${ANSWER_OWED}`)
-              : current,
-          ),
-        };
-      },
-      stopWhen: stepCountIs(MAX_STEPS),
-      maxOutputTokens: MAX_OUTPUT_TOKENS,
-      onStepEnd: (step) => {
-        steps.push(step);
-      },
-      providerOptions: {
-        anthropic: {
-          ...model.providerOptions.anthropic,
-          ...(model.refusalFallback ? { fallbacks: "default" } : {}),
+    const fileIds = sentFileIds(ctx);
+    const startTurn = (files: readonly ReadyFile[]) => {
+      const block = fileContextMessage(files);
+      return streamText({
+        model: model.model,
+        instructions: INSTRUCTIONS_MESSAGE,
+        messages: block === null ? messages : [block, ...messages],
+        allowSystemInMessages: true,
+        tools: assistantTools(env),
+        toolOrder: [...TOOL_ORDER],
+        toolApproval: TOOL_APPROVAL,
+        experimental_refineToolInput: toolInputRefinement(env),
+        prepareStep: async ({ messages: stepMessages, steps: done }) => {
+          const current = await currentNote();
+          return {
+            messages: withNote(
+              stepMessages,
+              answerOwed(done)
+                ? runStateMessage(
+                    `${String(current.content)}\n\n${ANSWER_OWED}`,
+                  )
+                : current,
+            ),
+          };
         },
-      },
-    });
+        stopWhen: stepCountIs(MAX_STEPS),
+        maxOutputTokens: MAX_OUTPUT_TOKENS,
+        onStepEnd: (step) => {
+          steps.push(step);
+        },
+        providerOptions: {
+          anthropic: {
+            ...model.providerOptions.anthropic,
+            ...(model.refusalFallback ? { fallbacks: "default" } : {}),
+          },
+        },
+      });
+    };
+
+    /**
+     * Reads the files this message sends before the model call (spec 0019, AC-4): each
+     * chip shows "reading" at once (not saved), then its outcome (saved with the reply).
+     */
+    const readFiles = async (writer: {
+      write: (chunk: UIMessageChunk) => void;
+    }): Promise<readonly ReadyFile[]> => {
+      if (fileIds.length === 0) return readyBefore;
+      for (const fileId of fileIds)
+        writer.write({
+          type: "data-file-status",
+          id: fileId,
+          data: { fileId, state: "reading" },
+          transient: true,
+        });
+      const states = await deps
+        .readTurnFiles({
+          ownerId: ctx.ownerId,
+          conversationId: ctx.conversationId,
+          messageId: ctx.message.id,
+          fileIds,
+        })
+        .catch((): readonly FileReadState[] => []);
+      for (const state of states)
+        writer.write({
+          type: "data-file-status",
+          id: state.fileId,
+          data: state,
+        });
+      return states.some((s) => s.state === "ready")
+        ? deps
+            .readyFiles(ctx.ownerId, ctx.conversationId)
+            .catch(() => readyBefore)
+        : readyBefore;
+    };
 
     const writeTurn = async (writer: {
       write: (chunk: UIMessageChunk) => void;
     }) => {
+      const result = startTurn(await readFiles(writer));
       const seen = { approvalPending: false, failed: false };
       for await (const chunk of result.toUIMessageStream({
         sendStart: false,
