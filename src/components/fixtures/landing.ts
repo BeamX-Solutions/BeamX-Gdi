@@ -1,7 +1,7 @@
 import type { LandingTool } from "@/components/landing/landing-copy";
 import type { MessageView } from "@/components/workspace/types";
 import { tools } from "@/tools/registry";
-import { reportFixtures, type ReportFixture } from "./report";
+import { adviceItems, reportFixtures, type ReportFixture } from "./report";
 
 /** The landing page's product preview (spec 0018, AC-3): a short exchange. */
 export const previewMessages: readonly MessageView[] = [
@@ -22,6 +22,11 @@ export const previewMessages: readonly MessageView[] = [
 
 /** ...and the score card that follows it. */
 export const previewReport: ReportFixture = reportFixtures.caution;
+
+/** The report's next steps, on the page tucked behind the preview. */
+export const previewNextSteps: readonly string[] = adviceItems.map(
+  (item) => item.title,
+);
 
 /** The three tools as the landing page lists them, from their modules. */
 export const landingTools: readonly LandingTool[] = tools.map((t) => ({

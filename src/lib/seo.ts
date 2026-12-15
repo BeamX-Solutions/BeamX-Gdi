@@ -14,7 +14,7 @@ export const SITE_DESCRIPTION =
   "Check an idea, measure your business health or build a marketing plan. Chat with BeamX, free to start, with reports for Nigerian small businesses.";
 
 /** The headline, shared by the hero and the social card (AC-3, AC-5). */
-export const SITE_HEADLINE = "Understand and grow your business";
+export const SITE_HEADLINE = "Know what to fix first in your business";
 
 export const COMPANY_NAME = "BeamX Solutions";
 export const COMPANY_SITE = "https://beamxsolutions.com";

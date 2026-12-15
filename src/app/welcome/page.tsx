@@ -4,6 +4,7 @@ import { billingConfig } from "@/billing/config";
 import {
   landingTools,
   previewMessages,
+  previewNextSteps,
   previewReport,
 } from "@/components/fixtures/landing";
 import { LandingPage } from "@/components/landing/landing-page";
@@ -78,7 +79,11 @@ export default async function WelcomePage() {
         headline={SITE_HEADLINE}
         tools={landingTools}
         ngnPerCredit={billingConfig.ngnPerCredit}
-        preview={{ messages: previewMessages, report: previewReport }}
+        preview={{
+          messages: previewMessages,
+          report: previewReport,
+          nextSteps: previewNextSteps,
+        }}
         year={year}
         company={LEGAL.company}
         companySite={COMPANY_SITE}

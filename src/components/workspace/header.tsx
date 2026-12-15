@@ -11,12 +11,21 @@ import { useWorkspace } from "./workspace-context";
  * The top bar. Below `lg` it shows a menu button that opens the history drawer. The theme
  * menu (Light, Dark, System) is always here. `children` fill the space on the right.
  */
-export function Header({ children }: { readonly children?: ReactNode }) {
+export function Header({
+  children,
+  size = "default",
+}: {
+  readonly children?: ReactNode;
+  /** `large` gives the landing page a taller bar and a bigger logo. */
+  readonly size?: "default" | "large";
+}) {
   const workspace = useWorkspace();
   const showMenuButton = workspace !== null && !workspace.isDesktop;
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-background px-2 md:px-4">
+    <header
+      className={`flex ${size === "large" ? "h-16" : "h-14"} shrink-0 items-center gap-2 border-b bg-background px-2 md:px-4`}
+    >
       {showMenuButton ? (
         <Button
           variant="ghost"
@@ -27,8 +36,8 @@ export function Header({ children }: { readonly children?: ReactNode }) {
           <MenuIcon aria-hidden />
         </Button>
       ) : null}
-      <BrandMark variant="logo" className="max-[399px]:hidden" />
-      <BrandMark variant="mark" className="min-[400px]:hidden" />
+      <BrandMark variant="logo" size={size} className="max-[399px]:hidden" />
+      <BrandMark variant="mark" size={size} className="min-[400px]:hidden" />
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
         {children}
         <ThemeToggle />

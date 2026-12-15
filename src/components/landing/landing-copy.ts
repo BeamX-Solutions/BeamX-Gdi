@@ -50,6 +50,22 @@ export const STEPS_SECTION = {
   ],
 } as const;
 
+/** The small product fragments drawn above each step: real words from the bakery example. */
+export const STEP_SAMPLES = {
+  message: "I want to open a small bakery in Ibadan",
+  question: "What kind of business is it?",
+  options: ["Food and drinks", "Retail", "Something else"],
+  picked: "Food and drinks",
+  score: 62,
+  max: 100,
+  verdictLabel: "Needs work",
+} as const;
+
+/** The report page tucked behind the hero preview. */
+export const REPORT_SHEET = {
+  title: "Your next steps",
+} as const;
+
 export const CALL_SECTION = {
   title: "A free strategy call with a real adviser",
   text: "Once your report is ready, book 30 minutes with a BeamX adviser to turn it into your next steps. The call is free.",

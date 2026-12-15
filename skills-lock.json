@@ -197,6 +197,13 @@
       "skillPath": "skills/test/SKILL.md",
       "computedHash": "45c9c47797331cac473fc8d03ad4d1098ddba1f00fb81c43af9379378b2c75c1"
     },
+    "unslop": {
+      "source": "heydamir/unslop",
+      "commit": "896748a3220f50b16070b065941d9abba9e9b4f3",
+      "sourceType": "github",
+      "skillPath": "skills/unslop/SKILL.md",
+      "computedHash": "304629915f4c8a94e67a467c3b4d2bfe25d092de900a08441aacf0737b7db604"
+    },
     "upstash-ratelimit-js": {
       "source": "upstash/skills",
       "commit": "2326f1ad051bb20f419d7a28a6040662fb4e00f7",

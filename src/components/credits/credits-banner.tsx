@@ -29,13 +29,17 @@ export function CreditsBanner({
       data-testid={testId}
       className={cn(
         "flex min-w-0 items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground",
-        tone !== "ok" && "border-destructive/40",
+        tone === "error" && "border-destructive/40",
       )}
     >
       <Icon
         className={cn(
           "mt-0.5 size-5 shrink-0",
-          tone === "ok" ? "text-primary" : "text-destructive",
+          tone === "ok"
+            ? "text-primary"
+            : tone === "warn"
+              ? "text-muted-foreground"
+              : "text-destructive",
         )}
         aria-hidden
       />

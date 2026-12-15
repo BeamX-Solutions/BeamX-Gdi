@@ -135,7 +135,8 @@ export function Composer({
           size="icon"
           disabled={!sendable}
           aria-label="Send"
-          className="rounded-lg"
+          variant={sendable ? "default" : "secondary"}
+          className="rounded-lg disabled:opacity-100"
         >
           <ArrowUpIcon aria-hidden />
         </Button>

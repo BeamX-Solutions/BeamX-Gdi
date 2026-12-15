@@ -90,22 +90,22 @@
 }
 
 .dark {
-  --background: oklch(0.183 0.031 263);
-  --foreground: oklch(0.96 0.01 257);
-  --card: oklch(0.22 0.03 262);
-  --card-foreground: oklch(0.96 0.01 257);
-  --popover: oklch(0.22 0.03 262);
-  --popover-foreground: oklch(0.96 0.01 257);
-  --secondary: oklch(0.27 0.03 262);
-  --secondary-foreground: oklch(0.96 0.01 257);
-  --muted: oklch(0.26 0.03 262);
-  --muted-foreground: oklch(0.72 0.02 257);
+  --background: oklch(0.185 0.004 257);
+  --foreground: oklch(0.95 0.003 257);
+  --card: oklch(0.21 0.004 257);
+  --card-foreground: oklch(0.95 0.003 257);
+  --popover: oklch(0.21 0.004 257);
+  --popover-foreground: oklch(0.95 0.003 257);
+  --secondary: oklch(0.26 0.005 257);
+  --secondary-foreground: oklch(0.95 0.003 257);
+  --muted: oklch(0.25 0.005 257);
+  --muted-foreground: oklch(0.72 0.008 257);
   --primary: oklch(0.688 0.135 240.8);
-  --primary-foreground: oklch(0.183 0.031 263);
-  --accent: oklch(0.3 0.06 250);
+  --primary-foreground: oklch(0.185 0.004 257);
+  --accent: oklch(0.29 0.04 250);
   --accent-foreground: oklch(0.94 0.02 245);
-  --border: oklch(0.32 0.03 262);
-  --input: oklch(0.32 0.03 262);
+  --border: oklch(0.3 0.005 257);
+  --input: oklch(0.3 0.005 257);
   --ring: oklch(0.688 0.135 240.8);
   --brand-sky: oklch(0.688 0.135 240.8);
   --brand-orange: oklch(0.703 0.179 52.9);
@@ -113,7 +113,7 @@
   --destructive: oklch(0.68 0.18 25);
 
   --verdict-good: oklch(0.72 0.14 155);
-  --verdict-good-foreground: oklch(0.183 0.031 263);
+  --verdict-good-foreground: oklch(0.185 0.004 257);
   --verdict-good-muted: oklch(0.28 0.05 155);
   --verdict-good-strong: oklch(0.82 0.12 155);
   --verdict-caution: oklch(0.82 0.15 90);
@@ -121,7 +121,7 @@
   --verdict-caution-muted: oklch(0.3 0.06 90);
   --verdict-caution-strong: oklch(0.88 0.13 92);
   --verdict-risk: oklch(0.68 0.18 25);
-  --verdict-risk-foreground: oklch(0.183 0.031 263);
+  --verdict-risk-foreground: oklch(0.185 0.004 257);
   --verdict-risk-muted: oklch(0.29 0.06 25);
   --verdict-risk-strong: oklch(0.8 0.12 25);
 }
