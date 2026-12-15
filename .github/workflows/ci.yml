@@ -48,9 +48,16 @@ jobs:
   # build. ENABLE_DESIGN_PAGE must be set for BOTH build and start: Cache Components
   # renders the page at build time. The chat flow writes to a throwaway Neon branch, so
   # this job needs the same Neon settings as the database job (fork PRs are skipped).
+  # One job per Playwright project, in parallel, each on its own throwaway Neon branch,
+  # so the suite takes about a quarter of the time of one job running all four.
   e2e:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [phone-light, phone-dark, desktop-light, desktop-dark]
+    name: e2e (${{ matrix.project }})
     env:
       SKIP_ENV_VALIDATION: "1"
       ENABLE_DESIGN_PAGE: "true"
@@ -89,7 +96,7 @@ jobs:
         with:
           project_id: ${{ vars.NEON_PROJECT_ID }}
           api_key: ${{ secrets.NEON_API_KEY }}
-          branch_name: ci-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          branch_name: ci-e2e-${{ matrix.project }}-${{ github.run_id }}-${{ github.run_attempt }}
           expires_at: ${{ steps.expiry.outputs.at }}
       - name: Connection settings for the next steps
         run: |
@@ -103,12 +110,12 @@ jobs:
           echo "NEXT_PUBLIC_APP_URL=http://localhost:3000" >> "$GITHUB_ENV"
       - run: pnpm db:migrate
       - run: pnpm build
-      - run: pnpm e2e
+      - run: pnpm e2e --project=${{ matrix.project }}
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: playwright-report/
           retention-days: 14
       - name: Delete Neon branch
