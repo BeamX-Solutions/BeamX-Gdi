@@ -86,6 +86,7 @@ Chosen here, installed by `/develop tooling`: ESLint (`eslint-config-next`, inst
 - [migrate-ai-sdk-v6-to-v7](.claude/skills/migrate-ai-sdk-v6-to-v7/): `vercel/ai`, AI SDK 7 APIs (avoid v6 patterns)
 - [ai-elements](.claude/skills/ai-elements/): `vercel/ai-elements`, chat UI components
 - [shadcn](.claude/skills/shadcn/): `shadcn-ui/ui`, UI components and styling
+- [unslop](.claude/skills/unslop/): `heydamir/unslop`, redline pass that strips AI-looking UI tells; `DESIGN.md` and its tokens win where the two differ
 - [neon-drizzle](.claude/skills/neon-drizzle/): `neondatabase/ai-rules`, Drizzle schema and migrations on Neon
 - [neon-serverless](.claude/skills/neon-serverless/): `neondatabase/ai-rules`, Neon serverless driver
 - [neon-postgres](.claude/skills/neon-postgres/): `neondatabase/agent-skills`, connections, branching, Postgres ops
