@@ -2,6 +2,7 @@
  * Server only. The real dependencies of `handleTurn`: the query layer, the registry,
  * the turn lock, the clock, the logger, and the AI turn on the `chat` model role.
  */
+import * as chains from "@/db/queries/chains";
 import * as consultations from "@/db/queries/consultations";
 import * as conversations from "@/db/queries/conversations";
 import * as credits from "@/db/queries/credits";
@@ -84,16 +85,26 @@ const aiTurnDeps: AiTurnDeps = {
   openChat,
   model: () => resolveModel("chat"),
   ensureAccount: openCreditAccount,
-  startRunWithHold: async (ownerId, conversationId, toolId, version, price) => {
+  startRunWithHold: async (
+    ownerId,
+    conversationId,
+    toolId,
+    version,
+    price,
+    sourceRunId = null,
+  ) => {
     const started = await credits.startRunWithHold(
       ownerId,
       conversationId,
       toolId,
       version,
       price,
+      sourceRunId,
     );
     return started.ok ? ok({ runId: started.value.run.id }) : started;
   },
+  chainCompletedRun: chains.completedRun,
+  chainLatestCompleted: chains.latestCompleted,
   getSummary: async (ownerId) =>
     toCreditSummary(await credits.getSummary(ownerId)),
   runQuote: credits.runQuote,

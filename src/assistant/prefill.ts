@@ -18,6 +18,17 @@ export type PrefillOffer = {
   readonly questionId: string;
   readonly value: AnswerValue;
   readonly source: AnswerSource;
+  /** The source run's tool name, on a `run` offer (spec 0020, AC-4). */
+  readonly fromTool?: string;
+};
+
+/** Answers carried from the run this one followed (spec 0020), already parsed. */
+export type RunFacts = {
+  readonly toolName: string;
+  readonly facts: readonly {
+    readonly questionId: string;
+    readonly value: AnswerValue;
+  }[];
 };
 
 /** The card titles: one source names it; both get a neutral title (AC-7). */
@@ -28,23 +39,23 @@ export const PREFILL_OFFER_TITLES = {
 } as const;
 
 /**
- * Chat facts and profile facts for the visible, unanswered questions, in question
- * order. A chat fact wins over the profile for the same question. A profile fact is
- * offered only when its question's `fromFact` gives a value that the question accepts.
+ * Chat, profile and earlier run facts for the visible, unanswered questions, in
+ * question order. Per question the chat wins, then the profile, then the earlier run
+ * (spec 0020, AC-5: the client's own words are closer to the truth than an inference
+ * from a report). A profile fact is offered only when its question's `fromFact` gives a
+ * value that the question accepts.
  */
 export const prefillOffers = (
   tool: Pick<ToolModule, "questions">,
   answers: Answers,
   chat: readonly { readonly questionId: string; readonly value: AnswerValue }[],
   profile: readonly ProfileFact[],
+  run: RunFacts | null = null,
 ): readonly PrefillOffer[] => {
   const byKey = new Map(profile.map((f) => [f.key, f.value]));
   const chatById = new Map(chat.map((f) => [f.questionId, f.value]));
-  return visibleQuestions(tool, answers).flatMap((q): PrefillOffer[] => {
-    if (answers[q.id] !== undefined) return [];
-    const fromChat = chatById.get(q.id);
-    if (fromChat !== undefined)
-      return [{ questionId: q.id, value: fromChat, source: "chat" }];
+  const runById = new Map(run?.facts.map((f) => [f.questionId, f.value]));
+  const fromProfile = (q: (typeof tool.questions)[number]): PrefillOffer[] => {
     if (q.fact === undefined || !byKey.has(q.fact.key)) return [];
     const value = q.fact.fromFact(byKey.get(q.fact.key));
     if (value === null) return [];
@@ -52,16 +63,35 @@ export const prefillOffers = (
     return parsed.ok
       ? [{ questionId: q.id, value: parsed.value, source: "profile" }]
       : [];
+  };
+  return visibleQuestions(tool, answers).flatMap((q): PrefillOffer[] => {
+    if (answers[q.id] !== undefined) return [];
+    const fromChat = chatById.get(q.id);
+    if (fromChat !== undefined)
+      return [{ questionId: q.id, value: fromChat, source: "chat" }];
+    const profiled = fromProfile(q);
+    if (profiled.length > 0) return profiled;
+    const fromRun = runById.get(q.id);
+    return fromRun === undefined || run === null
+      ? []
+      : [
+          {
+            questionId: q.id,
+            value: fromRun,
+            source: "run",
+            fromTool: run.toolName,
+          },
+        ];
   });
 };
 
-/** The title for these offers (AC-7). */
+/** The title for these offers (AC-7): one source names it, mixed sources get a neutral one. */
 export const prefillOfferTitle = (offers: readonly PrefillOffer[]): string => {
-  const profile = offers.some((o) => o.source === "profile");
-  const chat = offers.some((o) => o.source !== "profile");
-  return profile && chat
-    ? PREFILL_OFFER_TITLES.both
-    : profile
-      ? PREFILL_OFFER_TITLES.profile
-      : PREFILL_OFFER_TITLES.chat;
+  const sources = new Set(offers.map((o) => o.source));
+  if (sources.size > 1) return PREFILL_OFFER_TITLES.both;
+  const only = offers[0];
+  if (only?.source === "profile") return PREFILL_OFFER_TITLES.profile;
+  if (only?.source === "run")
+    return `From your ${only.fromTool ?? "earlier"} report`;
+  return PREFILL_OFFER_TITLES.chat;
 };

@@ -6,6 +6,7 @@
 import type { CompleteError } from "@/db/queries/runs";
 import type { Result } from "@/lib/result";
 import {
+  getTool,
   scoreRun,
   type RunFact,
   type StoredAnswer,
@@ -102,6 +103,27 @@ const COMPLETE_RETRY = (runId: string): ServerPart => ({
 });
 
 /**
+ * The one sentence after a report whose tool has a next step (spec 0020, AC-2), or
+ * null. Fixed words, no model call. Pure.
+ */
+export const nextStepLine = (tool: ToolModule): string | null => {
+  const nextId = tool.nextStep?.toolId;
+  const next = nextId === undefined ? null : getTool(nextId);
+  return next?.ok
+    ? `When your report is ready, ${next.value.name} can build a marketing plan from it, and I'll bring your answers along.`
+    : null;
+};
+
+/** The report card, plus the next step sentence when the tool has one. */
+const reportParts = (
+  report: ServerPart,
+  tool: ToolModule,
+): readonly ServerPart[] => {
+  const line = nextStepLine(tool);
+  return line === null ? [report] : [report, { type: "text", text: line }];
+};
+
+/**
  * Completion (AC-7): score from the stored answers and complete, once more on
  * `answers_changed`, then the view report card. A second failure shows the
  * `complete_retry` card, whose button sends `data-retry`.
@@ -121,7 +143,8 @@ export const completeRun = async (
     type: "data-report",
     data: { runId, toolId: live.tool.id, toolName: live.tool.name },
   };
-  if (read.value.run.status === "completed") return [report];
+  if (read.value.run.status === "completed")
+    return reportParts(report, live.tool);
 
   const scored = scoreRun(live.tool, read.value.answers);
   if (!scored.ok) {
@@ -145,7 +168,7 @@ export const completeRun = async (
       scored.value.facts,
     ),
   );
-  if (result.ok) return [report];
+  if (result.ok) return reportParts(report, live.tool);
   switch (result.error.code) {
     case "answers_changed":
       return attemptsLeft > 1

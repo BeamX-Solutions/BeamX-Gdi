@@ -31,9 +31,11 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 14 | Chat & report history | Slice 4 | done |
 | 15 | Report PDF & email | Slice 5 | in-progress |
 | 16 | Book a consultation | Slice 5 | in-progress |
-| 17 | File upload | Slice 6 | planned |
+| 17 | File upload | Slice 6 | in-progress |
 | 18 | Privacy, terms & consent | Launch | done |
 | 19 | Public landing page & SEO | Launch | done |
+| 20 | Tool chaining | Slice 6 | in-progress |
+| 21 | Staff console | Slice 6 | in-progress |
 
 ## Foundations
 
@@ -275,10 +277,41 @@ spec [0016](../specs/0016-book-consultation/index.md) (recommended picks; review
 
 ## Slice 6: Bring your own documents
 
-### 17. File upload · needs a decision
+### 17. File upload · in-progress
 Clients attach files (financials, a pitch deck, a sales export) that the assistant reads to fill in answers and ground follow up answers.
 **Done when:** a client uploads a file, the assistant uses it to prefill answers they can confirm, and files stay private to their account.
-- [ ] Design it (spec): `/architect file upload`
+spec [0019](../specs/0019-file-upload/index.md) (engineer picks 2026-12-15)
+- [x] Design it (spec): `/architect file upload`
+- [ ] Build it: `/develop file upload`
+  - [ ] Blob store, migration and queries (AC-1, AC-8, AC-9)
+  - [ ] Thin thread for CSV, then PDF, XLSX and images read once into text (AC-1, AC-3, AC-4, AC-6, AC-12)
+  - [ ] Guards, cards and the atomic read claim (AC-2, AC-3, AC-6, AC-7, AC-14)
+  - [ ] Prefill from files, open, delete and cleanup (AC-5, AC-8, AC-9, AC-13, AC-15)
+  - [ ] Drag and drop, Download my data and the privacy notice (AC-1, AC-2, AC-10, AC-11)
+- [ ] Verify it: `/check verify file upload`
+
+### 20. Tool chaining · in-progress
+After a Stellar or Beacon report, BeamX suggests Luna and carries answers over from the earlier run, which the client confirms.
+**Done when:** a client taps the next step under a report, approves Luna's price, and sees answers from their earlier report on the prefill card.
+spec [0020](../specs/0020-tool-chaining/index.md) (engineer picks 2026-12-15) · code in `src/assistant/chain.ts`, `src/assistant/extract-run.ts`, `src/db/queries/chains.ts`, `src/components/workspace/next-step-card.tsx`
+- [x] Design it (spec): `/architect tool chaining`
+- [x] Build it: `/develop tool chaining`
+  - [x] Migration and the Stellar to Luna thread: card, chain message, approval, carried prefill (AC-1, AC-3, AC-4, AC-5, AC-11)
+  - [x] Beacon to Luna and the assistant's sentence (AC-1, AC-2)
+  - [x] Edges: start by words, existing plan, credits and sign up, failure, owner checks, profile write (AC-6 to AC-10, AC-12)
+- [ ] Verify it: `/check verify tool chaining`
+
+### 21. Staff console · in-progress · Beta
+A private `/staff` area where BeamX staff look up clients, their reports, credits and bookings, and correct credits, with every access audited.
+**Done when:** a staff account finds a client, opens a report and corrects credits, each recorded in the audit table, and no one else can reach `/staff`.
+spec [0021](../specs/0021-staff-console/index.md) (engineer picks 2026-12-15)
+- [x] Design it (spec): `/architect staff console`
+- [ ] Build it: `/develop staff console`
+  - [ ] Audit table, staff guard and search (AC-1, AC-2, AC-6, AC-9, AC-10)
+  - [ ] Client page, report view and credit correction (AC-3, AC-4, AC-5, AC-6)
+  - [ ] Guest link and deletion audit, audit page, cleanup cron (AC-7, AC-8, AC-9)
+- [ ] Verify it: `/check verify staff console`
+- [ ] Test it: `/test staff console`
 
 ## Launch
 
@@ -306,8 +339,6 @@ spec [0018](../specs/0018-landing-page-seo/index.md) (engineer picks 2026-11-28)
 
 ## Deferred
 Left out of the current build pass, kept here so the plan stays honest.
-- **Tool chaining journeys**: for example, validate an idea, then build its marketing plan with answers carried over · needs a decision
-- **Staff console**: an internal BeamX view of clients, reports, and bookings · needs a decision · Beta (needs a durable audit table for staff access, guest links, and deletions first, from spec 0002)
 - **Analytics & error monitoring**: measure signups, completed runs, and bookings, and catch failures · needs a decision
 - **Accessibility audit (WCAG AA)**: a full pass beyond the base components' keyboard support
 - **General business advisor**: open business questions beyond the four tools · needs a decision

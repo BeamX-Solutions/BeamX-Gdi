@@ -29,6 +29,7 @@ import { panelView } from "@/components/report/report-panel-state";
 import { ReportShare } from "@/components/report/report-share";
 import { ReportStatusView } from "@/components/report/report-status-view";
 import { useReportStatus } from "@/components/report/use-report-status";
+import { NextStepCard } from "./next-step-card";
 import { reportTitle } from "./chat-copy";
 import type { BuyCredits } from "@/components/credits/buy";
 import {
@@ -513,6 +514,24 @@ function LiveChat({
     shown?.runId === latest?.runId &&
     report.state.kind === "loaded" &&
     report.state.payload.status === "ready";
+  // The next tool under the shown report, once it is ready (spec 0020, AC-1).
+  const nextStep =
+    report.state.kind === "loaded" && report.state.payload.status === "ready"
+      ? report.state.payload.nextStep
+      : undefined;
+  const startNext = () => {
+    if (!nextStep) return;
+    tap([
+      {
+        type: "text",
+        text: `Build my marketing plan with ${nextStep.toolName}`,
+      },
+      {
+        type: "data-chain",
+        data: { sourceRunId: nextStep.sourceRunId, toolId: nextStep.toolId },
+      },
+    ]);
+  };
   const entries = items.map((item): ThreadEntry =>
     item.kind === "text"
       ? {
@@ -545,6 +564,15 @@ function LiveChat({
                   conversationId={id}
                   guest={guest}
                   reportReady={reportReady}
+                />
+              ) : null}
+              {item.kind === "report" &&
+              nextStep &&
+              item.data.runId === nextStep.sourceRunId ? (
+                <NextStepCard
+                  step={nextStep}
+                  onStart={startNext}
+                  disabled={busy}
                 />
               ) : null}
             </>

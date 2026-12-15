@@ -225,6 +225,13 @@
       "skillPath": "skills/vercel-schedules/SKILL.md",
       "computedHash": "facae23bf4a18a45073c7fb4b08899990403eeb519416879b1370059d119e89e"
     },
+    "vercel-storage": {
+      "source": "vercel/vercel-plugin",
+      "commit": "795cefe50d009c9a466529f7c64ff79643d3c163",
+      "sourceType": "github",
+      "skillPath": "skills/vercel-storage/SKILL.md",
+      "computedHash": "07f180666f4b3f81c4138e97c0ed37d64a70f8a420d1ff5541ce3248a7caac2e"
+    },
     "vitest": {
       "source": "antfu/skills",
       "commit": "4a6bb39e7b45e26402eb215393c51ccf5df1ca4c",

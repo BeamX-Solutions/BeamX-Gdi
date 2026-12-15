@@ -264,6 +264,16 @@ export type ScoreError = {
   readonly missing: readonly string[];
 };
 
+/**
+ * The tool to suggest once this tool's report is ready (spec 0020, AC-1). `fact` reads
+ * one result from the stored scores (already parsed); null when it has none to give.
+ */
+export type NextStep<S = unknown> = {
+  readonly toolId: string;
+  readonly pitch: string;
+  readonly fact: (scores: S) => string | null;
+};
+
 export type ToolModule = ToolReader & {
   /** Stored as `tool_run.tool_id`. Never changes. */
   readonly id: string;
@@ -293,6 +303,7 @@ export type ToolModule = ToolReader & {
    * (spec 0013); absent runs every phase in one call.
    */
   readonly phasesPerCall?: 1;
+  readonly nextStep?: NextStep;
 };
 
 // ---------------------------------------------------------------------------
@@ -341,6 +352,7 @@ export type TypedTool<S, C> = TypedReader<S, C> & {
   readonly readers?: Readonly<Record<string, ToolReader>>;
   readonly toPreview?: (scores: S) => readonly ReportBlock[];
   readonly phasesPerCall?: 1;
+  readonly nextStep?: NextStep<S>;
 };
 
 /**
@@ -415,6 +427,21 @@ export const defineTool = <S, C>(def: TypedTool<S, C>): ToolModule => ({
     ? {
         toPreview: (scores: unknown) =>
           def.toPreview?.(parseWith(def.scoresSchema, scores, "scores")) ?? [],
+      }
+    : {}),
+  ...(def.nextStep
+    ? {
+        nextStep: {
+          toolId: def.nextStep.toolId,
+          pitch: def.nextStep.pitch,
+          // Stored scores that no longer parse give no fact; the card still shows.
+          fact: (scores: unknown) => {
+            const parsed = def.scoresSchema.safeParse(scores);
+            return parsed.success
+              ? (def.nextStep?.fact(parsed.data) ?? null)
+              : null;
+          },
+        },
       }
     : {}),
 });
