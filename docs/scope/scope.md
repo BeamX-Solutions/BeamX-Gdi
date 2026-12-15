@@ -280,14 +280,14 @@ spec [0016](../specs/0016-book-consultation/index.md) (recommended picks; review
 ### 17. File upload · in-progress
 Clients attach files (financials, a pitch deck, a sales export) that the assistant reads to fill in answers and ground follow up answers.
 **Done when:** a client uploads a file, the assistant uses it to prefill answers they can confirm, and files stay private to their account.
-spec [0019](../specs/0019-file-upload/index.md) (engineer picks 2026-12-15)
+spec [0019](../specs/0019-file-upload/index.md) (engineer picks 2026-12-15) · code in `src/files/`, `src/db/queries/files.ts`, `src/assistant/read-file.ts`, `src/assistant/extract-files.ts`, `src/components/files/`, `src/app/api/files/`
 - [x] Design it (spec): `/architect file upload`
-- [ ] Build it: `/develop file upload`
-  - [ ] Blob store, migration and queries (AC-1, AC-8, AC-9)
-  - [ ] Thin thread for CSV, then PDF, XLSX and images read once into text (AC-1, AC-3, AC-4, AC-6, AC-12)
-  - [ ] Guards, cards and the atomic read claim (AC-2, AC-3, AC-6, AC-7, AC-14)
-  - [ ] Prefill from files, open, delete and cleanup (AC-5, AC-8, AC-9, AC-13, AC-15)
-  - [ ] Drag and drop, Download my data and the privacy notice (AC-1, AC-2, AC-10, AC-11)
+- [x] Build it: `/develop file upload`
+  - [x] Blob store, migration and queries (AC-1, AC-8, AC-9)
+  - [x] Thin thread for CSV, then PDF, XLSX and images read once into text (AC-1, AC-3, AC-4, AC-6, AC-12)
+  - [x] Guards, cards and the atomic read claim (AC-2, AC-3, AC-6, AC-7, AC-14)
+  - [x] Prefill from files, open, delete and cleanup (AC-5, AC-8, AC-9, AC-13, AC-15)
+  - [x] Drag and drop, Download my data and the privacy notice (AC-1, AC-2, AC-10, AC-11)
 - [ ] Verify it: `/check verify file upload`
 
 ### 20. Tool chaining · in-progress
