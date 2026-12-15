@@ -14,6 +14,7 @@ import {
   Text,
 } from "@react-email/components";
 import { EmailFooter } from "./footer";
+import { EmailLogo } from "./logo";
 import { codeEmailCopy, type CodePurpose } from "./copy";
 
 const ROYAL_BLUE = "#02428E";
@@ -47,16 +48,7 @@ export function CodeEmail({
             padding: 32,
           }}
         >
-          <Text
-            style={{
-              color: ROYAL_BLUE,
-              fontSize: 20,
-              fontWeight: 700,
-              margin: "0 0 24px",
-            }}
-          >
-            BeamX
-          </Text>
+          <EmailLogo appUrl={appUrl} />
           <Heading
             as="h1"
             style={{ color: INK, fontSize: 22, fontWeight: 600, margin: 0 }}
