@@ -2,8 +2,8 @@ import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { config, hasSessionCookie, proxy } from "./proxy";
 
-const request = (cookie?: string) =>
-  new NextRequest("https://app.example.com/", {
+const request = (cookie?: string, path = "/") =>
+  new NextRequest(`https://app.example.com${path}`, {
     headers: cookie === undefined ? {} : { cookie },
   });
 
@@ -53,7 +53,22 @@ describe("proxy (spec 0018, AC-1)", () => {
     }
   });
 
-  it("runs on / only", () => {
-    expect(config.matcher).toBe("/");
+  it("runs on / and the staff console only", () => {
+    expect(config.matcher).toEqual(["/", "/staff", "/staff/:path*"]);
+  });
+});
+
+describe("proxy, staff console (spec 0021, AC-1)", () => {
+  it("answers a signed out visitor with a real 404", () => {
+    for (const path of ["/staff", "/staff/clients/x", "/staff/audit"]) {
+      const res = proxy(request(undefined, path));
+      expect(res.status).toBe(404);
+      expect(new URL(rewriteOf(res) ?? "").pathname).toBe("/404");
+    }
+  });
+
+  it("lets a signed in visitor through to the staff check", () => {
+    const res = proxy(request("better-auth.session_token=abc.def", "/staff"));
+    expect(rewriteOf(res)).toBeNull();
   });
 });

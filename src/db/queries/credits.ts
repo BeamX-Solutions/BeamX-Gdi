@@ -751,38 +751,112 @@ export const adjust = async (
   reason: string,
   actor: string,
 ): Promise<Result<Summary, AdjustError>> => {
-  const [changed, account] = await db.batch([
+  const result = await runAdjust(userId, amount, reason, actor, newId(), null);
+  return result.ok ? ok(result.value.summary) : result;
+};
+
+/**
+ * The staff console's correction (spec 0021, AC-5, AC-6, AC-11): `adjust` keyed by the
+ * form's uuid, with the `staff_credit_adjust` audit row in the same statement as the
+ * ledger entry. A key already saved changes nothing and returns the current summary with
+ * `replayed: true`; two racing submits of one key collide on the ledger's unique key, and
+ * the loser rolls back whole and is reported as a replay too.
+ */
+export const staffAdjust = async (input: {
+  readonly clientId: string;
+  readonly amount: number;
+  readonly reason: string;
+  readonly staffUserId: string;
+  readonly key: string;
+}): Promise<
+  Result<{ readonly summary: Summary; readonly replayed: boolean }, AdjustError>
+> => {
+  try {
+    return await runAdjust(
+      input.clientId,
+      input.amount,
+      input.reason,
+      input.staffUserId,
+      input.key,
+      input.staffUserId,
+    );
+  } catch (e) {
+    if (!isUniqueViolation(e, LEDGER_KEY_INDEX)) throw e;
+    const summary = await getSummary(input.clientId);
+    return summary
+      ? ok({ summary, replayed: true })
+      : err({ code: "user_not_found" });
+  }
+};
+
+const LEDGER_KEY_INDEX = "credit_ledger_idempotency_key_unique";
+
+const runAdjust = async (
+  userId: string,
+  amount: number,
+  reason: string,
+  actor: string,
+  key: string,
+  auditActor: string | null,
+): Promise<
+  Result<{ readonly summary: Summary; readonly replayed: boolean }, AdjustError>
+> => {
+  const ledgerKey = `adjust:${key}`;
+  const audit = auditActor
+    ? sql`, au AS (
+        INSERT INTO audit_event
+          (id, actor_user_id, action, subject_user_id, target_id, reason, details)
+        SELECT ${newId()}::uuid, ${auditActor}::uuid, 'staff_credit_adjust', a.user_id,
+               l.id, ${reason},
+               jsonb_build_object('amount', ${amount}::int, 'newBalance', a.balance)
+        FROM a, l
+      )`
+    : sql``;
+  const [seen, changed, account] = await db.batch([
+    db
+      .select({ id: creditLedger.id })
+      .from(creditLedger)
+      .where(eq(creditLedger.idempotencyKey, ledgerKey)),
     db.execute(sql`
       WITH a AS (
         UPDATE credit_account
         SET balance = balance + ${amount}::int, updated_at = now()
         WHERE user_id = ${userId}::uuid AND balance + ${amount}::int >= held
+          AND NOT EXISTS (
+            SELECT 1 FROM credit_ledger WHERE idempotency_key = ${ledgerKey}
+          )
         RETURNING user_id, balance, held, last_activity_at
       ), l AS (
         INSERT INTO credit_ledger
           (id, user_id, kind, amount, balance_after, reason, actor, idempotency_key)
         SELECT ${newId()}::uuid, user_id, 'adjustment', ${amount}::int, balance,
-               ${reason}, ${actor}, ${`adjust:${newId()}`}
+               ${reason}, ${actor}, ${ledgerKey}
         FROM a
         RETURNING id
-      )
+      )${audit}
       SELECT balance, held, last_activity_at FROM a
     `),
-    db
-      .select({ balance: creditAccount.balance, held: creditAccount.held })
-      .from(creditAccount)
-      .where(eq(creditAccount.userId, userId)),
+    db.select().from(creditAccount).where(eq(creditAccount.userId, userId)),
   ]);
   const row = changed.rows[0] as AccountRow | undefined;
-  if (row) return ok(toSummary(row));
+  if (row) return ok({ summary: toSummary(row), replayed: false });
   const current = account[0];
-  return current
-    ? err({
-        code: "would_go_below_held",
+  if (!current) return err({ code: "user_not_found" });
+  if (seen.length > 0)
+    return ok({
+      summary: {
         balance: current.balance,
         held: current.held,
-      })
-    : err({ code: "user_not_found" });
+        available: current.balance - current.held,
+        lastActivityAt: current.lastActivityAt,
+      },
+      replayed: true,
+    });
+  return err({
+    code: "would_go_below_held",
+    balance: current.balance,
+    held: current.held,
+  });
 };
 
 /** The id of the user with this email (staff scripts only), or null. */

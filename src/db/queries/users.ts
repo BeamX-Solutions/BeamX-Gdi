@@ -8,6 +8,7 @@ import {
   toolRun,
   user,
 } from "../schema";
+import { recordStatement } from "./audit";
 import { linkGuestCreditStatements } from "./credits";
 import { linkGuestPolicyStatement } from "./policies";
 import { linkGuestProfileStatements } from "./profile";
@@ -89,6 +90,14 @@ export const linkGuest = async (
       .set({ userId: newUserId })
       .where(eq(consultation.userId, guestUserId)),
     linkGuestPolicyStatement(guestUserId, newUserId),
+    // Spec 0021, AC-7: the durable audit row, committed with the move. The target is
+    // the guest id, which is gone once Better Auth deletes the guest.
+    recordStatement({
+      action: "guest_link",
+      actorUserId: newUserId,
+      subjectUserId: newUserId,
+      targetId: guestUserId,
+    }),
   ]);
   const counts = {
     conversation: conversations.length,

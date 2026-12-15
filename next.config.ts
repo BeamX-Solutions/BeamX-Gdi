@@ -5,6 +5,17 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // The staff console is never indexed (spec 0021, AC-10).
+  headers: async () => [
+    {
+      source: "/staff/:path*",
+      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+    },
+    {
+      source: "/staff",
+      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+    },
+  ],
   // The report PDF reads its fonts and logo from disk at run time (spec 0015, AC-4).
   outputFileTracingIncludes: {
     "/api/runs/[runId]/pdf": ["./src/pdf/fonts/**", "./public/brand/logo.png"],
