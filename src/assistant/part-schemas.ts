@@ -107,6 +107,9 @@ export const prefillData = z.object({
         source: z.enum(["client", "chat", "profile", "file", "run"]).optional(),
         /** The source run's tool name, for a `run` item (spec 0020, AC-4). */
         fromTool: z.string().max(40).optional(),
+        /** The file a `file` item came from (spec 0019, AC-5). */
+        fileId: z.uuid().optional(),
+        fromFile: z.string().max(200).optional(),
       }),
     )
     .readonly(),

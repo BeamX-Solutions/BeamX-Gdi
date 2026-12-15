@@ -259,6 +259,8 @@ export type PrefillDecision = {
     readonly value: AnswerValue;
     /** The item's own source (AC-5b), else `chat`. */
     readonly source: AnswerSource;
+    /** The file a `file` item came from (spec 0019, AC-5), else null. */
+    readonly fileId: string | null;
   }[];
   /** The question whose card the client asked to edit, if it is visible after saving. */
   readonly edit: string | null;
@@ -286,6 +288,10 @@ export const decidePrefill = (
             questionId: item.questionId,
             value: parsed.value,
             source: item.source ?? "chat",
+            fileId:
+              item.source === "file" && item.fileId !== undefined
+                ? item.fileId
+                : null,
           },
         ]
       : [];

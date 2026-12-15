@@ -310,18 +310,23 @@ export const saveAnswer = async (
   questionId: string,
   value: unknown,
   source: AnswerSource,
+  fileId: string | null = null,
 ): Promise<
   Result<{ questionId: string; source: AnswerSource }, SaveAnswerError>
 > => {
+  // A `file` answer links its file (spec 0019, AC-5), only one the user owns; any other
+  // source links none.
+  const linked = source === "file" ? fileId : null;
   const [inserted] = await db.batch([
     db.execute(sql`
-      INSERT INTO tool_run_answer (id, run_id, question_id, value, source)
-      SELECT ${newId()}::uuid, r.id, ${questionId}, ${JSON.stringify(value)}::jsonb, ${source}::answer_source
+      INSERT INTO tool_run_answer (id, run_id, question_id, value, source, file_id)
+      SELECT ${newId()}::uuid, r.id, ${questionId}, ${JSON.stringify(value)}::jsonb, ${source}::answer_source,
+        (SELECT f.id FROM file f WHERE f.id = ${linked}::uuid AND f.user_id = ${userId}::uuid)
       FROM tool_run r
       WHERE r.id = ${runId}::uuid AND r.user_id = ${userId}::uuid AND r.status = 'in_progress'
       FOR SHARE
       ON CONFLICT (run_id, question_id) DO UPDATE
-        SET value = excluded.value, source = excluded.source, updated_at = now()
+        SET value = excluded.value, source = excluded.source, file_id = excluded.file_id, updated_at = now()
       RETURNING question_id
     `),
     db.execute(sql`

@@ -16,6 +16,7 @@ const empty: ExportRows = {
   payments: [],
   consultations: [],
   policies: [],
+  files: [],
 };
 
 const at = new Date("2026-11-28T10:00:00.000Z");
@@ -71,6 +72,7 @@ describe("toExport (spec 0017, AC-7)", () => {
             questionId: "q1",
             value: "Yes",
             source: "chat",
+            fileId: null,
             updatedAt: "t0",
           },
         ],
@@ -99,7 +101,13 @@ describe("toExport (spec 0017, AC-7)", () => {
     ]);
     expect(out.conversations[1]?.messages).toEqual([]);
     expect(out.runs[0]?.answers).toEqual([
-      { questionId: "q1", value: "Yes", source: "chat", updatedAt: "t0" },
+      {
+        questionId: "q1",
+        value: "Yes",
+        source: "chat",
+        fileId: null,
+        updatedAt: "t0",
+      },
     ]);
     expect(out.runs[0]?.report).toEqual({
       status: "ready",
@@ -167,6 +175,40 @@ describe("toExport (spec 0017, AC-7)", () => {
       holds: [],
     });
     expect(out.policyAcceptances).toEqual([]);
+  });
+
+  it("lists the client's files with their text (spec 0019, AC-10)", () => {
+    const out = toExport(
+      {
+        ...empty,
+        files: [
+          {
+            id: "f1",
+            conversationId: "c1",
+            name: "sales.csv",
+            contentType: "text/csv",
+            sizeBytes: 120,
+            status: "ready",
+            extractedText: "| a |",
+            createdAt: "t0",
+          },
+        ],
+      },
+      at,
+    );
+    expect(out.files).toEqual([
+      {
+        id: "f1",
+        conversationId: "c1",
+        name: "sales.csv",
+        type: "text/csv",
+        sizeBytes: 120,
+        status: "ready",
+        createdAt: "t0",
+        text: "| a |",
+      },
+    ]);
+    expect(JSON.stringify(out)).not.toContain("files/");
   });
 
   it("names the file by day", () => {

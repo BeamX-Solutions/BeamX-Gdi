@@ -100,6 +100,8 @@ export type TurnDeps = StepDeps & {
     questionId: string,
     value: unknown,
     source: AnswerSource,
+    /** The file a `file` answer came from (spec 0019, AC-5). */
+    fileId?: string | null,
   ) => Promise<
     Result<unknown, { readonly code: "not_found_or_not_in_progress" }>
   >;
@@ -341,6 +343,7 @@ const handlePrefill = async (
           item.questionId,
           item.value,
           item.source,
+          item.fileId,
         ),
     );
     if (!result.ok) return [{ type: "text", text: CARD_REPLIES.noActiveRun }];

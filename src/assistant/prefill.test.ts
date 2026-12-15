@@ -126,3 +126,45 @@ describe("prefillOffers with an earlier run", () => {
     expect(prefillOfferTitle(offers)).toBe("From your Stellar report");
   });
 });
+
+describe("prefillOffers with files (spec 0019, AC-5)", () => {
+  const F1 = "0190a000-0000-7000-8000-0000000000f1";
+  const F2 = "0190a000-0000-7000-8000-0000000000f2";
+  const fact = (
+    questionId: string,
+    value: string,
+    fileId = F1,
+    fileName = "sales.csv",
+  ) => ({ questionId, value, fileId, fileName }) as const;
+
+  it("offers file facts with their file, after the chat and before the profile", () => {
+    const offers = prefillOffers(
+      beacon,
+      {},
+      [{ questionId: "business_name", value: "Said in chat" }],
+      profile,
+      null,
+      [fact("business_name", "From file"), fact("industry", "retail")],
+    );
+    expect(offers[0]).toMatchObject({ source: "chat", value: "Said in chat" });
+    expect(offers[1]).toEqual({
+      questionId: "industry",
+      value: "retail",
+      source: "file",
+      fileId: F1,
+      fromFile: "sales.csv",
+    });
+  });
+
+  it("titles a card from one file with its name, from several files plainly", () => {
+    const one = prefillOffers(beacon, {}, [], [], null, [
+      fact("business_name", "Ada Foods"),
+    ]);
+    expect(prefillOfferTitle(one)).toBe("From your file: sales.csv");
+    const two = prefillOffers(beacon, {}, [], [], null, [
+      fact("business_name", "Ada Foods"),
+      fact("industry", "retail", F2, "plan.pdf"),
+    ]);
+    expect(prefillOfferTitle(two)).toBe("From your files");
+  });
+});

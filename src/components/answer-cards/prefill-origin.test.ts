@@ -34,3 +34,14 @@ describe("prefillOrigins, carried answers (spec 0020, AC-4)", () => {
     ).toEqual(["From our chat", "From your Beacon report"]);
   });
 });
+
+describe("prefillOrigins, file answers (spec 0019, AC-5)", () => {
+  it("always labels an item from a file with the file's name", () => {
+    expect(
+      prefillOrigins([
+        { source: "file", fromFile: "sales.csv" },
+        { source: "file", fromFile: "plan.pdf" },
+      ]),
+    ).toEqual(["From your file: sales.csv", "From your file: plan.pdf"]);
+  });
+});

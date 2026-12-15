@@ -9,6 +9,7 @@ import {
   type AnswerValue,
   type ToolModule,
 } from "@/tools/registry";
+import type { FileFact } from "./extract-files";
 import type { AnswerSource } from "./parts";
 
 /** A profile fact as the turn reads it (`profile.get`, value unparsed). */
@@ -20,6 +21,9 @@ export type PrefillOffer = {
   readonly source: AnswerSource;
   /** The source run's tool name, on a `run` offer (spec 0020, AC-4). */
   readonly fromTool?: string;
+  /** The file a `file` offer came from (spec 0019, AC-5). */
+  readonly fileId?: string;
+  readonly fromFile?: string;
 };
 
 /** Answers carried from the run this one followed (spec 0020), already parsed. */
@@ -39,10 +43,10 @@ export const PREFILL_OFFER_TITLES = {
 } as const;
 
 /**
- * Chat, profile and earlier run facts for the visible, unanswered questions, in
- * question order. Per question the chat wins, then the profile, then the earlier run
- * (spec 0020, AC-5: the client's own words are closer to the truth than an inference
- * from a report). A profile fact is offered only when its question's `fromFact` gives a
+ * Chat, file, profile and earlier run facts for the visible, unanswered questions, in
+ * question order. Per question the chat wins, then the client's files (spec 0019: their
+ * own current records), then the profile, then the earlier run (spec 0020, AC-5: the
+ * client's own words are closer to the truth than an inference from a report). A profile fact is offered only when its question's `fromFact` gives a
  * value that the question accepts.
  */
 export const prefillOffers = (
@@ -51,7 +55,9 @@ export const prefillOffers = (
   chat: readonly { readonly questionId: string; readonly value: AnswerValue }[],
   profile: readonly ProfileFact[],
   run: RunFacts | null = null,
+  files: readonly FileFact[] = [],
 ): readonly PrefillOffer[] => {
+  const fileById = new Map(files.map((f) => [f.questionId, f]));
   const byKey = new Map(profile.map((f) => [f.key, f.value]));
   const chatById = new Map(chat.map((f) => [f.questionId, f.value]));
   const runById = new Map(run?.facts.map((f) => [f.questionId, f.value]));
@@ -69,6 +75,17 @@ export const prefillOffers = (
     const fromChat = chatById.get(q.id);
     if (fromChat !== undefined)
       return [{ questionId: q.id, value: fromChat, source: "chat" }];
+    const fromFile = fileById.get(q.id);
+    if (fromFile !== undefined)
+      return [
+        {
+          questionId: q.id,
+          value: fromFile.value,
+          source: "file",
+          fileId: fromFile.fileId,
+          fromFile: fromFile.fileName,
+        },
+      ];
     const profiled = fromProfile(q);
     if (profiled.length > 0) return profiled;
     const fromRun = runById.get(q.id);
@@ -91,6 +108,12 @@ export const prefillOfferTitle = (offers: readonly PrefillOffer[]): string => {
   if (sources.size > 1) return PREFILL_OFFER_TITLES.both;
   const only = offers[0];
   if (only?.source === "profile") return PREFILL_OFFER_TITLES.profile;
+  if (only?.source === "file") {
+    const names = new Set(offers.map((o) => o.fromFile));
+    return names.size === 1 && only.fromFile !== undefined
+      ? `From your file: ${only.fromFile}`
+      : "From your files";
+  }
   if (only?.source === "run")
     return `From your ${only.fromTool ?? "earlier"} report`;
   return PREFILL_OFFER_TITLES.chat;

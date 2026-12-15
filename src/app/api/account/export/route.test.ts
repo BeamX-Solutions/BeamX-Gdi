@@ -49,6 +49,7 @@ const rows = {
   payments: [],
   consultations: [],
   policies: [],
+  files: [],
 };
 
 beforeEach(() => {

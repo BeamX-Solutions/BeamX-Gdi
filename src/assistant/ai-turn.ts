@@ -63,6 +63,7 @@ import {
 } from "./tools";
 import { chainRequest } from "./chain";
 import { extractFromRun } from "./extract-run";
+import { extractFromFiles, type FileFact } from "./extract-files";
 import {
   prefillOffers,
   prefillOfferTitle,
@@ -283,6 +284,8 @@ const prefillPart = (
     readonly value: AnswerValue;
     readonly source?: AnswerSource;
     readonly fromTool?: string;
+    readonly fileId?: string;
+    readonly fromFile?: string;
   }[],
 ): ServerPart | null => {
   const shown = items.flatMap((item) => {
@@ -296,6 +299,8 @@ const prefillPart = (
             label: formatAnswer(question, item.value),
             ...(item.source === undefined ? {} : { source: item.source }),
             ...(item.fromTool === undefined ? {} : { fromTool: item.fromTool }),
+            ...(item.fileId === undefined ? {} : { fileId: item.fileId }),
+            ...(item.fromFile === undefined ? {} : { fromFile: item.fromFile }),
           },
         ]
       : [];
@@ -355,6 +360,32 @@ const carriedFacts = async (
   }
 };
 
+/** Answers from the chat's files (spec 0019, AC-5); `[]` with none or on failure. */
+const fileFacts = (
+  deps: AiTurnDeps,
+  turn: { readonly conversationId: string; readonly owner: OwnerBox },
+  live: Live,
+  files: readonly ReadyFile[],
+): Promise<readonly FileFact[]> =>
+  files.length === 0
+    ? Promise.resolve([])
+    : extractFromFiles(
+        {
+          model: deps.helperModel,
+          recordUsage: deps.recordUsage,
+          log: deps.log,
+          now: deps.now,
+        },
+        {
+          tool: live.tool,
+          files,
+          answers: live.answers,
+          ownerId: turn.owner.current,
+          conversationId: turn.conversationId,
+          runId: live.run.id,
+        },
+      ).catch(() => []);
+
 /**
  * The card after a run started this turn: known facts from the chat on the prefill card
  * (a new run, AC-5), the old run's answers on it (a restart after a version change,
@@ -367,6 +398,8 @@ const startedParts = async (
     readonly conversationId: string;
     readonly owner: OwnerBox;
     readonly history: readonly SavedMessage[];
+    /** The chat's ready files (spec 0019). */
+    readonly files?: readonly ReadyFile[];
   },
   live: Live,
   started: Extract<ToolEvent, { kind: "started" }>,
@@ -382,7 +415,7 @@ const startedParts = async (
       // Known facts from the chat and the business profile, read side by side
       // (spec 0012, AC-6). A failed profile read only leaves its facts out.
       const sourceRunId = started.from.sourceRunId;
-      const [facts, profile, carried] = await Promise.all([
+      const [facts, profile, carried, fromFiles] = await Promise.all([
         extractKnownFacts(
           {
             model: deps.helperModel,
@@ -403,8 +436,16 @@ const startedParts = async (
         sourceRunId === undefined
           ? Promise.resolve(null)
           : carriedFacts(deps, turn, live, sourceRunId),
+        fileFacts(deps, turn, live, turn.files ?? []),
       ]);
-      const offers = prefillOffers(tool, answers, facts, profile, carried);
+      const offers = prefillOffers(
+        tool,
+        answers,
+        facts,
+        profile,
+        carried,
+        fromFiles,
+      );
       const card = prefillPart(tool, run.id, prefillOfferTitle(offers), offers);
       return card === null ? firstCard() : [card];
     }
@@ -459,6 +500,10 @@ export const partsAfterStream = async (
     readonly history: readonly SavedMessage[];
     readonly events: readonly ToolEvent[];
     readonly approvalPending: boolean;
+    /** The chat's ready files (spec 0019). */
+    readonly files?: readonly ReadyFile[];
+    /** Files read this turn: during a run they may answer its questions (AC-5). */
+    readonly freshFileIds?: readonly string[];
   },
 ): Promise<readonly ServerPart[]> => {
   const started = lastOf(turn.events, "started");
@@ -478,6 +523,21 @@ export const partsAfterStream = async (
   if (saved?.complete && saved.runId === run.id)
     return completeRun(deps, turn.conversationId, turn.owner, { run, tool });
   if (turn.approvalPending) return [];
+
+  // A file sent during the run: its answers to the questions still open, on the
+  // prefill card (spec 0019, AC-5). With none, the usual card below.
+  const fresh = new Set(turn.freshFileIds ?? []);
+  if (fresh.size > 0 && !saved) {
+    const facts = await fileFacts(
+      deps,
+      turn,
+      live,
+      (turn.files ?? []).filter((f) => fresh.has(f.id)),
+    );
+    const offers = prefillOffers(tool, answers, [], [], null, facts);
+    const card = prefillPart(tool, run.id, prefillOfferTitle(offers), offers);
+    if (card !== null) return [card];
+  }
 
   if (shown?.runId === run.id) {
     const question = tool.questions.find((q) => q.id === shown.questionId);
@@ -766,8 +826,11 @@ export const createAiTurn =
      */
     const readFiles = async (writer: {
       write: (chunk: UIMessageChunk) => void;
-    }): Promise<readonly ReadyFile[]> => {
-      if (fileIds.length === 0) return readyBefore;
+    }): Promise<{
+      readonly files: readonly ReadyFile[];
+      readonly freshIds: readonly string[];
+    }> => {
+      if (fileIds.length === 0) return { files: readyBefore, freshIds: [] };
       for (const fileId of fileIds)
         writer.write({
           type: "data-file-status",
@@ -789,17 +852,23 @@ export const createAiTurn =
           id: state.fileId,
           data: state,
         });
-      return states.some((s) => s.state === "ready")
-        ? deps
-            .readyFiles(ctx.ownerId, ctx.conversationId)
-            .catch(() => readyBefore)
-        : readyBefore;
+      const freshIds = states
+        .filter((s) => s.state === "ready")
+        .map((s) => s.fileId);
+      const files =
+        freshIds.length > 0
+          ? await deps
+              .readyFiles(ctx.ownerId, ctx.conversationId)
+              .catch(() => readyBefore)
+          : readyBefore;
+      return { files, freshIds };
     };
 
     const writeTurn = async (writer: {
       write: (chunk: UIMessageChunk) => void;
     }) => {
-      const result = startTurn(await readFiles(writer));
+      const read = await readFiles(writer);
+      const result = startTurn(read.files);
       const seen = { approvalPending: false, failed: false };
       for await (const chunk of result.toUIMessageStream({
         sendStart: false,
@@ -855,6 +924,8 @@ export const createAiTurn =
                 history,
                 events,
                 approvalPending: seen.approvalPending,
+                files: read.files,
+                freshFileIds: read.freshIds,
               }).catch(() => [AI_ERROR]);
       writeParts(writer, [...parts, ...refusedParts(events)], deps.newId);
       deps.log("assistant_turn", {

@@ -249,8 +249,13 @@ describe("decidePrefill (AC-5)", () => {
       }),
     ).toEqual({
       saves: [
-        { questionId: "stage", value: "selling", source: "chat" },
-        { questionId: "monthly_sales", value: 5000, source: "chat" },
+        { questionId: "stage", value: "selling", source: "chat", fileId: null },
+        {
+          questionId: "monthly_sales",
+          value: 5000,
+          source: "chat",
+          fileId: null,
+        },
       ],
       edit: null,
     });
@@ -283,8 +288,49 @@ describe("decidePrefill (AC-5)", () => {
         edit: null,
       }).saves,
     ).toEqual([
-      { questionId: "stage", value: "idea", source: "client" },
-      { questionId: "channels", value: ["market"], source: "profile" },
+      { questionId: "stage", value: "idea", source: "client", fileId: null },
+      {
+        questionId: "channels",
+        value: ["market"],
+        source: "profile",
+        fileId: null,
+      },
+    ]);
+  });
+
+  it("links a file item's file, and only on a file item (spec 0019, AC-5)", () => {
+    const FILE = "0190a000-0000-7000-8000-0000000000f1";
+    const fromFile: PrefillData = {
+      runId: RUN,
+      title: "From your file: sales.csv",
+      items: [
+        {
+          questionId: "stage",
+          prompt: "Where?",
+          value: "selling",
+          label: "S",
+          source: "file",
+          fileId: FILE,
+          fromFile: "sales.csv",
+        },
+        {
+          questionId: "channels",
+          prompt: "Where?",
+          value: ["market"],
+          label: "M",
+          source: "chat",
+          fileId: FILE,
+        },
+      ],
+    };
+    expect(
+      decidePrefill(sampleTool, {}, fromFile, {
+        accept: ["stage", "channels"],
+        edit: null,
+      }).saves.map((s) => [s.source, s.fileId]),
+    ).toEqual([
+      ["file", FILE],
+      ["chat", null],
     ]);
   });
 
