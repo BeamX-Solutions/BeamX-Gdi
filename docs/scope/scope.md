@@ -304,12 +304,12 @@ spec [0020](../specs/0020-tool-chaining/index.md) (engineer picks 2026-12-15) ·
 ### 21. Staff console · in-progress · Beta
 A private `/staff` area where BeamX staff look up clients, their reports, credits and bookings, and correct credits, with every access audited.
 **Done when:** a staff account finds a client, opens a report and corrects credits, each recorded in the audit table, and no one else can reach `/staff`.
-spec [0021](../specs/0021-staff-console/index.md) (engineer picks 2026-12-15)
+spec [0021](../specs/0021-staff-console/index.md) (engineer picks 2026-12-15) · code in `src/app/staff`, `src/auth/staff.ts`, `src/db/queries/staff.ts`, `src/db/queries/audit.ts`
 - [x] Design it (spec): `/architect staff console`
-- [ ] Build it: `/develop staff console`
-  - [ ] Audit table, staff guard and search (AC-1, AC-2, AC-6, AC-9, AC-10)
-  - [ ] Client page, report view and credit correction (AC-3, AC-4, AC-5, AC-6)
-  - [ ] Guest link and deletion audit, audit page, cleanup cron (AC-7, AC-8, AC-9)
+- [x] Build it: `/develop staff console`
+  - [x] Audit table, staff guard and search (AC-1, AC-2, AC-6, AC-9, AC-10)
+  - [x] Client page, report view and credit correction (AC-3, AC-4, AC-5, AC-6)
+  - [x] Guest link and deletion audit, audit page, cleanup cron (AC-7, AC-8, AC-9)
 - [ ] Verify it: `/check verify staff console`
 - [ ] Test it: `/test staff console`
 

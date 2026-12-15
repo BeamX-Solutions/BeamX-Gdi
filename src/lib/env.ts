@@ -1,6 +1,15 @@
 import { z } from "zod";
 
 /** A positive whole number from env with a default; an empty line counts as unset. */
+/** `STAFF_EMAILS` as a list: split on commas, trimmed, lowercased, empties dropped. */
+const staffEmailList = (v: unknown): string[] =>
+  typeof v === "string"
+    ? v
+        .split(",")
+        .map((e) => e.trim().toLowerCase())
+        .filter((e) => e !== "")
+    : [];
+
 const limit = (fallback: number) =>
   z.preprocess(
     (v) => (v === "" ? undefined : v),
@@ -61,6 +70,9 @@ const schema = z.object({
   LIMIT_RUNS_PER_IP: limit(20),
   // New guests a day from one IP (AC-8).
   LIMIT_GUESTS_PER_IP: limit(30),
+  // The staff console's allowlist (spec 0021): comma separated emails, trimmed and
+  // lowercased. Empty means no staff, and the app still boots.
+  STAFF_EMAILS: z.preprocess(staffEmailList, z.array(z.email()).readonly()),
   // Vercel Cron's bearer token for `/api/cron/billing` (spec 0004). Without it the cron
   // route refuses every call. Required in production.
   CRON_SECRET: z.preprocess(
@@ -235,6 +247,7 @@ export const env: Env = skip
       LIMIT_RUNS_PER_GUEST: rawLimit(process.env.LIMIT_RUNS_PER_GUEST, 3),
       LIMIT_RUNS_PER_IP: rawLimit(process.env.LIMIT_RUNS_PER_IP, 20),
       LIMIT_GUESTS_PER_IP: rawLimit(process.env.LIMIT_GUESTS_PER_IP, 30),
+      STAFF_EMAILS: staffEmailList(process.env.STAFF_EMAILS),
       CRON_SECRET: process.env.CRON_SECRET || undefined,
       BILLING_HASH_SECRET: process.env.BILLING_HASH_SECRET || undefined,
       PAYSTACK_SECRET_KEY: process.env.PAYSTACK_SECRET_KEY || undefined,

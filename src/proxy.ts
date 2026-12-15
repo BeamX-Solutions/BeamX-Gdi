@@ -22,7 +22,11 @@ export const hasSessionCookie = (names: readonly string[]): boolean =>
 export function proxy(request: NextRequest) {
   const names = request.cookies.getAll().map((c) => c.name);
   if (hasSessionCookie(names)) return NextResponse.next();
+  // The staff console (spec 0021, AC-1): no session at all is a real 404, before any
+  // render. Signed in visitors who are not staff get the not found page from the layout.
+  if (request.nextUrl.pathname.startsWith("/staff"))
+    return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
   return NextResponse.rewrite(new URL("/welcome", request.url));
 }
 
-export const config = { matcher: "/" };
+export const config = { matcher: ["/", "/staff", "/staff/:path*"] };

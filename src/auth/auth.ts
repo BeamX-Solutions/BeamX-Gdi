@@ -3,6 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { anonymous, emailOTP, haveIBeenPwned } from "better-auth/plugins";
 import { db } from "@/db/client";
+import * as audit from "@/db/queries/audit";
 import * as policies from "@/db/queries/policies";
 import * as schema from "@/db/schema";
 import type { CodePurpose } from "@/email/copy";
@@ -58,7 +59,20 @@ export const auth = betterAuth({
   session: { expiresIn: 30 * DAY_S, updateAge: DAY_S, freshAge: DAY_S },
   // Deleting your own account (AC-13). Only `/api/account/delete` calls it, never with a
   // password, so the fresh session rule above always applies; its HTTP path is blocked.
-  user: { deleteUser: { enabled: true } },
+  user: {
+    deleteUser: {
+      enabled: true,
+      // Spec 0021, AC-7: Better Auth runs the delete itself, so the audit row is written
+      // just before it. A failed write throws and the account is not deleted.
+      beforeDelete: async (deleted) => {
+        await audit.record({
+          action: "account_delete",
+          actorUserId: deleted.id,
+          subjectUserId: deleted.id,
+        });
+      },
+    },
+  },
   // Per IP limits on the auth POSTs, kept in Upstash so every function instance shares
   // them (AC-15). The storage fails open; the guest sign in has spec 0008's cap instead.
   rateLimit: {

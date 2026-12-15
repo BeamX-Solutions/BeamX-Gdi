@@ -1,7 +1,7 @@
 # 0021. Staff console
 
 **Date**: 2026-12-15
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -15,7 +15,7 @@ BeamX staff get a private area at `/staff` in the same app. Staff can find a cli
 - As a client, I want every staff access to my data recorded.
 
 **Acceptance criteria**:
-- **AC-1**: Only a signed in, non guest account with a verified email listed in `STAFF_EMAILS` can open any `/staff` page or action. Everyone else gets a real 404 status (the console's existence is not revealed). A signed in non staff attempt writes a `staff_denied` audit row, at most one per user per hour; a signed out visitor writes nothing.
+- **AC-1**: Only a signed in, non guest account with a verified email listed in `STAFF_EMAILS` can open any `/staff` page or action. Everyone else gets the not found page (the console's existence is not revealed): a signed out visitor gets a real 404 status from `src/proxy.ts`, which reads the cookie name only; a signed in non staff visitor gets the same page with `noindex`, at status 200, because under Cache Components only the proxy can set a status before the shell streams (engineer pick, 2026-12-15). A signed in non staff attempt writes a `staff_denied` audit row, at most one per user per hour; a signed out visitor writes nothing.
 - **AC-2**: `/staff` has a search box that matches the start of an account's email or name, case insensitive, at least 2 characters (`%` and `_` are escaped), signed up accounts only (no guests), 20 results a page by cursor, newest first, with email, name, sign up date and credit balance ("None" when the client has no credit account).
 - **AC-3**: `/staff/clients/<id>` shows the client's email, name and sign up date, their runs (tool, status, date, score, newest first, paginated by 20), credit balance with the ledger (paginated by 20), Paystack payments (amount, status and date, never the reference), and consultation bookings with their status. Lists page by cursor.
 - **AC-4**: Opening a run shows its report exactly as the client sees it (the shared report view), read only. The run must belong to the client in the URL, otherwise 404. Chats are not shown.
@@ -54,7 +54,7 @@ New table `audit_event`:
 
 No foreign keys, so rows survive account deletion (they hold ids, never content).
 
-**Staff check** (`src/auth/staff.ts`): `isStaff(user)` is pure: true when the user is not anonymous, `emailVerified` is true, and the lowercased email is in `env.STAFF_EMAILS` (optional, comma separated, trimmed, lowercased, empties dropped, default empty so the app boots with no staff). `requireStaff()` reads the user fresh from the database (not the cookie cached session, and not the request cached `pageSessionUser`), so an email change or lost verification takes effect at once. The `/staff` layout calls `connection()` and awaits `requireStaff()` before any streamed content, so `notFound()` returns a real 404 status; the Server Action calls `requireStaff()` again, because an action is a public POST. The layout sets `noindex` metadata and an `X-Robots-Tag: noindex` header. `src/proxy.ts` stays unchanged (its matcher is `/` only).
+**Staff check** (`src/auth/staff.ts`): `isStaff(user)` is pure: true when the user is not anonymous, `emailVerified` is true, and the lowercased email is in `env.STAFF_EMAILS` (optional, comma separated, trimmed, lowercased, empties dropped, default empty so the app boots with no staff). `requireStaff()` reads the user fresh from the database (not the cookie cached session, and not the request cached `pageSessionUser`), so an email change or lost verification takes effect at once. The `/staff` layout calls `connection()` and awaits `requireStaff()` before any streamed content, so `notFound()` returns a real 404 status; the Server Action calls `requireStaff()` again, because an action is a public POST. The layout sets `noindex` metadata and an `X-Robots-Tag: noindex` header. `src/proxy.ts` also matches `/staff` and `/staff/:path*`, to return the real 404 to a visitor with no session cookie (AC-1).
 
 **Surfaces**:
 
@@ -65,7 +65,7 @@ No foreign keys, so rows survive account deletion (they hold ids, never content)
 | `/staff/clients/[id]/runs/[runId]` | the run and its report, shared report view | `staff_view_report` with `target_id` |
 | Server Action `adjustCredits({ clientId, amount, reason, key })` | `ensureAccount`, then `adjustStatements(userId, amount, reason, actor, key)`, the SQL split out of `credits.adjust` (which the script keeps using with a fresh uuid). The ledger insert uses idempotency key `adjust:<key>` with `ON CONFLICT DO NOTHING`, and the audit row is `INSERT ... SELECT` from the inserted ledger row, so a repeat or a refusal writes no audit. `key` is a uuid made when the form opens | `staff_credit_adjust` with `{ amount, newBalance }` |
 | `/staff/audit` | `audit.list({ actor?, subject?, page })` | none |
-| `/api/cron/audit` (daily, cron secret like `/api/cron/billing`) | deletes rows older than 2 years | none |
+| the `audit` job in the daily `/api/cron/billing` call (one cron, so `vercel.json` does not change) | deletes rows older than 2 years | none |
 
 The search uses a new index on `lower(email) text_pattern_ops` and `lower(name) text_pattern_ops`. Queries live in `src/db/queries/staff.ts` and `src/db/queries/audit.ts`; staff queries take the client id explicitly and are the only queries allowed to read another user's rows, so they are named and kept apart from the owner scoped layer.
 

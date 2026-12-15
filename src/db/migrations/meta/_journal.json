@@ -78,6 +78,20 @@
       "when": 1797336401608,
       "tag": "0010_tool_chaining",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797339775889,
+      "tag": "0011_staff_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797339783906,
+      "tag": "0012_staff_search_index",
+      "breakpoints": true
     }
   ]
 }

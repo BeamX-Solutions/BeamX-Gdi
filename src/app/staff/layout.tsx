@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
+import { Header } from "@/components/workspace/header";
+import { PRIVATE_PAGE_ROBOTS } from "@/lib/seo";
+import { currentStaff } from "./guard";
+
+export const metadata: Metadata = {
+  title: "Staff · BeamX Workspace",
+  robots: PRIVATE_PAGE_ROBOTS,
+};
+
+/**
+ * The staff console frame (spec 0021, AC-1, AC-10). Nothing renders until the guard
+ * passes, so a non staff visitor sees only the not found page, never the console.
+ */
+export default function StaffLayout({
+  children,
+}: {
+  readonly children: ReactNode;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <StaffFrame>{children}</StaffFrame>
+    </Suspense>
+  );
+}
+
+const NAV_LINK =
+  "inline-flex min-h-11 items-center px-2 text-sm font-medium underline-offset-4 hover:underline";
+
+async function StaffFrame({ children }: { readonly children: ReactNode }) {
+  const staff = await currentStaff();
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <Header>
+        <nav aria-label="Staff" className="flex items-center gap-1">
+          <Link href="/staff" className={NAV_LINK}>
+            Clients
+          </Link>
+          <Link href="/staff/audit" className={NAV_LINK}>
+            Audit log
+          </Link>
+          <span className="hidden px-2 text-sm text-muted-foreground md:inline">
+            {staff.email}
+          </span>
+        </nav>
+      </Header>
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 md:py-10">
+        {children}
+      </main>
+    </div>
+  );
+}
