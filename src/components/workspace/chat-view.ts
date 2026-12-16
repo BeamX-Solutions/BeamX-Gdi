@@ -170,7 +170,10 @@ export const savedFileStates = (
   return out;
 };
 
-/** Where a chip's state comes from, strongest first: removed here, the reply, the page. */
+/**
+ * Where a chip's state comes from, strongest first: removed here or gone from the
+ * saved chat, then the reply, then the page.
+ */
 export type FileStateSources = {
   readonly saved?: SavedFileStates;
   readonly removed?: ReadonlySet<string>;
@@ -416,10 +419,12 @@ const messageItems = (
       const file = parse(filePart, part);
       if (file) {
         const fileId = file.data.fileId;
-        const status = facts.fileSources?.removed?.has(fileId)
-          ? { state: "missing" as const }
-          : (facts.fileStates.get(fileId) ??
-            facts.fileSources?.saved?.[fileId]);
+        const saved = facts.fileSources?.saved?.[fileId];
+        // A file whose row is gone is removed, whatever the saved reply once said.
+        const status =
+          facts.fileSources?.removed?.has(fileId) || saved?.state === "missing"
+            ? { state: "missing" as const }
+            : (facts.fileStates.get(fileId) ?? saved);
         const chip: SentFile = {
           ...file.data,
           state: status?.state ?? "sent",

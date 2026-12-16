@@ -662,6 +662,17 @@ describe("threadItems: sent files (spec 0019)", () => {
     });
   });
 
+  it("keeps a removed file missing after a reload, over the reply's saved status (AC-15)", () => {
+    const reply = assistant("a1", status(F1, "ready"), status(F2, "ready"));
+    const saved = savedFileStates(
+      [sent, reply],
+      [{ id: F2, status: "ready", failureReason: null }],
+    );
+    expect(chips(threadItems([sent, reply], null, { saved }))).toEqual([
+      ["missing", "ready"],
+    ]);
+  });
+
   it("leaves an unread saved file as Sent, never a spinner", () => {
     expect(
       savedFileStates(
