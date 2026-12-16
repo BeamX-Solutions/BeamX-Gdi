@@ -132,6 +132,14 @@ export type AiTurnDeps = StepDeps &
       readonly messageId: string;
       readonly fileIds: readonly string[];
     }) => Promise<readonly FileReadState[]>;
+    /**
+     * Files sent earlier in this chat that went back to `uploaded` (storage did not
+     * answer, or the daily cap): the next text turn reads them again (spec 0019).
+     */
+    readonly retryFiles: (
+      ownerId: string,
+      conversationId: string,
+    ) => Promise<readonly string[]>;
     /** The chat's `ready` files with their text, newest first (spec 0019). */
     readonly readyFiles: (
       ownerId: string,
@@ -667,17 +675,24 @@ export const createAiTurn =
     const started = deps.now();
     // The chat, the reports in other chats and the profile, side by side (spec 0014,
     // AC-4). A failed side read only leaves its lines out of the note.
-    const [chat, elsewhere, profile, readyBefore] = await Promise.all([
-      deps.openChat(ctx.ownerId, ctx.conversationId),
-      deps
-        .recentReports(ctx.ownerId, ctx.conversationId, OTHER_REPORTS_IN_NOTE)
-        .catch(() => []),
-      deps.profileFacts(ctx.ownerId).catch(() => []),
-      // The chat's files (spec 0019); a failed read only leaves them out.
-      deps
-        .readyFiles(ctx.ownerId, ctx.conversationId)
-        .catch((): readonly ReadyFile[] => []),
-    ]);
+    const [chat, elsewhere, profile, readyBefore, retryIds] = await Promise.all(
+      [
+        deps.openChat(ctx.ownerId, ctx.conversationId),
+        deps
+          .recentReports(ctx.ownerId, ctx.conversationId, OTHER_REPORTS_IN_NOTE)
+          .catch(() => []),
+        deps.profileFacts(ctx.ownerId).catch(() => []),
+        // The chat's files (spec 0019); a failed read only leaves them out.
+        deps
+          .readyFiles(ctx.ownerId, ctx.conversationId)
+          .catch((): readonly ReadyFile[] => []),
+        ctx.turn.kind === "text"
+          ? deps
+              .retryFiles(ctx.ownerId, ctx.conversationId)
+              .catch((): readonly string[] => [])
+          : Promise.resolve<readonly string[]>([]),
+      ],
+    );
     if (!chat.ok)
       return {
         stream: partsStream([AI_ERROR], deps.newId),
@@ -781,7 +796,8 @@ export const createAiTurn =
       settled.fail = resolve;
     });
 
-    const fileIds = sentFileIds(ctx);
+    // This message's files first, then earlier ones waiting for a retry.
+    const fileIds = [...new Set([...sentFileIds(ctx), ...retryIds])];
     const startTurn = (files: readonly ReadyFile[]) => {
       const block = fileContextMessage(files);
       return streamText({

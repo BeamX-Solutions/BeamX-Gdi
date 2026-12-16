@@ -1,98 +1,90 @@
 /**
- * `POST /api/files/upload` (spec 0019, AC-1, AC-3, AC-7): the token route for direct
- * uploads from the browser to the private Blob store. The `file` row is made before the
- * token is issued (never in `onUploadCompleted`, which may not arrive), so the five file
- * rule and the owner check run here. Signed in accounts only.
+ * `POST /api/files/upload` (spec 0019, AC-1, AC-3, AC-7): makes the `file` row, then
+ * answers with a presigned PUT URL for the private Neon bucket, so the browser uploads
+ * straight to storage. The five file rule and the owner check run here, before any URL
+ * exists. A repeat request for the same unsent file gets a fresh URL. Signed in
+ * accounts only. The URL is never logged.
  */
-import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { headers } from "next/headers";
 import { sessionUser } from "@/auth/session";
 import { isUniqueViolation } from "@/db/errors";
 import * as files from "@/db/queries/files";
-import { planUpload } from "@/files/upload-payload";
-import { MAX_FILE_BYTES } from "@/files/rules";
-import { env } from "@/lib/env";
+import { presignUpload, storageReady } from "@/files/blob-store";
+import { isRepeatUpload, planUpload } from "@/files/upload-payload";
 import { limitKeys, limitStore } from "@/lib/limits";
 import { logEvent } from "@/lib/log";
 
 /** Uploads per account per hour (spec 0019, AC-7). */
 const UPLOADS_PER_HOUR = 30;
-/** A token is good for 10 minutes: long enough for 10 MB on a slow line. */
-const TOKEN_MS = 10 * 60 * 1000;
-
-class Refused extends Error {
-  constructor(readonly status: number) {
-    super("refused");
-  }
-}
 
 const json = (status: number, body: unknown) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
+const refused = (status: number) => json(status, { code: "refused" });
+
 export async function POST(request: Request): Promise<Response> {
-  const token = env.BLOB_READ_WRITE_TOKEN;
-  if (!token) return json(503, { code: "uploads_unavailable" });
+  if (!storageReady()) return json(503, { code: "uploads_unavailable" });
   const user = await sessionUser(await headers());
   if (user === null || user.isAnonymous) return json(401, { code: "sign_in" });
 
-  let body: HandleUploadBody;
+  let body: unknown;
   try {
-    body = (await request.json()) as HandleUploadBody;
+    body = await request.json();
   } catch {
     return json(400, { code: "bad_request" });
   }
-  // Only token requests are handled; completion callbacks are not used (see above).
-  if (body.type !== "blob.generate-client-token")
-    return json(200, { response: "ok" });
+  const plan = planUpload(user.id, body);
+  if (!plan.ok) return refused(plan.status);
+  const { row } = plan;
+
+  const signed = () =>
+    presignUpload(row.blobPathname, row.contentType, row.sizeBytes);
+
+  // A retry (an expired URL, a dropped connection) for a file this user already made.
+  const existing = await files.getOwned(user.id, row.fileId);
+  if (existing !== null) {
+    if (!isRepeatUpload(existing, row)) return refused(409);
+    const again = await signed();
+    return again === null
+      ? json(503, { code: "uploads_unavailable" })
+      : json(200, again);
+  }
+
+  const hour = new Date().toISOString().slice(0, 13);
+  const taken = await limitStore.take(
+    "file_upload",
+    limitKeys.fileUploads(user.id, hour),
+  );
+  if (taken !== null && taken > UPLOADS_PER_HOUR) return refused(429);
 
   try {
-    const result = await handleUpload({
-      token,
-      request,
-      body,
-      onBeforeGenerateToken: async (pathname, clientPayload) => {
-        const plan = planUpload(user.id, pathname, clientPayload);
-        if (!plan.ok) throw new Refused(plan.status);
-        const hour = new Date().toISOString().slice(0, 13);
-        const taken = await limitStore.take(
-          "file_upload",
-          limitKeys.fileUploads(user.id, hour),
-        );
-        if (taken !== null && taken > UPLOADS_PER_HOUR) throw new Refused(429);
-        const created = await files.createUpload({
-          userId: user.id,
-          conversationId: plan.row.conversationId,
-          fileId: plan.row.fileId,
-          blobPathname: plan.row.blobPathname,
-          name: plan.row.name,
-          contentType: plan.row.contentType,
-          sizeBytes: plan.row.sizeBytes,
-        });
-        if (!created.ok)
-          throw new Refused(created.error.code === "other_owner" ? 403 : 409);
-        logEvent("file_upload_token", {
-          fileId: plan.row.fileId,
-          size: plan.row.sizeBytes,
-          type: plan.row.contentType,
-        });
-        return {
-          allowedContentTypes: [plan.row.contentType],
-          maximumSizeInBytes: Math.min(plan.row.sizeBytes, MAX_FILE_BYTES),
-          addRandomSuffix: false,
-          allowOverwrite: false,
-          validUntil: Date.now() + TOKEN_MS,
-        };
-      },
+    const created = await files.createUpload({
+      userId: user.id,
+      conversationId: row.conversationId,
+      fileId: row.fileId,
+      blobPathname: row.blobPathname,
+      name: row.name,
+      contentType: row.contentType,
+      sizeBytes: row.sizeBytes,
     });
-    return json(200, result);
+    if (!created.ok)
+      return refused(created.error.code === "other_owner" ? 403 : 409);
   } catch (e) {
-    if (e instanceof Refused) return json(e.status, { code: "refused" });
-    // A unique path clash means this file id was already used: a repeat request.
+    // A file id another account already used.
     if (
       isUniqueViolation(e, "file_pkey") ||
       isUniqueViolation(e, "file_blob_pathname_unique")
     )
-      return json(409, { code: "refused" });
+      return refused(409);
     throw e;
   }
+  logEvent("file_upload_url", {
+    fileId: row.fileId,
+    size: row.sizeBytes,
+    type: row.contentType,
+  });
+  const url = await signed();
+  return url === null
+    ? json(503, { code: "uploads_unavailable" })
+    : json(200, url);
 }

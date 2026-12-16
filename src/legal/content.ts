@@ -99,8 +99,8 @@ export const privacyNotice = (
         ),
         list(
           "Anthropic, for the AI that reads your messages, answers and attached files and writes your reports. This processing happens outside Nigeria, mainly in the United States.",
-          "Neon, for our database, stored in Frankfurt, Germany.",
-          "Vercel, which hosts the app and stores the files you attach, with its servers in Frankfurt.",
+          "Neon, for our database and the files you attach, stored in Frankfurt, Germany.",
+          "Vercel, which hosts the app, with its servers in Frankfurt.",
           "Upstash, for short lived counters that enforce usage limits, in Frankfurt.",
           "Resend, which sends our emails (sign in codes and reports you ask us to email).",
           "Paystack, which takes payments for credits.",

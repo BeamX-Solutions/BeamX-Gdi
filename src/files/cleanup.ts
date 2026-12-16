@@ -1,8 +1,11 @@
 /**
  * The daily file cleanup (spec 0019, AC-9): files uploaded but never sent after 24
- * hours, then blobs that have no row (a chat or account deleted, a delete cut short).
- * Pure: the cron route passes the queries and the Blob calls in.
+ * hours, then objects that have no row (a chat or account deleted, a delete cut short)
+ * or are larger than 10 MB. Pure: the cron route passes the queries and the storage
+ * calls in.
  */
+
+import { MAX_FILE_BYTES } from "./rules";
 
 export type CleanupDeps = {
   readonly staleUnsent: (limit: number) => Promise<
@@ -19,6 +22,7 @@ export type CleanupDeps = {
     readonly blobs: readonly {
       readonly pathname: string;
       readonly uploadedAt: Date;
+      readonly size: number;
     }[];
     readonly cursor: string | undefined;
   }>;
@@ -63,9 +67,10 @@ export const runFileCleanup = async (
       (b) => started - b.uploadedAt.getTime() > ORPHAN_MIN_AGE_MS,
     );
     const known = await deps.knownPathnames(old.map((b) => b.pathname));
+    // An oversized object goes whatever its row says: the read step refuses it anyway.
     const gone = old
-      .map((b) => b.pathname)
-      .filter((pathname) => !known.has(pathname));
+      .filter((b) => b.size > MAX_FILE_BYTES || !known.has(b.pathname))
+      .map((b) => b.pathname);
     if (gone.length > 0) await deps.deleteBlobs(gone);
     orphans += gone.length;
     cursor = page.cursor;

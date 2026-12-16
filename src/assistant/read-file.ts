@@ -32,6 +32,8 @@ export type FileReadState =
     }
   /** The daily cap was reached; the file stays and can be read tomorrow (AC-7). */
   | { readonly fileId: string; readonly state: "limit" }
+  /** Storage did not answer; the file goes back to `uploaded` and the next turn retries. */
+  | { readonly fileId: string; readonly state: "retry" }
   /** Not this user's file, not in this chat, or removed (AC-15). */
   | { readonly fileId: string; readonly state: "missing" };
 
@@ -64,8 +66,17 @@ export type FileReadDeps = {
     reason: ReadFailure,
     pageCount: number | null,
   ) => Promise<void>;
-  /** The blob's bytes, or null when it does not exist. */
-  readonly fetchBlob: (pathname: string) => Promise<Uint8Array | null>;
+  /** The object's bytes, checked against the row's size (see `fetchObject`). */
+  readonly fetchObject: (
+    pathname: string,
+    expectedSize: number,
+  ) => Promise<
+    | { readonly ok: true; readonly bytes: Uint8Array }
+    | {
+        readonly ok: false;
+        readonly error: "missing" | "wrong_size" | "transient";
+      }
+  >;
   /** Reserves one of today's reads; false when the cap is reached. */
   readonly takeDailyRead: (ownerId: string) => Promise<boolean>;
   readonly giveBackDailyRead: (ownerId: string) => Promise<void>;
@@ -234,8 +245,16 @@ const readOne = async (
   };
 
   try {
-    const bytes = await deps.fetchBlob(file.blobPathname);
-    if (bytes === null) return await fail("unreadable", null);
+    const fetched = await deps.fetchObject(file.blobPathname, file.sizeBytes);
+    if (!fetched.ok && fetched.error === "transient") {
+      // Not the file's fault: give the claim and the slot back for the next turn.
+      await deps.releaseRead(file.id).catch(() => undefined);
+      await deps.giveBackDailyRead(input.ownerId).catch(() => undefined);
+      log("retry", 0);
+      return { fileId: file.id, state: "retry" };
+    }
+    if (!fetched.ok) return await fail("unreadable", null);
+    const { bytes } = fetched;
     const result = await withTimeout(
       (signal) => extract(deps, file, bytes, signal),
       failed("unreadable"),

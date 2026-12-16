@@ -200,6 +200,7 @@ export const evalDeps = (
     chainLatestCompleted: async () => null,
     readTurnFiles: async () => [],
     readyFiles: async () => [],
+    retryFiles: async () => [],
     getSummary: async () => null,
     runQuote: async (_o, runId) => {
       const quote = quoteOf(world, runId);

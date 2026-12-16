@@ -41,7 +41,7 @@ The first build used Vercel Blob. Before any client file was stored, the enginee
 
 - **Kept**: everything after the bytes land: the `file` table, the read step, limits, chips, prefill, export and deletion. Only the storage calls change (`src/files/blob-store.ts`, the upload route, the browser upload hook).
 - **Gained**: copy on write branching (the `dev` branch and CI branches never touch production files), one vendor for data and files, Frankfurt, no per request charge, 5 GB on the Free plan.
-- **Lost, and how it is covered**: Blob's client token enforced the 10 MB cap and the type at upload; a Neon presigned PUT documents no size or type condition. The route signs only the stored type (browsers cannot set `Content-Length`) with a 15 minute expiry, and the read step's `HeadObject` check plus the cleanup's size sweep are the guards that hold. Credentials are per branch and are added to Vercel by hand. Neon documents no GA label for Object Storage at this date, a risk the engineer accepted.
+- **Lost, and how it is covered**: Blob's client token enforced the 10 MB cap and the type at upload; a Neon presigned PUT documents no size or type condition. A test on 2026-12-16 showed Neon does enforce signed headers, so the route signs the stored type and the declared size with a 15 minute expiry, and the read step's `HeadObject` check plus the cleanup's size sweep are the guards that hold. Credentials are per branch and are added to Vercel by hand. Neon documents no GA label for Object Storage at this date, a risk the engineer accepted.
 - **Rejected**: keeping Blob on a paid Vercel plan (pays for a second storage vendor), and storing bytes in Postgres (see Option 2).
 
 ## References

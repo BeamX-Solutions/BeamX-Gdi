@@ -36,15 +36,15 @@ describe("runFileCleanup", () => {
         .fn()
         .mockResolvedValueOnce({
           blobs: [
-            { pathname: "files/u/a", uploadedAt: old },
-            { pathname: "files/u/b", uploadedAt: old },
+            { pathname: "files/u/a", uploadedAt: old, size: 100 },
+            { pathname: "files/u/b", uploadedAt: old, size: 100 },
           ],
           cursor: "next",
         })
         .mockResolvedValueOnce({
           blobs: [
-            { pathname: "files/u/c", uploadedAt: old },
-            { pathname: "files/u/d", uploadedAt: young },
+            { pathname: "files/u/c", uploadedAt: old, size: 100 },
+            { pathname: "files/u/d", uploadedAt: young, size: 100 },
           ],
           cursor: undefined,
         }),
@@ -57,6 +57,21 @@ describe("runFileCleanup", () => {
     expect(d.deleteBlobs).toHaveBeenCalledWith(["files/u/a"]);
     expect(d.deleteBlobs).toHaveBeenCalledWith(["files/u/c"]);
     expect(d.listBlobs).toHaveBeenLastCalledWith("next");
+  });
+
+  it("deletes an old object over 10 MB even when its row exists", async () => {
+    const d = deps({
+      listBlobs: vi.fn().mockResolvedValueOnce({
+        blobs: [
+          { pathname: "files/u/big", uploadedAt: old, size: 11 * 1024 * 1024 },
+          { pathname: "files/u/ok", uploadedAt: old, size: 100 },
+        ],
+        cursor: undefined,
+      }),
+      knownPathnames: vi.fn(async (p: readonly string[]) => new Set(p)),
+    });
+    expect(await runFileCleanup(d)).toEqual({ unsent: 0, orphans: 1 });
+    expect(d.deleteBlobs).toHaveBeenCalledWith(["files/u/big"]);
   });
 
   it("stops starting work once the budget is spent", async () => {

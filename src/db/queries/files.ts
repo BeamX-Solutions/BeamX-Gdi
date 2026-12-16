@@ -3,12 +3,23 @@
  * always comes from the server session. The blob itself is handled by the caller; these
  * queries keep the row, its status and its extracted text.
  */
-import { and, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  sql,
+} from "drizzle-orm";
 import { db } from "../client";
 import { file } from "../schema";
 import { err, ok, type Result } from "@/lib/result";
 import {
   MAX_FILES_PER_CHAT,
+  MAX_READS_PER_TURN,
   STALE_READING_MINUTES,
   UNSENT_TTL_HOURS,
 } from "@/files/rules";
@@ -162,6 +173,30 @@ export const releaseRead = async (fileId: string): Promise<void> => {
     .update(file)
     .set({ status: "uploaded" })
     .where(and(eq(file.id, fileId), eq(file.status, "reading")));
+};
+
+/**
+ * Files sent earlier in the chat that went back to `uploaded` (a storage error or the
+ * daily cap), oldest first, at most three: the next turn reads them again.
+ */
+export const retryIds = async (
+  userId: string,
+  conversationId: string,
+): Promise<readonly string[]> => {
+  const rows = await db
+    .select({ id: file.id })
+    .from(file)
+    .where(
+      and(
+        eq(file.userId, userId),
+        eq(file.conversationId, conversationId),
+        eq(file.status, "uploaded"),
+        isNotNull(file.messageId),
+      ),
+    )
+    .orderBy(asc(file.createdAt))
+    .limit(MAX_READS_PER_TURN);
+  return rows.map((r) => r.id);
 };
 
 export const markReady = async (

@@ -94,10 +94,27 @@ const schema = z.object({
     (v) => (v === "" ? undefined : v),
     z.string().min(1).optional(),
   ),
-  // Vercel Blob (spec 0019): the private store for chat file uploads, set by Vercel when
-  // the store is connected. Optional at boot: without it the paperclip says uploads are
-  // unavailable and nothing is uploaded.
-  BLOB_READ_WRITE_TOKEN: z.preprocess(
+  // Neon Object Storage (spec 0019): the private `beamx-files` bucket for chat file
+  // uploads, on the branch this deployment uses (production for Production, dev for
+  // Preview and local). Optional at boot: with any missing, uploads answer 503 and reads
+  // fail as unreadable. Named NEON_STORAGE_*, not AWS_*, so they never clash.
+  NEON_STORAGE_ENDPOINT: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.url().optional(),
+  ),
+  NEON_STORAGE_REGION: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.string().min(1).optional(),
+  ),
+  NEON_STORAGE_ACCESS_KEY_ID: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.string().min(1).optional(),
+  ),
+  NEON_STORAGE_SECRET_ACCESS_KEY: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.string().min(1).optional(),
+  ),
+  NEON_STORAGE_BUCKET: z.preprocess(
     (v) => (v === "" ? undefined : v),
     z.string().min(1).optional(),
   ),
@@ -258,7 +275,13 @@ export const env: Env = skip
       CRON_SECRET: process.env.CRON_SECRET || undefined,
       BILLING_HASH_SECRET: process.env.BILLING_HASH_SECRET || undefined,
       PAYSTACK_SECRET_KEY: process.env.PAYSTACK_SECRET_KEY || undefined,
-      BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN || undefined,
+      NEON_STORAGE_ENDPOINT: process.env.NEON_STORAGE_ENDPOINT || undefined,
+      NEON_STORAGE_REGION: process.env.NEON_STORAGE_REGION || undefined,
+      NEON_STORAGE_ACCESS_KEY_ID:
+        process.env.NEON_STORAGE_ACCESS_KEY_ID || undefined,
+      NEON_STORAGE_SECRET_ACCESS_KEY:
+        process.env.NEON_STORAGE_SECRET_ACCESS_KEY || undefined,
+      NEON_STORAGE_BUCKET: process.env.NEON_STORAGE_BUCKET || undefined,
       RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
       EMAIL_FROM: process.env.EMAIL_FROM || undefined,
       CALENDLY_URL:

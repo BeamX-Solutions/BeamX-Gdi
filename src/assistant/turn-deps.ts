@@ -110,6 +110,7 @@ const aiTurnDeps: AiTurnDeps = {
   chainLatestCompleted: chains.latestCompleted,
   readTurnFiles: (input) => readTurnFiles(fileReadDeps, input),
   readyFiles: files.readyTexts,
+  retryFiles: files.retryIds,
   getSummary: async (ownerId) =>
     toCreditSummary(await credits.getSummary(ownerId)),
   runQuote: credits.runQuote,

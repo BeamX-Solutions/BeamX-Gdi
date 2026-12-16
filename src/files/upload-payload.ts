@@ -1,7 +1,7 @@
 /**
  * The upload route's checks on what the browser sends (spec 0019, AC-3). Pure: the
- * route passes the session user, the pathname and the client payload, and gets back the
- * row to create or the status to answer with.
+ * route passes the session user and the JSON body, and gets back the row to create (with
+ * the object key the server picks) or the status to answer with.
  */
 import { z } from "zod";
 import {
@@ -37,23 +37,10 @@ export type UploadPlan =
     }
   | { readonly ok: false; readonly status: 400 | 413 | 415 };
 
-export const planUpload = (
-  userId: string,
-  pathname: string,
-  clientPayload: string | null,
-): UploadPlan => {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(clientPayload ?? "");
-  } catch {
-    return { ok: false, status: 400 };
-  }
-  const payload = uploadPayloadSchema.safeParse(raw);
+export const planUpload = (userId: string, body: unknown): UploadPlan => {
+  const payload = uploadPayloadSchema.safeParse(body);
   if (!payload.success) return { ok: false, status: 400 };
   const p = payload.data;
-  // The browser picks the path; it must be this user's path for this file id.
-  if (pathname !== blobPathname(userId, p.fileId))
-    return { ok: false, status: 400 };
   const kind = kindOf(p.name, p.contentType);
   if (kind === null) return { ok: false, status: 415 };
   if (p.size <= 0) return { ok: false, status: 400 };
@@ -63,10 +50,35 @@ export const planUpload = (
     row: {
       fileId: p.fileId,
       conversationId: p.conversationId,
-      blobPathname: pathname,
+      // The server picks the key: always under the session user.
+      blobPathname: blobPathname(userId, p.fileId),
       name: cleanName(p.name),
       contentType: FILE_KINDS[kind].contentType,
       sizeBytes: p.size,
     },
   };
 };
+
+/**
+ * A repeat request for a file already made (spec 0019): the same user, the same chat,
+ * still `uploaded` and not yet sent gets a fresh upload URL instead of 409.
+ */
+export const isRepeatUpload = (
+  existing: {
+    readonly conversationId: string;
+    readonly status: string;
+    readonly messageId: string | null;
+    readonly contentType: string;
+    readonly sizeBytes: number;
+  },
+  row: {
+    readonly conversationId: string;
+    readonly contentType: string;
+    readonly sizeBytes: number;
+  },
+): boolean =>
+  existing.conversationId === row.conversationId &&
+  existing.status === "uploaded" &&
+  existing.messageId === null &&
+  existing.contentType === row.contentType &&
+  existing.sizeBytes === row.sizeBytes;

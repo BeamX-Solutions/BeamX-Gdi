@@ -196,6 +196,7 @@ export const fileReadStates = [
   "ready",
   "failed",
   "limit",
+  "retry",
   "missing",
 ] as const;
 
