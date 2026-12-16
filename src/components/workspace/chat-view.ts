@@ -13,6 +13,11 @@
  */
 import { z } from "zod";
 import {
+  fileNoticeCopy,
+  type FileNotice,
+  type NoticeFile,
+} from "@/components/files/file-copy";
+import {
   chatMetadata,
   answerData,
   errorData,
@@ -114,6 +119,12 @@ export type ThreadItem =
       readonly kind: "files";
       readonly id: string;
       readonly files: readonly SentFile[];
+    }
+  /** Why a reply could not use a file, or when the client can attach again (AC-6, AC-7). */
+  | {
+      readonly kind: "file-notice";
+      readonly id: string;
+      readonly notice: FileNotice;
     }
   /** The strategy call card (spec 0016); its live state comes from its own poll. */
   | {
@@ -278,6 +289,8 @@ type Facts = {
   readonly ended: ReadonlyMap<string, string>;
   /** The latest read status of each sent file (spec 0019). */
   readonly fileStates: ReadonlyMap<string, FileStatusData>;
+  /** Each sent file's name, for the notice card. */
+  readonly fileNames: ReadonlyMap<string, string>;
   readonly fileSources?: FileStateSources;
 };
 
@@ -291,6 +304,7 @@ const gather = (messages: readonly ViewMessage[]): Facts => {
   const taps = new Map<string, boolean>();
   const ended = new Map<string, string>();
   const fileStates = new Map<string, FileStatusData>();
+  const fileNames = new Map<string, string>();
   for (const m of messages)
     for (const { part, id } of partsOf(m)) {
       const question = parse(questionPart, part);
@@ -311,8 +325,10 @@ const gather = (messages: readonly ViewMessage[]): Facts => {
         ended.set(tool.toolCallId, tool.state);
       const status = parse(fileStatusPart, part);
       if (status) fileStates.set(status.data.fileId, status.data);
+      const sent = m.role === "user" ? parse(filePart, part) : null;
+      if (sent) fileNames.set(sent.data.fileId, sent.data.name);
     }
-  return { views, lastAnswer, reported, taps, ended, fileStates };
+  return { views, lastAnswer, reported, taps, ended, fileStates, fileNames };
 };
 
 const approvalState = (
@@ -391,6 +407,29 @@ const toolItems = (
         ];
   }
   return [];
+};
+
+/** The files a reply reported it could not use, by their last status in that reply. */
+const replyNoticeFiles = (
+  facts: Facts,
+  m: ViewMessage,
+): readonly NoticeFile[] => {
+  const last = new Map<string, FileStatusData>();
+  for (const { part } of partsOf(m)) {
+    const status = parse(fileStatusPart, part);
+    if (status) last.set(status.data.fileId, status.data);
+  }
+  return [...last.values()].flatMap((s): NoticeFile[] =>
+    s.state === "failed" || s.state === "limit" || s.state === "retry"
+      ? [
+          {
+            name: facts.fileNames.get(s.fileId) ?? "your file",
+            state: s.state,
+            ...(s.reason === undefined ? {} : { reason: s.reason }),
+          },
+        ]
+      : [],
+  );
 };
 
 const messageItems = (
@@ -492,6 +531,12 @@ const messageItems = (
     }
     const tool = parse(toolPart, part);
     if (tool) items.push(...toolItems(facts, tool, id, live));
+  }
+  // The files this reply could not use get one card above its text (spec 0019).
+  if (m.role === "assistant") {
+    const notice = fileNoticeCopy(replyNoticeFiles(facts, m));
+    if (notice)
+      items.unshift({ kind: "file-notice", id: `${m.id}:files`, notice });
   }
   // A streaming reply with no text yet still gets its (empty, busy) bubble.
   if (streaming && !items.some((i) => i.kind === "text"))

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { FileNoticeCard } from "@/components/files/file-notice";
 import { billingConfig } from "@/billing/config";
 import { coveringPacks } from "@/billing/pricing";
 import type {
@@ -179,6 +180,8 @@ export function ChatItem({
       );
     case "files":
       return <FileChips files={item.files} onRemove={actions.removeFile} />;
+    case "file-notice":
+      return <FileNoticeCard notice={item.notice} />;
     case "report":
       return <ReportCard data={item.data} onOpen={actions.openReport} />;
     case "error": {
