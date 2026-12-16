@@ -6,6 +6,8 @@ import { coveringPacks } from "@/billing/pricing";
 import { PrefillCard } from "@/components/answer-cards/prefill-card";
 import { NextStepCard } from "./next-step-card";
 import { FileChips } from "@/components/files/file-chips";
+import { fileNoticeCopy } from "@/components/files/file-copy";
+import { FileNoticeCard } from "@/components/files/file-notice";
 import { ConfirmCard } from "@/components/credits/confirm-card";
 import { CreditChip } from "@/components/credits/credit-chip";
 import { SIGN_UP_LABEL } from "@/components/auth/auth-copy";
@@ -515,6 +517,20 @@ export function ChatGallery() {
             onAcceptAll={() => undefined}
             onEdit={() => undefined}
           />
+          {[
+            fileNoticeCopy([
+              {
+                name: "old-plan.pdf",
+                state: "failed",
+                reason: "password_protected",
+              },
+            ]),
+            fileNoticeCopy([{ name: "april-sales.csv", state: "limit" }]),
+          ].map((notice) =>
+            notice === null ? null : (
+              <FileNoticeCard key={notice.title} notice={notice} />
+            ),
+          )}
         </div>
       </Block>
 

@@ -673,6 +673,32 @@ describe("threadItems: sent files (spec 0019)", () => {
     ]);
   });
 
+  it("puts one notice card above a reply that could not use a file (AC-6, AC-7)", () => {
+    const reply = assistant(
+      "a1",
+      status(F1, "reading"),
+      status(F1, "failed", "too_many_pages"),
+      status(F2, "limit"),
+      text("Here is what I can tell."),
+    );
+    const items = threadItems([sent, reply], null);
+    const at = items.findIndex((i) => i.kind === "file-notice");
+    const notice = items[at];
+    expect(notice?.kind === "file-notice" && notice.notice.message).toContain(
+      "We could not read a.csv because it has more than 50 pages",
+    );
+    expect(notice?.kind === "file-notice" && notice.notice.message).toContain(
+      "b.csv was not read",
+    );
+    expect(items[at + 1]?.kind).toBe("text");
+    expect(items.filter((i) => i.kind === "file-notice")).toHaveLength(1);
+  });
+
+  it("shows no notice when every file was read", () => {
+    const reply = assistant("a1", status(F1, "ready"), status(F2, "ready"));
+    expect(kinds([sent, reply])).not.toContain("file-notice");
+  });
+
   it("leaves an unread saved file as Sent, never a spinner", () => {
     expect(
       savedFileStates(
