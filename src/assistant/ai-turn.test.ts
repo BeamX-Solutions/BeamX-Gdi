@@ -233,6 +233,7 @@ const fakeDeps = (
   readTurnFiles: async () => [],
   readyFiles: async () => [],
   retryFiles: async () => [],
+  chatFiles: async () => [],
   startRunWithHold: async (_o, _c, toolId, _v, price) => {
     world.started.push({ toolId, price });
     world.answers = [];

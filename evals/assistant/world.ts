@@ -201,6 +201,7 @@ export const evalDeps = (
     readTurnFiles: async () => [],
     readyFiles: async () => [],
     retryFiles: async () => [],
+    chatFiles: async () => [],
     getSummary: async () => null,
     runQuote: async (_o, runId) => {
       const quote = quoteOf(world, runId);
