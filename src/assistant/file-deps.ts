@@ -1,11 +1,11 @@
 /**
  * Server only. The real dependencies of the file read step (spec 0019): the files
- * queries, the private Blob store, the daily read counter in Upstash, and the `helper`
+ * queries, the private Neon bucket, the daily read counter in Upstash, and the `helper`
  * model with usage recorded through the spend guard.
  */
 import * as files from "@/db/queries/files";
 import * as usage from "@/db/queries/usage";
-import { fetchBlob } from "@/files/blob-store";
+import { fetchObject } from "@/files/blob-store";
 import { MAX_READS_PER_DAY } from "@/files/rules";
 import { lagosDate, limitKeys, limitStore } from "@/lib/limits";
 import { logEvent } from "@/lib/log";
@@ -23,7 +23,7 @@ export const fileReadDeps: FileReadDeps = {
   releaseRead: files.releaseRead,
   markReady: files.markReady,
   markFailed: files.markFailed,
-  fetchBlob,
+  fetchObject,
   // A Redis error lets the read through (null), like every other limit (spec 0008).
   takeDailyRead: async (ownerId) => {
     const taken = await limitStore.take("file_read", readsKey(ownerId));

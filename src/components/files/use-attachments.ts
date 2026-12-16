@@ -1,47 +1,60 @@
 "use client";
 
-import { put } from "@vercel/blob/client";
 import { useRef, useState } from "react";
+import { z } from "zod";
 import type { FileData } from "@/assistant/part-schemas";
 import { newId } from "@/db/id";
-import { blobPathname } from "@/files/rules";
 import { planPick, uploadFailureCopy, type Attachment } from "./attachments";
 
 const UPLOAD_ROUTE = "/api/files/upload";
 
-/**
- * Asks the token route for a client token. The route speaks `handleUpload`'s event
- * format; calling it here (not through `upload()`) keeps its status, so the refusal
- * copy can name the rule that was broken.
- */
-const clientToken = async (
-  pathname: string,
-  payload: string,
+const uploadUrl = z.object({
+  url: z.url(),
+  headers: z.record(z.string(), z.string()),
+});
+
+type UrlResult =
+  | { ok: true; url: string; headers: Record<string, string> }
+  | { ok: false; status: number | null };
+
+/** Asks our route for a presigned PUT URL; keeps its status for the refusal copy. */
+const askForUrl = async (
+  payload: Readonly<Record<string, string | number>>,
   signal: AbortSignal,
-): Promise<
-  { ok: true; token: string } | { ok: false; status: number | null }
-> => {
+): Promise<UrlResult> => {
   try {
     const res = await fetch(UPLOAD_ROUTE, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        type: "blob.generate-client-token",
-        payload: { pathname, clientPayload: payload, multipart: false },
-      }),
+      body: JSON.stringify(payload),
       signal,
     });
     if (!res.ok) return { ok: false, status: res.status };
-    const body: unknown = await res.json();
-    const token =
-      typeof body === "object" && body !== null && "clientToken" in body
-        ? body.clientToken
-        : null;
-    return typeof token === "string"
-      ? { ok: true, token }
+    const body = uploadUrl.safeParse(await res.json());
+    return body.success
+      ? { ok: true, url: body.data.url, headers: body.data.headers }
       : { ok: false, status: null };
   } catch {
     return { ok: false, status: null };
+  }
+};
+
+/** Sends the file to storage; the browser sets `Content-Length` from the file itself. */
+const putFile = async (
+  target: { url: string; headers: Record<string, string> },
+  file: File,
+  signal: AbortSignal,
+): Promise<boolean> => {
+  try {
+    const res = await fetch(target.url, {
+      method: "PUT",
+      headers: target.headers,
+      body: file,
+      signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
   }
 };
 
@@ -60,7 +73,8 @@ export type AttachmentsState = {
 
 /**
  * The files waiting in the composer (spec 0019, AC-1, AC-15). Each one uploads straight
- * to the private Blob store as soon as it is picked; Send waits for the uploads.
+ * to the private bucket through a presigned URL as soon as it is picked; Send waits for
+ * the uploads. A refused PUT (an expired URL) asks for a fresh URL once.
  */
 export function useAttachments({
   conversationId,
@@ -82,37 +96,33 @@ export function useAttachments({
       list.map((a) => (a.fileId === fileId ? { ...a, status } : a)),
     );
 
-  const start = async (user: string, file: File, data: FileData) => {
+  const start = async (file: File, data: FileData) => {
     const controller = new AbortController();
+    const { signal } = controller;
     uploads.current.set(data.fileId, controller);
-    const pathname = blobPathname(user, data.fileId);
-    const payload = JSON.stringify({
+    const payload = {
       conversationId,
       fileId: data.fileId,
       name: file.name,
       size: file.size,
       contentType: data.contentType,
-    });
-    const token = await clientToken(pathname, payload, controller.signal);
-    if (controller.signal.aborted) return;
-    if (!token.ok) {
-      uploads.current.delete(data.fileId);
-      setItems((list) => list.filter((a) => a.fileId !== data.fileId));
-      setNotice(uploadFailureCopy(token.status));
-      return;
-    }
+    };
     try {
-      await put(pathname, file, {
-        access: "private",
-        token: token.token,
-        contentType: data.contentType,
-        abortSignal: controller.signal,
-      });
-      setStatus(data.fileId, "done");
-    } catch {
-      if (controller.signal.aborted) return;
-      setStatus(data.fileId, "error");
-      setNotice(uploadFailureCopy(null));
+      const first = await askForUrl(payload, signal);
+      if (signal.aborted) return;
+      if (!first.ok) {
+        setItems((list) => list.filter((a) => a.fileId !== data.fileId));
+        setNotice(uploadFailureCopy(first.status));
+        return;
+      }
+      let sent = await putFile(first, file, signal);
+      if (!sent && !signal.aborted) {
+        const again = await askForUrl(payload, signal);
+        sent = again.ok && (await putFile(again, file, signal));
+      }
+      if (signal.aborted) return;
+      setStatus(data.fileId, sent ? "done" : "error");
+      if (!sent) setNotice(uploadFailureCopy(null));
     } finally {
       uploads.current.delete(data.fileId);
     }
@@ -135,7 +145,7 @@ export function useAttachments({
         status: "uploading" as const,
       })),
     ]);
-    for (const { file, data } of plan.accept) void start(userId, file, data);
+    for (const { file, data } of plan.accept) void start(file, data);
   };
 
   const remove = (fileId: string) => {

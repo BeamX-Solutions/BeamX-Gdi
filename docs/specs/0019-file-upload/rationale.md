@@ -8,11 +8,11 @@ The forces: Vercel functions run at most 300 seconds and accept small request bo
 
 ## Options considered
 
-### Option 1: Private Vercel Blob, direct upload, read once into stored text
+### Option 1: Private object storage, direct upload, read once into stored text
 
-The browser uploads straight to a private Blob store with a short lived token from our route. The turn that sends the file reads it once (code for CSV and XLSX, the helper model for PDF and images) and stores the text in Postgres.
+The browser uploads straight to a private bucket with a short lived presigned URL from our route. The turn that sends the file reads it once (code for CSV and XLSX, the helper model for PDF and images) and stores the text in Postgres.
 
-**Pros**: no large bodies through functions; one read per file; the stack already runs on Vercel; private access keeps blobs off the public web.
+**Pros**: no large bodies through functions; one read per file; private access keeps files off the public web.
 **Cons**: a new paid service; blobs and rows must be kept in step, which needs cleanup.
 
 ### Option 2: Store the bytes in Postgres
@@ -31,6 +31,20 @@ Keep only the blob and attach it to each model call.
 
 ## Rationale
 
-Option 1 is the only one that fits the function limits and the slow network at the same time, and reading once turns a file into plain text that the chat, prefill, export and deletion all reuse. Vercel Blob is chosen over S3 or R2 because the project already deploys on Vercel and the client upload helper handles tokens, size and type limits. The helper model (Haiku) reads PDFs and images because it is fast and cheap and the result is checked by the client before anything is saved; spreadsheets skip the model because code reads them exactly. Text stays the single source after the read, which also lets the context cap and the injection guard work on one known shape.
+Option 1 is the only one that fits the function limits and the slow network at the same time, and reading once turns a file into plain text that the chat, prefill, export and deletion all reuse. Neon Object Storage is the store (updated 2026-12-16, see below). The helper model (Haiku) reads PDFs and images because it is fast and cheap and the result is checked by the client before anything is saved; spreadsheets skip the model because code reads them exactly. Text stays the single source after the read, which also lets the context cap and the injection guard work on one known shape.
 
 Files are free with a daily cap because they feed the paid tools rather than being a product on their own, and the cap plus the AI spend cap bound the cost. Accounts only, because a file needs an owner who can come back to delete it.
+
+### Update 2026-12-16: Vercel Blob to Neon Object Storage
+
+The first build used Vercel Blob. Before any client file was stored, the engineer moved storage to Neon Object Storage, because Blob's included storage on the current Vercel plan (about 1 GB) is too small, and because Neon's buckets branch with the database.
+
+- **Kept**: everything after the bytes land: the `file` table, the read step, limits, chips, prefill, export and deletion. Only the storage calls change (`src/files/blob-store.ts`, the upload route, the browser upload hook).
+- **Gained**: copy on write branching (the `dev` branch and CI branches never touch production files), one vendor for data and files, Frankfurt, no per request charge, 5 GB on the Free plan.
+- **Lost, and how it is covered**: Blob's client token enforced the 10 MB cap and the type at upload; a Neon presigned PUT documents no size or type condition. A test on 2026-12-16 showed Neon does enforce signed headers, so the route signs the stored type and the declared size with a 15 minute expiry, and the read step's `HeadObject` check plus the cleanup's size sweep are the guards that hold. Credentials are per branch and are added to Vercel by hand. Neon documents no GA label for Object Storage at this date, a risk the engineer accepted.
+- **Rejected**: keeping Blob on a paid Vercel plan (pays for a second storage vendor), and storing bytes in Postgres (see Option 2).
+
+## References
+
+- Neon docs, Object Storage: get started, S3 compatibility, authentication, objects, buckets (https://neon.com/docs/storage/get-started, https://neon.com/docs/storage/s3-compatibility)
+- Neon plans, storage and egress pricing (https://neon.com/docs/introduction/plans)

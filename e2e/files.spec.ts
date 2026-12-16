@@ -51,7 +51,7 @@ test("an account's file shows as a chip before sending, and a wrong type is refu
       updatedAt: "2026-12-01T00:00:00.000Z",
     },
   });
-  // The token route answers slowly, so the chip stays in its uploading state.
+  // The upload URL route answers slowly, so the chip stays in its uploading state.
   await page.route("**/api/files/upload", () => undefined);
   await page.goto("/new");
 

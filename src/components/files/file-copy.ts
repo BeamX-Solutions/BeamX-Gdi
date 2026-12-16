@@ -17,6 +17,8 @@ export const fileStateLabel = (
       return "Read";
     case "limit":
       return "Daily file limit reached";
+    case "retry":
+      return "Couldn't open it yet, will try again";
     case "missing":
       return "File removed";
     case "failed":
@@ -48,4 +50,7 @@ export const formatSize = (bytes: number): string =>
 
 /** True for the states that mean the model never saw the file. */
 export const chipFailed = (state: ChipState): boolean =>
-  state === "failed" || state === "limit" || state === "missing";
+  state === "failed" ||
+  state === "limit" ||
+  state === "retry" ||
+  state === "missing";

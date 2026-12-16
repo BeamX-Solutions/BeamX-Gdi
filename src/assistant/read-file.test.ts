@@ -56,7 +56,12 @@ const fakes = (
     markFailed: async (id, reason) => {
       calls.failed.push({ id, reason });
     },
-    fetchBlob: async (p) => blobs[p] ?? null,
+    fetchObject: async (p) => {
+      const bytes = blobs[p];
+      return bytes === undefined
+        ? { ok: false, error: "missing" }
+        : { ok: true, bytes };
+    },
     takeDailyRead: async () => {
       calls.taken += 1;
       return true;
@@ -98,6 +103,38 @@ describe("readTurnFiles", () => {
     );
     expect(calls.taken).toBe(1);
     expect(calls.givenBack).toBe(0);
+  });
+
+  it("gives the claim and the slot back when storage does not answer", async () => {
+    const f = meta(ID(1));
+    const { deps, calls } = fakes(
+      [f],
+      {},
+      {
+        fetchObject: async () => ({ ok: false, error: "transient" }),
+      },
+    );
+    expect(await readTurnFiles(deps, input([f.id]))).toEqual([
+      { fileId: f.id, state: "retry" },
+    ]);
+    expect(calls.released).toEqual([f.id]);
+    expect(calls.givenBack).toBe(1);
+    expect(calls.failed).toEqual([]);
+  });
+
+  it("fails as unreadable when the object is missing or the wrong size", async () => {
+    const f = meta(ID(1));
+    const { deps, calls } = fakes(
+      [f],
+      {},
+      {
+        fetchObject: async () => ({ ok: false, error: "wrong_size" }),
+      },
+    );
+    expect(await readTurnFiles(deps, input([f.id]))).toEqual([
+      { fileId: f.id, state: "failed", reason: "unreadable" },
+    ]);
+    expect(calls.givenBack).toBe(1);
   });
 
   it("logs ids, sizes and outcomes, never names or text", async () => {
