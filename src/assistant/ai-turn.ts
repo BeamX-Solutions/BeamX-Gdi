@@ -8,7 +8,7 @@
  * breakpoint 1 on the instructions; the history follows with breakpoint 2 on its last
  * message; the run state note comes last as a turn scoped system message.
  */
-import type { ReadyFile } from "@/db/queries/files";
+import type { FileMeta, ReadyFile } from "@/db/queries/files";
 import type { RecentReport } from "@/db/queries/runs";
 import {
   createUIMessageStream,
@@ -40,7 +40,7 @@ import {
   type TurnRun,
 } from "./card-steps";
 import { extractKnownFacts, usableFacts } from "./extract";
-import { fileContextMessage } from "./file-context";
+import { fileContextMessage, fileNotes } from "./file-context";
 import { INSTRUCTIONS } from "./instructions";
 import type { ResolvedModel } from "./model-provider";
 import {
@@ -136,6 +136,11 @@ export type AiTurnDeps = StepDeps &
      * Files sent earlier in this chat that went back to `uploaded` (storage did not
      * answer, or the daily cap): the next text turn reads them again (spec 0019).
      */
+    /** Every file row of the chat, no text: what the model is told it cannot use. */
+    readonly chatFiles: (
+      ownerId: string,
+      conversationId: string,
+    ) => Promise<readonly FileMeta[]>;
     readonly retryFiles: (
       ownerId: string,
       conversationId: string,
@@ -675,8 +680,8 @@ export const createAiTurn =
     const started = deps.now();
     // The chat, the reports in other chats and the profile, side by side (spec 0014,
     // AC-4). A failed side read only leaves its lines out of the note.
-    const [chat, elsewhere, profile, readyBefore, retryIds] = await Promise.all(
-      [
+    const [chat, elsewhere, profile, readyBefore, retryIds, fileRows] =
+      await Promise.all([
         deps.openChat(ctx.ownerId, ctx.conversationId),
         deps
           .recentReports(ctx.ownerId, ctx.conversationId, OTHER_REPORTS_IN_NOTE)
@@ -691,8 +696,10 @@ export const createAiTurn =
               .retryFiles(ctx.ownerId, ctx.conversationId)
               .catch((): readonly string[] => [])
           : Promise.resolve<readonly string[]>([]),
-      ],
-    );
+        deps
+          .chatFiles(ctx.ownerId, ctx.conversationId)
+          .catch((): readonly FileMeta[] => []),
+      ]);
     if (!chat.ok)
       return {
         stream: partsStream([AI_ERROR], deps.newId),
@@ -798,8 +805,14 @@ export const createAiTurn =
 
     // This message's files first, then earlier ones waiting for a retry.
     const fileIds = [...new Set([...sentFileIds(ctx), ...retryIds])];
-    const startTurn = (files: readonly ReadyFile[]) => {
-      const block = fileContextMessage(files);
+    const startTurn = (
+      files: readonly ReadyFile[],
+      turnStates: readonly FileReadState[],
+    ) => {
+      const block = fileContextMessage(
+        files,
+        fileNotes([...history, ctx.message], fileRows, turnStates),
+      );
       return streamText({
         model: model.model,
         instructions: INSTRUCTIONS_MESSAGE,
@@ -845,8 +858,10 @@ export const createAiTurn =
     }): Promise<{
       readonly files: readonly ReadyFile[];
       readonly freshIds: readonly string[];
+      readonly states: readonly FileReadState[];
     }> => {
-      if (fileIds.length === 0) return { files: readyBefore, freshIds: [] };
+      if (fileIds.length === 0)
+        return { files: readyBefore, freshIds: [], states: [] };
       for (const fileId of fileIds)
         writer.write({
           type: "data-file-status",
@@ -877,14 +892,14 @@ export const createAiTurn =
               .readyFiles(ctx.ownerId, ctx.conversationId)
               .catch(() => readyBefore)
           : readyBefore;
-      return { files, freshIds };
+      return { files, freshIds, states };
     };
 
     const writeTurn = async (writer: {
       write: (chunk: UIMessageChunk) => void;
     }) => {
       const read = await readFiles(writer);
-      const result = startTurn(read.files);
+      const result = startTurn(read.files, read.states);
       const seen = { approvalPending: false, failed: false };
       for await (const chunk of result.toUIMessageStream({
         sendStart: false,
