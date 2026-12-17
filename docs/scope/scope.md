@@ -31,7 +31,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 14 | Chat & report history | Slice 4 | done |
 | 15 | Report PDF & email | Slice 5 | in-progress |
 | 16 | Book a consultation | Slice 5 | in-progress |
-| 17 | File upload | Slice 6 | in-progress |
+| 17 | File upload | Slice 6 | done |
 | 18 | Privacy, terms & consent | Launch | done |
 | 19 | Public landing page & SEO | Launch | done |
 | 20 | Tool chaining | Slice 6 | in-progress |
@@ -277,7 +277,7 @@ spec [0016](../specs/0016-book-consultation/index.md) (recommended picks; review
 
 ## Slice 6: Bring your own documents
 
-### 17. File upload · in-progress
+### 17. File upload · done
 Clients attach files (financials, a pitch deck, a sales export) that the assistant reads to fill in answers and ground follow up answers.
 **Done when:** a client uploads a file, the assistant uses it to prefill answers they can confirm, and files stay private to their account.
 spec [0019](../specs/0019-file-upload/index.md) (engineer picks 2026-12-15) · code in `src/files/`, `src/db/queries/files.ts`, `src/assistant/read-file.ts`, `src/assistant/extract-files.ts`, `src/components/files/`, `src/app/api/files/`
@@ -288,7 +288,7 @@ spec [0019](../specs/0019-file-upload/index.md) (engineer picks 2026-12-15) · c
   - [x] Guards, cards and the atomic read claim (AC-2, AC-3, AC-6, AC-7, AC-14)
   - [x] Prefill from files, open, delete and cleanup (AC-5, AC-8, AC-9, AC-13, AC-15)
   - [x] Drag and drop, Download my data and the privacy notice (AC-1, AC-2, AC-10, AC-11)
-- [ ] Verify it: `/check verify file upload`
+- [x] Verify it: `/check verify file upload` · 2026-12-17: all criteria met on localhost against the dev branch, except the spend guard part of AC-7 (not tripped, to avoid blocking production); marked done by the engineer
 
 ### 20. Tool chaining · in-progress
 After a Stellar or Beacon report, BeamX suggests Luna and carries answers over from the earlier run, which the client confirms.
