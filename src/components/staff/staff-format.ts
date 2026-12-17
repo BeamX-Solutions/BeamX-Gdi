@@ -69,18 +69,32 @@ export const scoreOf = (scores: unknown): number | null => {
   );
 };
 
+const toDate = (timestamp: string): Date =>
+  new Date(timestamp.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00"));
+
 /** `2026-12-15 10:04:05.123+00` (or ISO) as `15 Dec 2026`, in Lagos time. */
 export const formatDay = (timestamp: string | null): string => {
   if (timestamp === null) return "None";
-  const date = new Date(
-    timestamp.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00"),
-  );
+  const date = toDate(timestamp);
   return Number.isNaN(date.getTime())
     ? timestamp
     : date.toLocaleDateString("en-GB", {
         day: "numeric",
         month: "short",
         year: "numeric",
+        timeZone: "Africa/Lagos",
+      });
+};
+
+/** The same timestamp as `11:04`, in Lagos time, so it matches `formatDay`. */
+export const formatTime = (timestamp: string): string => {
+  const date = toDate(timestamp);
+  return Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
         timeZone: "Africa/Lagos",
       });
 };

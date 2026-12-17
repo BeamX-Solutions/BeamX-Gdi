@@ -5,6 +5,9 @@ import { Header } from "@/components/workspace/header";
 import { PRIVATE_PAGE_ROBOTS } from "@/lib/seo";
 import { currentStaff } from "./guard";
 
+// Staff pages read fresh data on every visit (AC-10), so they block by design.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Staff · BeamX Workspace",
   robots: PRIVATE_PAGE_ROBOTS,

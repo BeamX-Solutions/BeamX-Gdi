@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatDay, signed } from "@/components/staff/staff-format";
+import { formatDay, formatTime, signed } from "@/components/staff/staff-format";
 import * as audit from "@/db/queries/audit";
 import { isUuid } from "@/db/queries/codecs";
 import * as staffQueries from "@/db/queries/staff";
@@ -97,7 +97,7 @@ export default async function StaffAuditPage({
                   <td className={`${CELL} whitespace-nowrap`}>
                     {formatDay(r.at)}{" "}
                     <span className="text-muted-foreground tabular-nums">
-                      {r.at.slice(11, 16)}
+                      {formatTime(r.at)}
                     </span>
                   </td>
                   <td className={`${CELL} break-all`}>

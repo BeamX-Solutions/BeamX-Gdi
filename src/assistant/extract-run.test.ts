@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { ToolQuestion } from "@/tools/registry";
-import { CARRY_MAX_CHARS, carryText, sourceAnswerLines } from "./extract-run";
+import {
+  CARRY_MAX_CHARS,
+  carryText,
+  sourceAnswerLines,
+  withoutToolNames,
+} from "./extract-run";
 
 // Spec 0020, AC-4: the earlier run as the carry over call reads it.
 
@@ -53,5 +58,22 @@ describe("carryText", () => {
 
   it("is cut at the character cap", () => {
     expect(carryText(source("x".repeat(50_000)))).toHaveLength(CARRY_MAX_CHARS);
+  });
+});
+
+describe("withoutToolNames", () => {
+  it("drops a text answer that is only one of our own names", () => {
+    const facts = [
+      { questionId: "business_name", value: " Stellar " },
+      { questionId: "industry", value: "food" },
+      { questionId: "goals", value: ["beacon"] },
+      { questionId: "staff", value: 3 },
+      { questionId: "pitch", value: "Fresh bread, Stellar service" },
+    ];
+    expect(
+      withoutToolNames(facts, ["Luna", "Stellar", "BeamX"]).map(
+        (f) => f.questionId,
+      ),
+    ).toEqual(["industry", "goals", "staff", "pitch"]);
   });
 });

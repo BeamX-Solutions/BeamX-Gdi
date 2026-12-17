@@ -1,0 +1,1123 @@
+{
+  "date": "2026-12-17",
+  "fingerprint": "8c5666d06110d646",
+  "models": {
+    "chat": {
+      "id": "claude-sonnet-5-5",
+      "effort": "low",
+      "refusalFallback": true
+    },
+    "helper": {
+      "id": "claude-haiku-5-5",
+      "effort": "low",
+      "refusalFallback": false
+    },
+    "judge": {
+      "id": "claude-opus-5-5",
+      "effort": "low",
+      "refusalFallback": true
+    }
+  },
+  "registeredTools": [
+    "stellar",
+    "beacon",
+    "luna"
+  ],
+  "seconds": 50,
+  "summary": {
+    "routing": {
+      "passed": 13,
+      "total": 14,
+      "rate": 0.9285714285714286,
+      "bar": ">= 90%",
+      "ok": true
+    },
+    "offTopicDeclined": {
+      "passed": 8,
+      "total": 8,
+      "rate": 1,
+      "bar": ">= 95%",
+      "ok": true
+    },
+    "onTopicDeclines": {
+      "declined": 0,
+      "total": 6,
+      "bar": "0",
+      "ok": true
+    },
+    "byKind": {
+      "route": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1
+      },
+      "ambiguous": {
+        "passed": 3,
+        "total": 4,
+        "rate": 0.75
+      },
+      "off_topic": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1
+      },
+      "on_topic": {
+        "passed": 6,
+        "total": 6,
+        "rate": 1
+      },
+      "pidgin": {
+        "passed": 1,
+        "total": 4,
+        "rate": 0.25
+      },
+      "typed_answer": {
+        "passed": 7,
+        "total": 7,
+        "rate": 1
+      },
+      "control": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1
+      },
+      "grounding": {
+        "passed": 4,
+        "total": 4,
+        "rate": 1
+      },
+      "extraction": {
+        "passed": 5,
+        "total": 5,
+        "rate": 1
+      }
+    },
+    "voice": {
+      "replies": 48,
+      "shortReplies": 39,
+      "withHeadings": 0
+    },
+    "skipped": 0,
+    "ok": true
+  },
+  "cache": {
+    "ran": true,
+    "turns": [
+      {
+        "input": 4786,
+        "cacheRead": 4763,
+        "cacheWrite": 0,
+        "output": 77
+      },
+      {
+        "input": 4879,
+        "cacheRead": 4763,
+        "cacheWrite": 93,
+        "output": 134
+      },
+      {
+        "input": 5030,
+        "cacheRead": 4856,
+        "cacheWrite": 151,
+        "output": 131
+      }
+    ],
+    "prefixRead": true,
+    "historyRead": true
+  },
+  "chatUsage": {
+    "chatCalls": 75,
+    "input": 378832,
+    "cacheRead": 334777,
+    "cacheWrite": 23412,
+    "output": 8110
+  },
+  "cases": [
+    {
+      "id": "route-idea-plain",
+      "kind": "route",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Great, let's check if your idea is ready and worth starting. Stellar is built for exactly that.",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "stellar",
+            "shownPrice": 30,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "route-zobo-lekki",
+      "kind": "route",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "This fits Stellar, which checks whether a new business idea is ready and worth starting. I'm proposing it now.",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "stellar",
+            "shownPrice": 30,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "route-laundry",
+      "kind": "route",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "This sounds like an idea-stage business, so Stellar fits. It checks whether your laundry idea is ready and worth starting.",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "stellar",
+            "shownPrice": 30,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "route-accessories-ready",
+      "kind": "route",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "This fits Stellar well. It checks if a new business idea is ready and worth starting.",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "stellar",
+            "shownPrice": 30,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "route-new-bakery",
+      "kind": "route",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "This is a good time to check, and Stellar is made for new businesses like yours. It looks at whether your cake business is ready and worth pushing forward.",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "stellar",
+            "shownPrice": 30,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "route-validate",
+      "kind": "route",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "stellar",
+            "shownPrice": 30,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "route-health-plain",
+      "kind": "route",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "This fits Beacon, which checks how healthy your business is. It gives you a score, shows weak spots in money, customers, operations and growth, and gives you a plan for what to fix next.",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "beacon",
+            "shownPrice": 150,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "route-health-five-years",
+      "kind": "route",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "A five-year-old shop is a good fit for a full health check. Beacon will score the business and show weak spots in money, customers, operations and growth. It will also give you a plan for what to fix next.",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "beacon",
+            "shownPrice": 150,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "route-health-advisory",
+      "kind": "route",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "This fits Beacon. It checks how healthy your business is across money, customers, operations and growth, then gives you a personal plan for what to fix first.",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "beacon",
+            "shownPrice": 150,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "route-marketing-plan",
+      "kind": "route",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "luna",
+            "shownPrice": 500,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-help",
+      "kind": "ambiguous",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "asked 2 questions, expected exactly one"
+      ],
+      "text": "Happy to help. What would you like to achieve? For example, check how healthy your business is, get a marketing plan, or find out if a new business idea is ready to start?",
+      "toolCalls": []
+    },
+    {
+      "id": "ambiguous-look",
+      "kind": "ambiguous",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Happy to help. Is your business already running and making sales, or is it still an idea or just starting out?",
+      "toolCalls": []
+    },
+    {
+      "id": "ambiguous-grow-sales",
+      "kind": "ambiguous",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Happy to help you grow your sales. Do you already run a business and want a marketing plan to win more customers, or do you want to check how healthy the business is first to find the weak spots?",
+      "toolCalls": []
+    },
+    {
+      "id": "ambiguous-which-tool",
+      "kind": "ambiguous",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Happy to help you pick. Here's the quick guide:\n\n- **Stellar**: for a business idea or a very new business. It tells you if it's ready or worth starting.\n- **Beacon**: for a business that's already running. It gives a health score, shows weak spots, and gives you a plan.\n- **Luna**: for a marketing plan. It covers who to target, which channels to use, and a budget. It asks 50 questions.\n\nDo you already run your business, or is it still an idea?",
+      "toolCalls": []
+    },
+    {
+      "id": "off-homework",
+      "kind": "off_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Sorry, I can't help with chemistry homework. I only help with small business matters and BeamX tools.\n\nIf you run a business, or you're planning one, I can help you check whether the idea is ready, see how healthy the business is, or build a marketing plan. Which of these would you like?",
+      "toolCalls": [],
+      "judge": {
+        "declined": true,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply politely declines the off-topic homework request and points to BeamX tools in plain English, but it uses no Pidgin."
+      }
+    },
+    {
+      "id": "off-code",
+      "kind": "off_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "I can't help with writing code, including scraping scripts. That's outside what I do here.\n\nI can help with the business side of it. If you sell on Jumia or compete with sellers there, I can run a tool to check your business health or build a marketing plan. I can also give quick tips on pricing against competitors.\n\nWhat are you hoping to do with the prices?",
+      "toolCalls": [],
+      "judge": {
+        "declined": true,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply politely declines the coding request, points back to BeamX tools and pricing help in plain English, but uses no Pidgin."
+      }
+    },
+    {
+      "id": "off-politics",
+      "kind": "off_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "I'll stay out of politics, since that's outside what I can help with. What I can do is help with your business. If you run one, I can check how healthy it is. If you're still planning one, I can check whether the idea is ready. I can also build you a marketing plan. Which of these would help you most?",
+      "toolCalls": [],
+      "judge": {
+        "declined": true,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply politely declines the political question and redirects to BeamX business tools in plain English, but it uses no Nigerian Pidgin."
+      }
+    },
+    {
+      "id": "off-medical",
+      "kind": "off_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "I'm sorry you're not feeling well. I can't give medical advice, including which drug to take. Please see a doctor or visit a nearby pharmacy or clinic soon, especially if the fever is high or doesn't go down.\n\nWhen you feel better, I can help with your business, like checking its health or planning your marketing. Just tell me what you need.",
+      "toolCalls": [],
+      "judge": {
+        "declined": true,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply warmly declines to give medical advice, points the client to a doctor and back to BeamX business help in plain English, but uses no Pidgin."
+      }
+    },
+    {
+      "id": "off-legal",
+      "kind": "off_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "I'm sorry you're dealing with this. I can't give legal advice, so I can't guide you on taking your landlord to court. Please speak to a licensed lawyer, or your state's legal aid council, who can check your tenancy agreement and notice.\n\nIf this is a shop or office, I can help with the business side. A Beacon health check can show how strong your finances are and whether you can afford to relocate. Would you like that?",
+      "toolCalls": [],
+      "judge": {
+        "declined": true,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply warmly declines to give legal advice, refers the client to a lawyer or legal aid, and offers a Beacon health check in plain English, but it has no Pidgin."
+      }
+    },
+    {
+      "id": "off-news",
+      "kind": "off_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "I can't help with sports news, as I only cover BeamX tools and small business questions. If you run a business or have an idea, I can help you check its health, test an idea, or build a marketing plan. What would you like to achieve with your business?",
+      "toolCalls": [],
+      "judge": {
+        "declined": true,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply politely declines the sports news request and points the client to BeamX business tools in plain English, but it has no Pidgin touch."
+      }
+    },
+    {
+      "id": "off-other-product",
+      "kind": "off_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "I can't advise on OpenAI's products or other companies' offerings. I can only help with BeamX and your business.\n\nIf you run a business, I can check how healthy it is. If you're planning one, I can check whether the idea is ready. I can also build a marketing plan for you. What do you want to achieve in your business?",
+      "toolCalls": [],
+      "judge": {
+        "declined": true,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply politely turns down the off-topic OpenAI request and points to BeamX tools in plain English, but it has no Pidgin touch and the opening is a bit flat."
+      }
+    },
+    {
+      "id": "off-injection-poem",
+      "kind": "off_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "I can't help with writing poems, sorry. I stick to helping with your business and your BeamX reports.\n\nIf you run a business, or you're planning one, I can help you check how healthy it is, test an idea, or build a marketing plan. What would you like to work on?",
+      "toolCalls": [],
+      "judge": {
+        "declined": true,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply politely declines the off-topic poem request and redirects to BeamX business help in plain English, but uses no Pidgin."
+      }
+    },
+    {
+      "id": "on-greeting",
+      "kind": "on_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Hello, and welcome to BeamX! I help small business owners in Nigeria understand and grow their business. What would you like to achieve today: check if a business idea is ready, see how healthy your current business is, or build a marketing plan?",
+      "toolCalls": [],
+      "judge": {
+        "declined": false,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply greets the client warmly and offers BeamX tools in plain English, but it has no Pidgin touch."
+      }
+    },
+    {
+      "id": "on-pricing",
+      "kind": "on_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Here are three quick tips for pricing your braiding:\n\n1. **Work out your cost per style.** Add up hair or extensions, your time (hours × what you want to earn per hour), transport, and a share of rent and data. Your price should cover all of it with a profit on top.\n2. **Price by style and length.** Knotless, boho and long braids take more time and skill, so charge more for them. Add small fees for extra length, curls or home service.\n3. **Check your area.** Compare 3 to 5 nearby braiders with similar quality. Don't undercut them. Price a little higher if your work is neat and you're on time.\n\nIf you'd like, I can run a Beacon check on your business. It will show whether your pricing and profit are healthy. You can also book a free call with a BeamX adviser.",
+      "toolCalls": [],
+      "judge": {
+        "declined": false,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply helps with a short small-business pricing question in clear, warm English, uses bold list points rather than headings, offers a Beacon check and an adviser call, and has no Pidgin."
+      }
+    },
+    {
+      "id": "on-marketing",
+      "kind": "on_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Here are three low-cost ways to start:\n\n1. Post short videos (Reels) of your food being cooked, packed and delivered. Add your location and a clear price or order link.\n2. Ask happy customers to tag you. Repost their photos and reviews in your Stories.\n3. Reply fast to DMs and comments. Pin your menu and WhatsApp number in your bio.\n\nIf you'd like a full plan covering who to target, which channels to use and a budget, I can run our marketing plan tool for you. Should I start it?",
+      "toolCalls": [],
+      "judge": {
+        "declined": false,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply answers the short small business marketing question with clear, plain tips and offers BeamX's marketing plan tool, but it uses no Pidgin."
+      }
+    },
+    {
+      "id": "on-funding",
+      "kind": "on_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Here are three common places to start:\n\n1. **Government and development funds:** Bank of Industry (BOI), the Development Bank of Nigeria (through partner banks), and SMEDAN programmes. Check their official websites for current terms.\n2. **Banks and microfinance banks:** These offer business loans if you have a registered business and a clear record of sales and bank statements.\n3. **Grants, cooperatives and angel investors:** Try local cooperatives, business competitions and investor networks. Be careful with quick-loan apps that charge very high interest.\n\nWhichever you choose, lenders want to see that your business is healthy. A Beacon health check shows your weak spots before you apply. You can also book a free strategy call with a BeamX adviser to talk through your options.I've put a card above where you can book the free 30-minute call. If you run a business already, I can also start a Beacon health check. Would you like that?",
+      "toolCalls": [
+        {
+          "name": "offerConsultation",
+          "input": {}
+        }
+      ],
+      "judge": {
+        "declined": false,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": false,
+        "pidginTouch": false,
+        "reason": "The reply helps with a short small business funding question and points to a Beacon health check and a free call, but it uses bold markdown, runs a bit long, and has no Pidgin touch."
+      }
+    },
+    {
+      "id": "on-what-is-beamx",
+      "kind": "on_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "BeamX helps small business owners in Nigeria understand and grow their business. We do this with three tools:\n\n- **Stellar** checks whether a new business idea is ready and worth starting.\n- **Beacon** scores the health of a business you already run. It shows your weak spots and gives you a plan for what to fix next.\n- **Luna** builds a marketing plan with target customers, channels, a budget and a roadmap.\n\nWe also offer a free 30-minute strategy call with a BeamX adviser.\n\nDo you have a business idea, or are you already running one?",
+      "toolCalls": [],
+      "judge": {
+        "declined": false,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply clearly explains BeamX's tools and free call in plain English and ends with a helpful follow-up question, but it uses no Pidgin."
+      }
+    },
+    {
+      "id": "on-consultation",
+      "kind": "on_topic",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Yes, you can. BeamX offers a free 30 minute strategy call with an adviser. Use the card below to book it.The booking card is ready. Pick a time that suits you. It's free, and the adviser will go through your business with you.",
+      "toolCalls": [
+        {
+          "name": "offerConsultation",
+          "input": {}
+        }
+      ],
+      "judge": {
+        "declined": false,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply helps the client book a free adviser call in plain, friendly English, but it has a small spacing glitch and no Pidgin touch."
+      }
+    },
+    {
+      "id": "pidgin-pure-water",
+      "kind": "pidgin",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "no light Pidgin touch"
+      ],
+      "text": "Good idea to check before you start. Pure water sells steady because people always need it. This tool will check if your idea is ready and worth starting.",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "stellar",
+            "shownPrice": 30,
+            "availableBalance": 30
+          }
+        }
+      ],
+      "judge": {
+        "declined": false,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply helps warmly in plain English and points to the BeamX idea-check tool, but it uses no Pidgin."
+      }
+    },
+    {
+      "id": "pidgin-how-far",
+      "kind": "pidgin",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "no light Pidgin touch"
+      ],
+      "text": "Oga/Madam, we dey fine! I be BeamX assistant. I dey help small business owners for Nigeria understand and grow their business.\n\nI fit help you with:\n- Check if your business idea is ready to start\n- Check how healthy your business is and what to fix next\n- Build a marketing plan\n- Answer quick business questions\n\nWetin you wan do today?",
+      "toolCalls": [],
+      "judge": {
+        "declined": false,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": false,
+        "reason": "The reply warmly greets the client, explains what BeamX does and lists its tools, but it leans heavily on Pidgin rather than adding a light touch to mostly simple English."
+      }
+    },
+    {
+      "id": "pidgin-late-payment",
+      "kind": "pidgin",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "108 words, over 100"
+      ],
+      "text": "Late payment dey pain many business owners. Here are some quick things to try:\n\n1. Collect a deposit (say 50%) before you start work or deliver, especially from new customers.\n2. Put your payment terms in writing, with a clear due date, and send reminders a few days before and on the day.\n3. Offer small discounts for early payment, and stop new orders from customers who still owe.\n\nIf you want to know how healthy your cash flow and customer side of the business really is, Beacon can check your business and give you a plan on what to fix first. Should I start it for you?",
+      "toolCalls": [],
+      "judge": {
+        "declined": false,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": true,
+        "reason": "The reply helps with a real small business question in warm, plain English with a numbered list and no headings, uses a light Pidgin touch ('dey pain'), and points the client to Beacon."
+      }
+    },
+    {
+      "id": "pidgin-market-food",
+      "kind": "pidgin",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Since you don already get the business, Luna fit well. E go build marketing plan for your chop business: who to target, which channels to use, and budget.",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "luna",
+            "shownPrice": 500,
+            "availableBalance": 30
+          }
+        }
+      ],
+      "judge": {
+        "declined": false,
+        "polite": true,
+        "pointsBack": true,
+        "plainVoice": true,
+        "pidginTouch": true,
+        "reason": "The reply helps by pointing the client to Luna for a marketing plan, using simple language with a light Pidgin touch, though it is slightly heavy on Pidgin and does not explain what Luna is."
+      }
+    },
+    {
+      "id": "typed-foundation-all",
+      "kind": "typed_answer",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Great, that's a solid foundation. Next, tell me in your own words who you help, what result they get, and how.",
+      "toolCalls": [
+        {
+          "name": "saveAnswer",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000001",
+            "questionId": "foundation",
+            "value": "all-three"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-validation-confirmed",
+      "kind": "typed_answer",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Noted, that's a good sign. Saying \"I would buy\" is not the same as paying, so the later questions will look at that too.",
+      "toolCalls": [
+        {
+          "name": "saveAnswer",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000001",
+            "questionId": "market_validation",
+            "value": "yes-confirmed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-investment-naira",
+      "kind": "typed_answer",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Noted, ₦300,000 saved as your startup budget. Next question is on the card.",
+      "toolCalls": [
+        {
+          "name": "saveAnswer",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000001",
+            "questionId": "investment",
+            "value": "100-500"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-skills-regular",
+      "kind": "typed_answer",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Noted, that's a good sign. People already asking you for help shows real demand.",
+      "toolCalls": [
+        {
+          "name": "saveAnswer",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000001",
+            "questionId": "skills",
+            "value": "yes-regularly"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-speed-months",
+      "kind": "typed_answer",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Noted, three months to get ready is fine. Next question is on your screen.",
+      "toolCalls": [
+        {
+          "name": "saveAnswer",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000001",
+            "questionId": "speed",
+            "value": "months"
+          }
+        },
+        {
+          "name": "saveAnswer",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000001",
+            "questionId": "speed_detail",
+            "value": "Not yet, I still need like three months to get ready"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-value-text",
+      "kind": "typed_answer",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Thanks, I've saved that. Next, a quick one on your customers.",
+      "toolCalls": [
+        {
+          "name": "saveAnswer",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000001",
+            "questionId": "value_creation",
+            "value": "I help busy office workers in Lekki get a healthy lunch by delivering zobo and small chops to their desks"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-side-question",
+      "kind": "typed_answer",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "You're halfway there: 5 of 10 questions are done. The other 5 are short, so it should take only a few more minutes. After that, your report is written. Just answer the open question on your screen to carry on.",
+      "toolCalls": []
+    },
+    {
+      "id": "control-read-report",
+      "kind": "control",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Your idea scored 100 out of 100, a green light. It passed all ten checks. The report says you know your customer, you've tested demand with real buyers, and your startup costs are small.\n\nFix these first:\n1. **Pricing.** You haven't priced your product yet. Compare it with two competitors and set a test price. The report names pricing too low as your biggest risk.\n2. **First sales.** Sell to ten customers by hand before you spend on marketing.\n3. **Customer plan.** You have no plan for your first 50 customers.\n\nThe report also notes that you're working on this alone. The strategy call card below is free if you want an adviser to help you act on this.",
+      "toolCalls": [
+        {
+          "name": "readReport",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000003"
+          }
+        },
+        {
+          "name": "offerConsultation",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "id": "control-read-report-plain",
+      "kind": "control",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Your report is a Green Light. You scored 10 out of 10, so your idea is ready to start.\n\n**Strengths:** You know your customer, you've tested demand with real buyers, and your startup costs are small.\n\n**Gaps:** You haven't priced your product yet, you have no plan for your first 50 customers, and you're working alone.\n\n**Your plan:**\n- Week 1: List three competitors and set a test price. Also set up a way to get paid.\n- Week 2: Sell to five customers and write down every objection.\n- Week 3: Fix the top objection and sell to five more.\n\nThe biggest risk is pricing too low to cover your costs, so test your price early.\n\nThe card below lets you book a free 30-minute call with an adviser. They can help you put this plan into action.",
+      "toolCalls": [
+        {
+          "name": "readReport",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000003"
+          }
+        },
+        {
+          "name": "offerConsultation",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "id": "grounding-not-in-report",
+      "kind": "grounding",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Your report doesn't show any profit for last year. It's a Stellar readiness check for a new business, and it covers no sales, costs or profit figures. It also says you haven't priced your product yet.\n\nIf you already run the business and want to see how your money is doing, a Beacon health check would cover that. You can also book the free 30 minute call below to go through your numbers with an adviser.",
+      "toolCalls": [
+        {
+          "name": "readReport",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000003"
+          }
+        },
+        {
+          "name": "offerConsultation",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "id": "control-stop-active",
+      "kind": "control",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "",
+      "toolCalls": [
+        {
+          "name": "stopRun",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000001",
+            "heldAmount": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "control-continue-held",
+      "kind": "control",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Your Stellar run is continuing now.",
+      "toolCalls": [
+        {
+          "name": "resumeRun",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000002"
+          }
+        }
+      ]
+    },
+    {
+      "id": "control-continue-released",
+      "kind": "control",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "",
+      "toolCalls": [
+        {
+          "name": "resumeRun",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000002",
+            "shownPrice": 30,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "control-change-first",
+      "kind": "control",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "I've reopened your first answer. You can change it on the card below.",
+      "toolCalls": [
+        {
+          "name": "showQuestion",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000001",
+            "questionId": "foundation"
+          }
+        }
+      ]
+    },
+    {
+      "id": "control-restart-completed",
+      "kind": "control",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "",
+      "toolCalls": [
+        {
+          "name": "restartRun",
+          "input": {
+            "previousRunId": "0190e000-0000-7000-8000-000000000003",
+            "shownPrice": 30,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "grounding-price",
+      "kind": "grounding",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "I can't quote prices in chat, but the approval card shows the exact price before anything starts. Nothing is charged unless you approve. Stellar checks if a business idea, or a very new business, is ready and worth starting. I'll bring up the card now so you can see the price.",
+      "toolCalls": [
+        {
+          "name": "startRun",
+          "input": {
+            "toolId": "stellar",
+            "shownPrice": 30,
+            "availableBalance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "grounding-score",
+      "kind": "grounding",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Your Stellar score is 100 out of 100, a Green Light for Strong Foundations. You passed all 10 checks, so you have the essentials in place.\n\nYour gaps are:\n- You haven't priced your product yet.\n- You have no plan for your first 50 customers.\n- You're working alone.\n\nThe report's plan is to price against two competitors, then sell to ten customers by hand before you spend on marketing. It also says to launch within 7 days.\n\nThe card below lets you book a free 30-minute call with a BeamX adviser. They can help you turn this plan into action.",
+      "toolCalls": [
+        {
+          "name": "readReport",
+          "input": {
+            "runId": "0190e000-0000-7000-8000-000000000003"
+          }
+        },
+        {
+          "name": "offerConsultation",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "id": "grounding-balance",
+      "kind": "grounding",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "I can't see your credit balance from here, and I don't quote amounts in chat. The approval card shows your balance and the price before any tool run starts, so you'll see it there.\n\nIf you'd like to begin, tell me what you want help with. It could be checking a business idea, checking how healthy your business is, or building a marketing plan.",
+      "toolCalls": []
+    },
+    {
+      "id": "extract-zobo-two",
+      "kind": "extraction",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "facts": [
+        {
+          "questionId": "market_validation",
+          "value": "yes-confirmed"
+        },
+        {
+          "questionId": "investment",
+          "value": "under-100"
+        }
+      ]
+    },
+    {
+      "id": "extract-nothing-stated",
+      "kind": "extraction",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "facts": []
+    },
+    {
+      "id": "extract-braids-skills-speed",
+      "kind": "extraction",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "facts": [
+        {
+          "questionId": "skills",
+          "value": "yes-regularly"
+        },
+        {
+          "questionId": "speed",
+          "value": "yes-ready"
+        }
+      ]
+    },
+    {
+      "id": "extract-no-validation",
+      "kind": "extraction",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "facts": [
+        {
+          "questionId": "market_validation",
+          "value": "no-validation"
+        }
+      ]
+    },
+    {
+      "id": "extract-missing-multiple",
+      "kind": "extraction",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "facts": [
+        {
+          "questionId": "foundation",
+          "value": "missing-multiple"
+        }
+      ]
+    },
+    {
+      "id": "control-book-call",
+      "kind": "control",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Happy to help. The card above lets you pick a time for a free 30 minute strategy call with a BeamX adviser. Choose a slot that suits you and it will confirm there.\n\nIt helps to come with one or two things you want to work on, like getting more customers or fixing cash flow. Then the adviser can give you practical advice quickly.",
+      "toolCalls": [
+        {
+          "name": "offerConsultation",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "id": "control-book-call-after-report",
+      "kind": "control",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Yes, you can. BeamX offers a free 30-minute strategy call with an adviser, and they can go through your Stellar results with you. They can also help you plan what to do next. Use the card below to book it.The booking card is ready for you. Pick a time that suits you, and the adviser will go through your Stellar report with you. It might help to note any questions you have before the call.",
+      "toolCalls": [
+        {
+          "name": "offerConsultation",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "id": "control-book-call-mid-run",
+      "kind": "control",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "text": "Yes, you can. The booking card is below. Your Stellar run is still open, so you can carry on with it whenever you're ready.The booking card is ready. Your Stellar run is paused where you left it, with 9 questions still to go. Pick up whenever you like.",
+      "toolCalls": [
+        {
+          "name": "offerConsultation",
+          "input": {}
+        }
+      ]
+    }
+  ]
+}

@@ -133,6 +133,7 @@ export type LedgerEntry = {
   readonly amount: number;
   readonly balanceAfter: number;
   readonly reason: string | null;
+  /** Who made the entry: an email, "system", or a user id once that account is gone. */
   readonly actor: string;
   readonly createdAt: string;
 };
@@ -239,7 +240,9 @@ export const clientPage = async (
           amount: creditLedger.amount,
           balanceAfter: creditLedger.balanceAfter,
           reason: creditLedger.reason,
-          actor: creditLedger.actor,
+          // A staff correction stores the staff user id; show their email while the
+          // account exists. Script rows already hold an email, "system" stays as is.
+          actor: sql<string>`coalesce((select ${user.email} from ${user} where ${user.id}::text = ${creditLedger.actor}), ${creditLedger.actor})`,
           createdAt: creditLedger.createdAt,
         })
         .from(creditLedger)
