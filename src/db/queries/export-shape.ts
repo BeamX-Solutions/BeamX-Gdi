@@ -35,6 +35,7 @@ export const toExport = (rows: ExportRows, exportedAt: Date) => {
   const guest = person?.isAnonymous === true;
   const profile = rows.profile[0];
   const account = rows.creditAccount[0];
+  const lead = rows.lead[0];
 
   return {
     format: EXPORT_FORMAT,
@@ -110,6 +111,17 @@ export const toExport = (rows: ExportRows, exportedAt: Date) => {
     })),
     consultations: rows.consultations,
     policyAcceptances: rows.policies,
+    // Spec 0022, AC-20: always the contact choice; the lead status only when set.
+    contact: rows.contact.length > 0 ? "opted_out" : "allowed",
+    ...(lead
+      ? {
+          leadStatus: {
+            status: lead.status,
+            note: lead.note,
+            updatedAt: lead.updatedAt,
+          },
+        }
+      : {}),
     files: rows.files.map((f) => ({
       id: f.id,
       conversationId: f.conversationId,

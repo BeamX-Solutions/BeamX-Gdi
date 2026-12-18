@@ -6,14 +6,20 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { sessionAccount } from "@/auth/session";
 import { billingConfig } from "@/billing/config";
+import { ContactSwitch } from "@/components/profile/contact-switch";
 import { DataControls } from "@/components/profile/data-controls";
 import { ProfileList } from "@/components/profile/profile-list";
 import { profileRows } from "@/components/profile/profile-rows";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Header } from "@/components/workspace/header";
+import * as contact from "@/db/queries/contact";
 import * as profile from "@/db/queries/profile";
 import { getTool } from "@/tools/registry";
-import { removeFactAction, updateFactAction } from "./actions";
+import {
+  removeFactAction,
+  setContactAction,
+  updateFactAction,
+} from "./actions";
 
 export const metadata: Metadata = {
   title: "Business profile · BeamX Workspace",
@@ -81,7 +87,10 @@ async function ProfileContent() {
         {user === null ? null : <DataControls email={null} />}
       </>
     );
-  const facts = await profile.get(user.id);
+  const [facts, contactAllowed] = await Promise.all([
+    profile.get(user.id),
+    contact.allowed(user.id),
+  ]);
   return (
     <>
       <ProfileList
@@ -89,6 +98,7 @@ async function ProfileContent() {
         onSave={updateFactAction}
         onRemove={removeFactAction}
       />
+      <ContactSwitch allowed={contactAllowed} onChange={setContactAction} />
       <DataControls email={user.email} />
     </>
   );

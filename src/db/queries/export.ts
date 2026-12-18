@@ -8,11 +8,13 @@ import { db } from "../client";
 import {
   businessProfile,
   consultation,
+  contactPreference,
   conversation,
   creditAccount,
   creditHold,
   creditLedger,
   file,
+  leadStatus,
   message,
   payment,
   policyAcceptance,
@@ -153,6 +155,7 @@ const statements = (userId: string) =>
         createdAt: consultation.createdAt,
         bookedAt: consultation.bookedAt,
         canceledAt: consultation.canceledAt,
+        openedAt: consultation.openedAt,
       })
       .from(consultation)
       .where(eq(consultation.userId, userId))
@@ -181,6 +184,19 @@ const statements = (userId: string) =>
       .from(file)
       .where(eq(file.userId, userId))
       .orderBy(asc(file.createdAt)),
+    // Spec 0022, AC-20: the contact switch and the lead status staff set, if any.
+    db
+      .select({ optedOutAt: contactPreference.optedOutAt })
+      .from(contactPreference)
+      .where(eq(contactPreference.userId, userId)),
+    db
+      .select({
+        status: leadStatus.status,
+        note: leadStatus.note,
+        updatedAt: leadStatus.updatedAt,
+      })
+      .from(leadStatus)
+      .where(eq(leadStatus.userId, userId)),
   ] as const;
 
 type Rows<T> = T extends PromiseLike<infer R> ? R : never;
@@ -201,6 +217,8 @@ export type ExportRows = {
   readonly consultations: Rows<Statements[11]>;
   readonly policies: Rows<Statements[12]>;
   readonly files: Rows<Statements[13]>;
+  readonly contact: Rows<Statements[14]>;
+  readonly lead: Rows<Statements[15]>;
 };
 
 /** Every row the user owns, in one round trip. */
@@ -220,6 +238,8 @@ export const readAll = async (userId: string): Promise<ExportRows> => {
     consultations,
     policies,
     files,
+    contact,
+    lead,
   ] = await db.batch(statements(userId));
   return {
     user: userRows,
@@ -236,5 +256,7 @@ export const readAll = async (userId: string): Promise<ExportRows> => {
     consultations,
     policies,
     files,
+    contact,
+    lead,
   };
 };

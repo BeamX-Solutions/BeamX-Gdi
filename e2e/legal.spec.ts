@@ -179,7 +179,9 @@ test.describe("policy links and Download my data (AC-4, AC-7, AC-8)", () => {
     const card = page.getByTestId("terms-update-card");
     await expect(card).toBeVisible({ timeout: TURN_MS });
     await expect(
-      card.getByRole("heading", { name: "We've updated our terms" }),
+      card.getByRole("heading", {
+        name: "We've updated our terms and privacy notice",
+      }),
     ).toBeVisible();
     await expect(card.getByRole("link", { name: "Terms" })).toHaveAttribute(
       "href",

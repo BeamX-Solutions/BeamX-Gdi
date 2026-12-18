@@ -84,6 +84,7 @@ export const privacyNotice = (
           "To bill credits and keep payment records, for the contract and because the law requires records of payments.",
           "To protect the service from abuse and runaway costs, which is our legitimate interest.",
           "To arrange a strategy call when you book one.",
+          "To email you about your reports and a free strategy call. BeamX staff may see your reports and contact you about them, which is our legitimate interest. You can turn this off at any time on your profile page, under Contact.",
           "To read the files you attach and answer from them, as part of the service you ask for. Nothing from a file is saved as a tool answer until you confirm it.",
         ),
         p(

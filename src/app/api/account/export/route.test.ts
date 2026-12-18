@@ -50,6 +50,10 @@ const rows = {
   consultations: [],
   policies: [],
   files: [],
+
+  contact: [],
+
+  lead: [],
 };
 
 beforeEach(() => {
