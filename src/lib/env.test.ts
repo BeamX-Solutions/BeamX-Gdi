@@ -179,3 +179,25 @@ describe("E2E_FAKE_AI: the scripted fake models (spec 0007)", () => {
     expect(result.error?.issues.map((i) => i.path[0])).toEqual(["E2E_FAKE_AI"]);
   });
 });
+
+describe("envSchema: METRICS_EXCLUDE_DOMAINS for the staff overview and leads (spec 0022, AC-2)", () => {
+  const parse = (value: string | undefined) =>
+    envSchema(false).safeParse({ ...base, METRICS_EXCLUDE_DOMAINS: value });
+
+  it("is an empty list when unset or blank", () => {
+    expect(parse(undefined).data?.METRICS_EXCLUDE_DOMAINS).toEqual([]);
+    expect(parse("").data?.METRICS_EXCLUDE_DOMAINS).toEqual([]);
+  });
+
+  it("splits on commas, trims, lowercases and drops a leading @", () => {
+    expect(
+      parse(" Test.BeamX, @beamxsolutions.com ,,").data
+        ?.METRICS_EXCLUDE_DOMAINS,
+    ).toEqual(["test.beamx", "beamxsolutions.com"]);
+  });
+
+  it("refuses something that is not a domain, such as a full email or a bare word", () => {
+    expect(parse("ada@test.beamx").success).toBe(false);
+    expect(parse("localhost").success).toBe(false);
+  });
+});
