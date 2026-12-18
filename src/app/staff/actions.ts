@@ -8,8 +8,10 @@
 import { headers } from "next/headers";
 import { staffMember } from "@/auth/staff";
 import { billingConfig } from "@/billing/config";
+import { leadInputSchema } from "@/components/staff/lead-format";
 import { adjustInputSchema } from "@/components/staff/staff-format";
 import * as credits from "@/db/queries/credits";
+import * as leads from "@/db/queries/leads";
 import { logEvent } from "@/lib/log";
 
 export type AdjustResult =
@@ -70,4 +72,38 @@ export async function adjustCreditsAction(
     held: result.value.summary.held,
     replayed: result.value.replayed,
   };
+}
+
+export type LeadSaveResult =
+  | { readonly ok: true; readonly changed: boolean }
+  | { readonly ok: false; readonly message: string };
+
+/**
+ * A lead's status and note (spec 0022, AC-14). Checks the staff guard again; the row and
+ * its audit entry are one statement in `leads.setLeadStatus`, which writes nothing when
+ * nothing changed.
+ */
+export async function setLeadStatusAction(
+  input: unknown,
+): Promise<LeadSaveResult> {
+  const staff = await staffMember(await headers());
+  if (staff === null) return { ok: false, message: "Not found" };
+  const parsed = leadInputSchema.safeParse(input);
+  if (!parsed.success)
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "Check the form",
+    };
+  const result = await leads.setLeadStatus(staff.id, parsed.data);
+  if (!result.ok) {
+    switch (result.error.code) {
+      case "note_needs_status":
+        return { ok: false, message: "Pick a status to save a note" };
+      default: {
+        const unreachable: never = result.error.code;
+        return unreachable;
+      }
+    }
+  }
+  return { ok: true, changed: result.value.changed };
 }

@@ -38,6 +38,12 @@ async function StaffFrame({ children }: { readonly children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <Header>
         <nav aria-label="Staff" className="flex items-center gap-1">
+          <Link href="/staff/overview" className={NAV_LINK}>
+            Overview
+          </Link>
+          <Link href="/staff/leads" className={NAV_LINK}>
+            Leads
+          </Link>
           <Link href="/staff" className={NAV_LINK}>
             Clients
           </Link>
