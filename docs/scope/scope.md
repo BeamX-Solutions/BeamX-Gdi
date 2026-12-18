@@ -36,7 +36,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 19 | Public landing page & SEO | Launch | done |
 | 20 | Tool chaining | Slice 6 | in-progress |
 | 21 | Staff console | Slice 6 | in-progress |
-| 22 | Staff overview & leads | Slice 6 | in-progress |
+| 22 | Staff overview & leads | Slice 6 | done |
 
 ## Foundations
 
@@ -314,7 +314,7 @@ spec [0021](../specs/0021-staff-console/index.md) (engineer picks 2026-12-15) ·
 - [ ] Verify it: `/check verify staff console`
 - [ ] Test it: `/test staff console`
 
-### 22. Staff overview & leads · in-progress · Beta
+### 22. Staff overview & leads · done · Beta
 Two more staff pages: an overview of growth, tool completion, cash, credits and AI cost against revenue, and a leads list of clients who asked for a strategy call or whose report shows a weak business, with lead status, notes and CSV export. Clients learn about contact in the privacy notice and can turn it off.
 **Done when:** a staff account sees the last 30 days' numbers, finds a client who opened the booking dialog under Asked for a call, sets them to Contacted with a note and exports the list, all audited, and an opted out client never appears.
 spec [0022](../specs/0022-staff-overview-leads/index.md) (engineer picks 2026-12-18, cross checked) · from the staff review after spec 0021 · code in `src/app/staff/overview`, `src/app/staff/leads`, `src/db/queries/leads.ts`, `src/db/queries/overview.ts`, `src/components/staff/`, `src/components/profile/contact-switch.tsx`
@@ -325,7 +325,7 @@ spec [0022](../specs/0022-staff-overview-leads/index.md) (engineer picks 2026-12
   - [x] Client side consent: contact switch, privacy notice, data export (AC-18 to AC-20)
   - [x] Overview: growth, tools, money, AI spend today (AC-3 to AC-9)
 - [x] Verify it: `/check verify staff overview and leads` (2026-12-19, AC-9's database failure card accepted untested)
-- [ ] Test it: `/test staff overview and leads`
+- [x] Test it: `/test staff overview and leads` · merged in #69, CI integration tests green
 
 ## Launch
 
