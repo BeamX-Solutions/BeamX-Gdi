@@ -36,6 +36,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 19 | Public landing page & SEO | Launch | done |
 | 20 | Tool chaining | Slice 6 | in-progress |
 | 21 | Staff console | Slice 6 | in-progress |
+| 22 | Staff overview & leads | Slice 6 | in-progress |
 
 ## Foundations
 
@@ -260,7 +261,7 @@ spec [0015](../specs/0015-report-pdf-email/index.md) (recommended picks; review 
   - [x] The PDF route, owner only, fonts traced into the bundle (AC-1, AC-7)
   - [x] The report email and its route, accounts only, 5 an hour (AC-5, AC-7)
   - [x] Download PDF and Email me under a ready report, `/design`, end to end (AC-6)
-- [ ] Verify it: `/check verify report pdf & email` · FAIL 2026-12-02: the shared block PDF (Stellar, Beacon) draws the date over the title, the score over the verdict, and its footer and page numbers off the page (AC-1, AC-3); fixed by `/debug` the same day, rerun to confirm; see verify.md
+- [ ] Verify it: `/check verify report pdf & email` · 2026-12-17: layouts fixed and every criterion met, except real email delivery through Resend (not checkable locally); see verify.md
 
 ### 16. Book a consultation · in-progress
 After a report, the assistant offers BeamX's free 30 minute consultation and books it in chat. BeamX staff get the client's context and reports. This is the main success measure. All four standalone tools book through BeamX's Calendly today (`calendly.com/beamxsolutions`).
@@ -313,6 +314,19 @@ spec [0021](../specs/0021-staff-console/index.md) (engineer picks 2026-12-15) ·
 - [ ] Verify it: `/check verify staff console`
 - [ ] Test it: `/test staff console`
 
+### 22. Staff overview & leads · in-progress · Beta
+Two more staff pages: an overview of growth, tool completion, cash, credits and AI cost against revenue, and a leads list of clients who asked for a strategy call or whose report shows a weak business, with lead status, notes and CSV export. Clients learn about contact in the privacy notice and can turn it off.
+**Done when:** a staff account sees the last 30 days' numbers, finds a client who opened the booking dialog under Asked for a call, sets them to Contacted with a note and exports the list, all audited, and an opted out client never appears.
+spec [0022](../specs/0022-staff-overview-leads/index.md) (engineer picks 2026-12-18, cross checked) · from the staff review after spec 0021
+- [x] Design it (spec): `/architect staff overview and leads`
+- [ ] Build it: `/develop staff overview and leads`
+  - [ ] Migration, exclusions and recording the booking dialog open (AC-2, AC-17)
+  - [ ] Leads list: membership, page, status and note, CSV export (AC-1, AC-10 to AC-16)
+  - [ ] Client side consent: contact switch, privacy notice, data export (AC-18 to AC-20)
+  - [ ] Overview: growth, tools, money, AI spend today (AC-3 to AC-9)
+- [ ] Verify it: `/check verify staff overview and leads`
+- [ ] Test it: `/test staff overview and leads`
+
 ## Launch
 
 ### 18. Privacy, terms & consent · done · Beta
@@ -343,6 +357,9 @@ Left out of the current build pass, kept here so the plan stays honest.
 - **Accessibility audit (WCAG AA)**: a full pass beyond the base components' keyboard support
 - **General business advisor**: open business questions beyond the four tools · needs a decision
 - **More languages**: localized interface and reports
+- **Overview history beyond 30 days**: a daily totals table written by the daily job, for 90 day and all time trends (from spec 0022)
+- **Staff roles and management**: Admin and Support roles, add and remove staff in the app, decide who sees money numbers (from specs 0021 and 0022) · needs a decision
+- **Staff problems queue and support actions**: failed or stuck reports with retry, failed payments, unreadable files, resend a report email, refunds (from the staff review, 2026-12-17) · needs a decision
 - **Chat Stop button**: stop a streaming reply and pay only for what arrived, via a stop endpoint that aborts the AI call across function instances (from spec 0004) · needs a decision
 
 ## Legend

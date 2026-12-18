@@ -1,8 +1,18 @@
-# Verify: Report PDF and email · spec 0015 · updated 2026-12-02
+# Verify: Report PDF and email · spec 0015 · updated 2026-12-17
 
 _Steps derived from spec 0015 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
 
-## Fixed by `/debug` (2026-12-02) · rerun `/check verify` to confirm
+## Recorded by `/check verify` (2026-12-17) · met, except real email delivery
+
+- Ran on `main` at d001e00 with `pnpm dev` against the dev branch. Pages were rendered to images with pdf.js in a headless browser and looked at one by one.
+- AC-1, AC-3 met: the layout fixes hold. A real Stellar report (4 pages) and a two page Beacon fixture with a long business name: the name wraps clear of the logo, the date sits under it, the score sits above the verdict, the header repeats on every page, and "beamxsolutions.com" with "1 / 4" … "4 / 4" sits at the foot of every page. The route gives `200 application/pdf`, `BeamX-Stellar-2026-12-17.pdf`, `%PDF-`; another account and an unknown run get `404`; no session gets `401`.
+- AC-2 met by eye: the Luna plan (14 pages) has the cover, the contents with page numbers, the eight sections and Next Steps ending "Book a free strategy call with BeamX to get started."; nothing overlaps.
+- AC-4 met: Montserrat in every PDF, bold and regular weights render as expected, brand blues and orange show. The embedded subsets are all named `Montserrat-Thin` (naming only).
+- AC-5 partly: the email route answers `200 {"sentTo":"f***@test.beamx"}` for an account. Real delivery through Resend is still unchecked (no Resend key locally): send one from the live app and check the inbox.
+- AC-6: the `/design` "Keep this report" axe scans pass in CI (e2e on PR #65, both themes).
+- AC-7 met: the only event is `report_emailed` with `runId`.
+
+## Fixed by `/debug` (2026-12-02) · confirmed by the 2026-12-17 run
 
 - Overlaps: the page's `lineHeight: 1.45` reaches every child as a fixed 14.5 points, not a ratio, so the 20 point title and the 28 point score got 14.5 point lines (measured: wrapped title lines 14.5 apart). The title, headings and score now set their own `lineHeight` (title lines 24 apart). The header's text column now has `flex: 1` and a gap, so a long business name wraps before the logo.
 - Footer: react-pdf 4.9 misplaces a `fixed` absolute element anchored with `bottom` (y 6598 on page 1, 474310 on page 2), and an explicit height drops the page number. Anchored from the top instead (`A4_HEIGHT - 36`): "beamxsolutions.com" and "1 / 2", "2 / 2" now sit 28 points above the bottom edge of every page. Checked by eye on a two page Beacon PDF with a long business name.
@@ -31,14 +41,14 @@ _Steps derived from spec 0015 acceptance criteria. `/check verify` runs these; `
 ## UI / manual
 
 - [x] A ready Stellar report shows Download PDF and Email me this report under it → AC-6
-- [ ] Download PDF saves `BeamX-Stellar-<day>.pdf`; it opens with the BeamX header, "Your Stellar report", the date, every panel section in order, and "beamxsolutions.com" with page numbers in the footer → AC-1, AC-3
-- [ ] A Beacon PDF shows the business name in its header, the score, the five area bars and the advisory sections → AC-3
-- [ ] A Luna PDF has the cover, the contents with page numbers, the eight sections, and Next Steps ending "Book a free strategy call with BeamX to get started." → AC-2
-- [ ] The PDFs use Montserrat and the brand blues → AC-4
+- [x] Download PDF saves `BeamX-Stellar-<day>.pdf`; it opens with the BeamX header, "Your Stellar report", the date, every panel section in order, and "beamxsolutions.com" with page numbers in the footer → AC-1, AC-3
+- [x] A Beacon PDF shows the business name in its header, the score, the five area bars and the advisory sections → AC-3
+- [x] A Luna PDF has the cover, the contents with page numbers, the eight sections, and Next Steps ending "Book a free strategy call with BeamX to get started." → AC-2
+- [x] The PDFs use Montserrat and the brand blues → AC-4
 - [ ] Email me this report (signed in) → "Sent to a***@gmail.com"; the email arrives with the PDF attached, the headline, an Open the chat button that opens this chat, and the strategy call line → AC-5, AC-6
 - [x] A guest sees "Want it by email? Create a free account", which opens sign up → AC-5, AC-6
 - [x] Send six emails within an hour → the sixth shows the hourly limit message → AC-5
-- [ ] `/design`: the four "Keep this report" states pass axe in both themes → AC-6
+- [x] `/design`: the four "Keep this report" states pass axe in both themes → AC-6
 
 ## Value sourcing
 
