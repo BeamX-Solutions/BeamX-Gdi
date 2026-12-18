@@ -3,6 +3,7 @@ import {
   adjustProblem,
   confirmLine,
   formatDay,
+  formatTime,
   formatNaira,
   scoreOf,
   signed,
@@ -80,6 +81,11 @@ describe("formatting", () => {
   it("formats a Postgres timestamp as a Lagos day", () => {
     expect(formatDay("2026-12-15 23:30:00.123456+00")).toBe("16 Dec 2026");
     expect(formatDay(null)).toBe("None");
+  });
+  it("formats the time in Lagos too, so a late UTC hour sits on the right day", () => {
+    expect(formatDay("2026-12-16T23:04:17.349Z")).toBe("17 Dec 2026");
+    expect(formatTime("2026-12-16T23:04:17.349Z")).toBe("00:04");
+    expect(formatTime("2026-12-15 10:04:05.123+00")).toBe("11:04");
   });
   it("formats kobo as naira", () => {
     expect(formatNaira(1250000)).toBe("₦12,500");

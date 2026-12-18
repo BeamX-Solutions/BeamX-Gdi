@@ -36,6 +36,9 @@ export const CARRY_INSTRUCTIONS = `You read the answers and the finished report 
 Rules:
 - Only propose an answer the earlier run clearly supports: something the client answered, or a finding the report states about their business. Never invent figures, names or facts.
 - When the earlier run does not settle a question, leave it out. An empty list is a good answer.
+- Do not fill in what is typical for this kind of business. A choice needs the client's own answer, or a report finding that says it about them.
+- BeamX and its tools (Stellar, Beacon, Luna) are never the client's business name or brand. If the client never gave a business name, leave that question out.
+- A business that has not launched yet has no customers, sales, staff or results so far. Leave out questions about its current customers, repeat buyers, referrals, leads or sales.
 - For a single choice question, use one option value. For multiple choice, a list of option values. For a scale, a whole number in range. For text, a short plain answer; for a number or money question, a plain number with no units or commas.
 - ${DATA_BLOCK_RULE}`;
 
@@ -94,6 +97,21 @@ export type CarryInput = {
   readonly runId: string;
 };
 
+/**
+ * Drops a proposal whose whole text is one of our own names (a business called
+ * "Stellar" is the helper reading the report title, not a fact). Pure.
+ */
+export const withoutToolNames = (
+  facts: readonly KnownFact[],
+  names: readonly string[],
+): readonly KnownFact[] => {
+  const ours = new Set(names.map((n) => n.trim().toLowerCase()));
+  return facts.filter(
+    (f) =>
+      typeof f.value !== "string" || !ours.has(f.value.trim().toLowerCase()),
+  );
+};
+
 /** Proposes answers from the earlier run, parsed and visible; `[]` on any failure. */
 export const extractFromRun = async (
   deps: ExtractDeps,
@@ -121,7 +139,10 @@ export const extractFromRun = async (
     await deps
       .recordUsage(usageInput(deps, input, resolved.id, result.usage, "carry"))
       .catch(() => undefined);
-    const facts = usableFacts(input.tool, input.answers, result.output.answers);
+    const facts = withoutToolNames(
+      usableFacts(input.tool, input.answers, result.output.answers),
+      [input.tool.name, input.source.toolName, "BeamX"],
+    );
     log(
       facts.length > 0 ? "ok" : "empty",
       result.output.answers.length,
