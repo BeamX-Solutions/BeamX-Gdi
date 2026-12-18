@@ -42,7 +42,7 @@ export function HistoryRail({
     <aside
       aria-label="Chat history"
       className={cn(
-        "flex h-full shrink-0 flex-col gap-2 border-r bg-background p-2",
+        "flex h-full shrink-0 flex-col gap-2 border-r bg-card p-2",
         collapsed ? "w-14 items-center" : "w-full lg:w-64",
       )}
     >

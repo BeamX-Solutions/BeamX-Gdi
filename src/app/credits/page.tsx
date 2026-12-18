@@ -24,7 +24,14 @@ import {
   paymentBanner,
 } from "@/components/credits/credit-copy";
 import { CreditsBanner } from "@/components/credits/credits-banner";
+import {
+  PageHeader,
+  Panel,
+  StatCard,
+  StatGrid,
+} from "@/components/page/page-parts";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AccountNav } from "@/components/workspace/account-nav";
 import { Header } from "@/components/workspace/header";
 import * as credits from "@/db/queries/credits";
 import { logEvent } from "@/lib/log";
@@ -46,15 +53,13 @@ export default function CreditsPage({ searchParams }: PageProps<"/credits">) {
   return (
     <div className="flex min-h-dvh flex-col">
       <Header>
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center px-2 text-sm font-medium underline-offset-4 hover:underline"
-        >
-          Back to chat
-        </Link>
+        <AccountNav current="credits" />
       </Header>
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6 md:py-10">
-        <h1 className="text-2xl font-semibold">Credits</h1>
+      <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 md:py-10">
+        <PageHeader
+          title="Credits"
+          description="Tools spend credits when they write your report. Chat is free up to a daily limit."
+        />
         <Suspense fallback={<CreditsSkeleton />}>
           <CreditsContent searchParams={searchParams} />
         </Suspense>
@@ -74,7 +79,7 @@ function CreditsSkeleton() {
 }
 
 const cardClass =
-  "flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground md:p-5";
+  "flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-4 text-card-foreground shadow-xs md:p-5";
 
 /** Grants never block the page: a failure is logged and heals at the next billable action. */
 const claimQuietly = async (userId: string): Promise<void> => {
@@ -167,50 +172,40 @@ async function CreditsContent({
         />
       ) : null}
 
-      <section aria-labelledby="balance-title" className={cardClass}>
+      <section aria-labelledby="balance-title" className="flex flex-col gap-2">
         <h2 id="balance-title" className="sr-only">
           Balance
         </h2>
-        <dl className="grid grid-cols-2 gap-4">
-          <div className="flex min-w-0 flex-col gap-1">
-            <dt className="text-sm text-muted-foreground">Available</dt>
-            <dd
-              data-testid="credits-available"
-              className="text-2xl font-semibold"
-            >
-              {creditsText(summary?.available ?? 0)}
-            </dd>
-          </div>
-          <div className="flex min-w-0 flex-col gap-1">
-            <dt className="text-sm text-muted-foreground">
-              Held for runs in progress
-            </dt>
-            <dd className="text-2xl font-semibold">
-              {creditsText(summary?.held ?? 0)}
-            </dd>
-          </div>
-          {expires !== null ? (
-            <div className="col-span-2 flex flex-col gap-1">
-              <dt className="text-sm text-muted-foreground">Expires</dt>
-              <dd>
-                {expires}, 12 months after your last purchase or tool run.
-              </dd>
-            </div>
-          ) : null}
-        </dl>
+        <StatGrid className="md:grid-cols-3">
+          <StatCard
+            label="Available"
+            tone="primary"
+            value={creditsText(summary?.available ?? 0)}
+          />
+          <StatCard
+            label="Held for runs in progress"
+            value={creditsText(summary?.held ?? 0)}
+          />
+          <StatCard
+            label="Expires"
+            value={expires ?? "Never"}
+            note={
+              expires === null
+                ? "No credits to expire"
+                : "12 months after your last purchase or tool run"
+            }
+          />
+        </StatGrid>
       </section>
 
-      <section aria-labelledby="packs-title" className={cardClass}>
-        <h2 id="packs-title" className="text-lg font-semibold">
-          Buy credits
-        </h2>
+      <Panel title="Buy credits">
         {user.isAnonymous ? (
           <p className="text-sm text-muted-foreground">
             Sign up for a free account in the chat to buy credits. Your answers
             and credits so far are kept.
           </p>
         ) : (
-          <>
+          <div className="flex flex-col gap-4">
             <p className="text-sm text-muted-foreground">
               Paid securely with Paystack, in naira. Prices include VAT.
             </p>
@@ -218,22 +213,20 @@ async function CreditsContent({
               packs={billingConfig.packs}
               buy={startCheckoutAction}
               returnTo={null}
+              layout="cards"
             />
-          </>
+          </div>
         )}
-      </section>
+      </Panel>
 
-      <section aria-labelledby="history-title" className={cardClass}>
-        <h2 id="history-title" className="text-lg font-semibold">
-          History
-        </h2>
+      <Panel title="History">
         <CreditHistory
           entries={page.entries}
           timeZone={billingConfig.chat.dayTimeZone}
           olderHref={olderHref}
           newestHref={cursor === null ? null : "/credits"}
         />
-      </section>
+      </Panel>
     </>
   );
 }

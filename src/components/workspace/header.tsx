@@ -24,7 +24,7 @@ export function Header({
 
   return (
     <header
-      className={`flex ${size === "large" ? "h-16" : "h-14"} shrink-0 items-center gap-2 border-b bg-background px-2 md:px-4`}
+      className={`flex ${size === "large" ? "h-16" : "h-14"} shrink-0 items-center gap-2 border-b bg-card px-2 md:px-4`}
     >
       {showMenuButton ? (
         <Button
