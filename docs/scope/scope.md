@@ -317,13 +317,13 @@ spec [0021](../specs/0021-staff-console/index.md) (engineer picks 2026-12-15) ·
 ### 22. Staff overview & leads · in-progress · Beta
 Two more staff pages: an overview of growth, tool completion, cash, credits and AI cost against revenue, and a leads list of clients who asked for a strategy call or whose report shows a weak business, with lead status, notes and CSV export. Clients learn about contact in the privacy notice and can turn it off.
 **Done when:** a staff account sees the last 30 days' numbers, finds a client who opened the booking dialog under Asked for a call, sets them to Contacted with a note and exports the list, all audited, and an opted out client never appears.
-spec [0022](../specs/0022-staff-overview-leads/index.md) (engineer picks 2026-12-18, cross checked) · from the staff review after spec 0021
+spec [0022](../specs/0022-staff-overview-leads/index.md) (engineer picks 2026-12-18, cross checked) · from the staff review after spec 0021 · code in `src/app/staff/overview`, `src/app/staff/leads`, `src/db/queries/leads.ts`, `src/db/queries/overview.ts`, `src/components/staff/`, `src/components/profile/contact-switch.tsx`
 - [x] Design it (spec): `/architect staff overview and leads`
-- [ ] Build it: `/develop staff overview and leads`
-  - [ ] Migration, exclusions and recording the booking dialog open (AC-2, AC-17)
-  - [ ] Leads list: membership, page, status and note, CSV export (AC-1, AC-10 to AC-16)
-  - [ ] Client side consent: contact switch, privacy notice, data export (AC-18 to AC-20)
-  - [ ] Overview: growth, tools, money, AI spend today (AC-3 to AC-9)
+- [x] Build it: `/develop staff overview and leads`
+  - [x] Migration, exclusions and recording the booking dialog open (AC-2, AC-17)
+  - [x] Leads list: membership, page, status and note, CSV export (AC-1, AC-10 to AC-16)
+  - [x] Client side consent: contact switch, privacy notice, data export (AC-18 to AC-20)
+  - [x] Overview: growth, tools, money, AI spend today (AC-3 to AC-9)
 - [ ] Verify it: `/check verify staff overview and leads`
 - [ ] Test it: `/test staff overview and leads`
 
