@@ -1,9 +1,20 @@
 import Link from "next/link";
-import { leadStatusLabel } from "@/components/staff/lead-format";
+import {
+  EmptyState,
+  PageHeader,
+  Panel,
+  Pill,
+} from "@/components/page/page-parts";
+import {
+  leadStatusLabel,
+  leadStatusTone,
+  leadVerdictTone,
+} from "@/components/staff/lead-format";
 import { LeadStatusEditor } from "@/components/staff/lead-status-editor";
 import { SELECT_CLASS } from "@/components/staff/select-field";
 import { formatDay, formatTime } from "@/components/staff/staff-format";
 import { Button } from "@/components/ui/button";
+import { DownloadIcon } from "lucide-react";
 import {
   leadFiltersQuery,
   leadStatuses,
@@ -53,10 +64,21 @@ export default async function StaffLeadsPage({
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Leads</h1>
-        <p className="text-sm text-muted-foreground">{TAB_HINT[filters.tab]}</p>
-      </div>
+      <PageHeader
+        title="Leads"
+        description={TAB_HINT[filters.tab]}
+        actions={
+          <Button asChild variant="outline">
+            <a
+              href={`/staff/leads/export${leadFiltersQuery(filters)}`}
+              download
+            >
+              <DownloadIcon aria-hidden />
+              Export CSV
+            </a>
+          </Button>
+        }
+      />
 
       <nav aria-label="Lead groups" className="flex gap-1 border-b">
         {TABS.map(({ tab, label }) => {
@@ -66,9 +88,9 @@ export default async function StaffLeadsPage({
               key={tab}
               href={`/staff/leads${leadFiltersQuery({ ...filters, tab })}`}
               aria-current={current ? "page" : undefined}
-              className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-medium ${
+              className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-medium transition-colors ${
                 current
-                  ? "border-primary text-foreground"
+                  ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -78,27 +100,27 @@ export default async function StaffLeadsPage({
         })}
       </nav>
 
-      <FilterForm filters={filters} />
-
-      {!page.ok ? (
-        <p className="text-sm text-muted-foreground">
-          That page link is out of date.{" "}
-          <Link
-            href={`/staff/leads${leadFiltersQuery(filters)}`}
-            className={`${LINK} text-primary`}
-          >
-            Start from the first page
-          </Link>
-        </p>
-      ) : views.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No leads match.</p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {views.map((v) => (
-            <LeadItem key={v.row.userId} view={v} tab={filters.tab} />
-          ))}
-        </ul>
-      )}
+      <Panel flush title={<FilterForm filters={filters} />}>
+        {!page.ok ? (
+          <EmptyState>
+            That page link is out of date.{" "}
+            <Link
+              href={`/staff/leads${leadFiltersQuery(filters)}`}
+              className={`${LINK} text-primary`}
+            >
+              Start from the first page
+            </Link>
+          </EmptyState>
+        ) : views.length === 0 ? (
+          <EmptyState>No leads match.</EmptyState>
+        ) : (
+          <ul className="divide-y">
+            {views.map((v) => (
+              <LeadItem key={v.row.userId} view={v} tab={filters.tab} />
+            ))}
+          </ul>
+        )}
+      </Panel>
 
       {page.ok && page.value.next ? (
         <Link
@@ -117,12 +139,12 @@ function FilterForm({ filters }: { readonly filters: LeadFilters }) {
     <form
       method="get"
       action="/staff/leads"
-      className="flex flex-col gap-3 md:flex-row md:items-end"
+      className="flex w-full flex-col gap-3 py-2 font-normal md:flex-row md:flex-wrap md:items-end"
     >
       {filters.tab !== "asked" ? (
         <input type="hidden" name="tab" value={filters.tab} />
       ) : null}
-      <label className="flex flex-col gap-2 text-sm font-medium md:w-40">
+      <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground md:w-40">
         Tool
         <select
           name="tool"
@@ -134,7 +156,7 @@ function FilterForm({ filters }: { readonly filters: LeadFilters }) {
           <option value="beacon">Beacon</option>
         </select>
       </label>
-      <label className="flex flex-col gap-2 text-sm font-medium md:w-44">
+      <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground md:w-44">
         Lead status
         <select
           name="status"
@@ -149,7 +171,7 @@ function FilterForm({ filters }: { readonly filters: LeadFilters }) {
           ))}
         </select>
       </label>
-      <label className="flex flex-col gap-2 text-sm font-medium md:w-40">
+      <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground md:w-40">
         Period
         <select
           name="period"
@@ -162,16 +184,7 @@ function FilterForm({ filters }: { readonly filters: LeadFilters }) {
           <option value="all">All time</option>
         </select>
       </label>
-      <div className="flex gap-2">
-        <Button type="submit" variant="outline">
-          Apply
-        </Button>
-        <Button asChild variant="ghost">
-          <a href={`/staff/leads/export${leadFiltersQuery(filters)}`} download>
-            Export CSV
-          </a>
-        </Button>
-      </div>
+      <Button type="submit">Apply</Button>
     </form>
   );
 }
@@ -185,36 +198,39 @@ function LeadItem({
 }) {
   const { row } = view;
   const client = `/staff/clients/${row.userId}`;
+  const who =
+    [row.name, view.businessName, view.industry]
+      .filter((x) => x !== null && x !== "")
+      .join(" · ") || "No name or business yet";
   return (
-    <li className="flex flex-col gap-3 rounded-xl border p-4 md:flex-row md:items-start md:justify-between">
-      <div className="flex min-w-0 flex-col gap-1 text-sm">
-        <Link href={client} className={`${LINK} font-medium break-all`}>
+    <li className="flex flex-col gap-3 px-4 py-4 md:flex-row md:items-start md:justify-between">
+      <div className="flex min-w-0 flex-col gap-1.5 text-sm">
+        <Link
+          href={client}
+          className={`${LINK} text-base font-semibold break-all`}
+        >
           {row.email}
         </Link>
-        <p className="text-muted-foreground">
-          {[row.name, view.businessName, view.industry]
-            .filter((s) => s !== null && s !== "")
-            .join(" · ") || "No name or business yet"}
-        </p>
-        <p>
+        <p className="text-muted-foreground">{who}</p>
+        <div className="flex flex-wrap items-center gap-2">
           {row.report ? (
             <>
               <Link
                 href={`${client}/runs/${row.report.runId}`}
-                className={LINK}
+                className={`${LINK} font-medium text-primary`}
               >
                 {view.tool}
-              </Link>{" "}
-              <span className="tabular-nums">
-                {view.score === "" ? "" : `${view.score}/100`}
-              </span>
-              {view.verdict ? ` · ${view.verdict}` : ""}
-              <span className="text-muted-foreground"> · {view.reportDay}</span>
+                {view.score === "" ? "" : ` ${view.score}/100`}
+              </Link>
+              {view.verdict ? (
+                <Pill tone={leadVerdictTone(view.verdict)}>{view.verdict}</Pill>
+              ) : null}
+              <span className="text-muted-foreground">{view.reportDay}</span>
             </>
           ) : (
             <span className="text-muted-foreground">No report</span>
           )}
-        </p>
+        </div>
         {tab === "asked" && view.callStatus ? (
           <p>
             {view.callStatus}
@@ -227,15 +243,15 @@ function LeadItem({
           </p>
         ) : null}
         {row.note ? (
-          <p className="whitespace-pre-line text-muted-foreground">
+          <p className="rounded-md bg-secondary px-3 py-2 whitespace-pre-line text-muted-foreground">
             {row.note}
           </p>
         ) : null}
       </div>
       <div className="flex shrink-0 flex-col items-start gap-2 text-sm md:items-end">
-        <span className="font-medium">{view.statusLabel}</span>
+        <Pill tone={leadStatusTone(row.status)}>{view.statusLabel}</Pill>
         {row.statusUpdatedAt ? (
-          <span className="text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {row.statusUpdatedBy ?? "Former staff"},{" "}
             {formatDay(row.statusUpdatedAt)} {formatTime(row.statusUpdatedAt)}
           </span>

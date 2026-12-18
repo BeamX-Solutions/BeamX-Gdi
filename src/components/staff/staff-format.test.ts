@@ -7,6 +7,7 @@ import {
   formatNaira,
   scoreOf,
   signed,
+  statusPill,
 } from "./staff-format";
 
 const ID = "0193b3a0-0000-7000-8000-000000000001";
@@ -93,5 +94,27 @@ describe("formatting", () => {
   it("signs amounts", () => {
     expect(signed(5)).toBe("+5");
     expect(signed(-5)).toBe("-5");
+  });
+});
+
+describe("statusPill", () => {
+  it("colors finished, open, paused and failed states", () => {
+    expect(statusPill("completed")).toEqual({
+      tone: "good",
+      label: "Completed",
+    });
+    expect(statusPill("in_progress")).toEqual({
+      tone: "blue",
+      label: "In progress",
+    });
+    expect(statusPill("paused").tone).toBe("caution");
+    expect(statusPill("failed").tone).toBe("risk");
+    expect(statusPill("canceled").tone).toBe("neutral");
+  });
+  it("keeps an unknown status readable and grey", () => {
+    expect(statusPill("on_hold")).toEqual({
+      tone: "neutral",
+      label: "On hold",
+    });
   });
 });

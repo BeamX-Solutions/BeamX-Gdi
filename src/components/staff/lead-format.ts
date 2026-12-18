@@ -106,3 +106,40 @@ export const LEAD_CSV_HEADER = [
 /** `BeamX-leads-2026-12-18.csv` for a Lagos date. */
 export const leadCsvName = (lagosDay: string): string =>
   `BeamX-leads-${lagosDay}.csv`;
+
+/** The pill color for a lead status: open work in blue, outcomes in green or grey. */
+export const leadStatusTone = (
+  status: LeadStatus,
+): "neutral" | "blue" | "good" | "caution" => {
+  switch (status) {
+    case "new":
+      return "blue";
+    case "contacted":
+      return "caution";
+    case "call_booked":
+    case "won":
+      return "good";
+    case "not_interested":
+      return "neutral";
+    default: {
+      const never: never = status;
+      return never;
+    }
+  }
+};
+
+/**
+ * The pill color for a verdict from `leadVerdict`: Stellar's level by name, a Beacon
+ * area by its percentage (under 50% is weak). Grey when there is nothing to read.
+ */
+export const leadVerdictTone = (
+  verdict: string,
+): "neutral" | "good" | "caution" | "risk" => {
+  if (verdict === "Red") return "risk";
+  if (verdict === "Yellow") return "caution";
+  if (verdict === "Green") return "good";
+  const pct = /(\d+)%$/.exec(verdict);
+  if (pct?.[1] === undefined) return "neutral";
+  const n = Number(pct[1]);
+  return n < 30 ? "risk" : n < 50 ? "caution" : "good";
+};

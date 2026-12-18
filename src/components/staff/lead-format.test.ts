@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { getReader } from "@/tools/registry";
 import {
+  leadStatusTone,
+  leadVerdictTone,
   csvCell,
   leadCsvName,
   leadInputSchema,
@@ -98,5 +100,32 @@ describe("csv", () => {
   });
   it("names the file by the Lagos day", () => {
     expect(leadCsvName("2026-12-18")).toBe("BeamX-leads-2026-12-18.csv");
+  });
+});
+
+describe("leadStatusTone", () => {
+  it("gives every status a tone", () => {
+    expect(leadStatusTone("new")).toBe("blue");
+    expect(leadStatusTone("contacted")).toBe("caution");
+    expect(leadStatusTone("call_booked")).toBe("good");
+    expect(leadStatusTone("won")).toBe("good");
+    expect(leadStatusTone("not_interested")).toBe("neutral");
+  });
+});
+
+describe("leadVerdictTone", () => {
+  it("reads Stellar levels", () => {
+    expect(leadVerdictTone("Red")).toBe("risk");
+    expect(leadVerdictTone("Yellow")).toBe("caution");
+    expect(leadVerdictTone("Green")).toBe("good");
+  });
+  it("reads a Beacon area by its percentage", () => {
+    expect(leadVerdictTone("Marketing 20%")).toBe("risk");
+    expect(leadVerdictTone("Sales 45%")).toBe("caution");
+    expect(leadVerdictTone("Operations 50%")).toBe("good");
+  });
+  it("is neutral for blank or unknown text", () => {
+    expect(leadVerdictTone("")).toBe("neutral");
+    expect(leadVerdictTone("Something")).toBe("neutral");
   });
 });
