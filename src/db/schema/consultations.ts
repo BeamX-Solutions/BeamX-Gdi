@@ -43,6 +43,8 @@ export const consultation = pgTable(
     updatedAt: ts("updated_at").notNull().defaultNow(),
     bookedAt: ts("booked_at"),
     canceledAt: ts("canceled_at"),
+    /** First time the client opened the booking dialog (spec 0022, AC-17); set once. */
+    openedAt: ts("opened_at"),
   },
   (t) => [
     index("consultation_user_idx").on(t.userId),

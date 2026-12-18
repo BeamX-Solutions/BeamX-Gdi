@@ -23,6 +23,10 @@ const empty = {
   consultations: [],
   policies: [],
   files: [],
+
+  contact: [],
+
+  lead: [],
 };
 
 const deps = (over: Partial<Deps> = {}): Deps => ({

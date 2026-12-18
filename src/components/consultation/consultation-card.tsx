@@ -137,7 +137,10 @@ export function ConsultationCard({
     <>
       <ConsultationCardView
         view={cardView(live, scheduledAt !== null)}
-        onBook={() => setOpen(true)}
+        onBook={() => {
+          setOpen(true);
+          markOpened(consultationId);
+        }}
       />
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="flex h-[90dvh] max-w-3xl flex-col gap-3 p-4 sm:p-6">
@@ -158,6 +161,19 @@ export function ConsultationCard({
     </>
   );
 }
+
+/**
+ * Tells the server the booking dialog opened (spec 0022, AC-17), so staff see the
+ * client asked for a call even on Calendly's free plan. Fire and forget: the dialog
+ * never waits, and a failure is silent.
+ */
+const markOpened = (id: string): void => {
+  void fetch(`/api/consultations/${id}/opened`, {
+    method: "POST",
+    cache: "no-store",
+    keepalive: true,
+  }).catch(() => undefined);
+};
 
 const readLive = async (id: string): Promise<LiveConsultation | null> => {
   try {

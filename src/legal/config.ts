@@ -32,9 +32,9 @@ export const LEGAL: LegalConfig = {
     "97 Adeola Odeku Street, 2nd Floor, Union Bank Building, Victoria Island, Lagos, Nigeria",
   privacyEmail: "info@beamxsolutions.com",
   termsVersion: "2026-11-28",
-  privacyVersion: "2026-12-16",
+  privacyVersion: "2026-12-18",
   termsUpdated: "2026-11-28",
-  privacyUpdated: "2026-12-16",
+  privacyUpdated: "2026-12-18",
 };
 
 /** The `LEGAL` fields that still hold a placeholder. Pure (AC-9). */

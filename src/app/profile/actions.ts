@@ -7,6 +7,7 @@
  */
 import { headers } from "next/headers";
 import { sessionUser } from "@/auth/session";
+import * as contact from "@/db/queries/contact";
 import * as profile from "@/db/queries/profile";
 import { logEvent } from "@/lib/log";
 import { factFromEdit, isFactKey } from "@/tools/registry";
@@ -35,4 +36,16 @@ export async function removeFactAction(key: string): Promise<void> {
   if (userId === null || !isFactKey(key)) return;
   await profile.removeFact(userId, key);
   logEvent("profile_fact_removed", { userId, key });
+}
+
+/**
+ * The contact switch (spec 0022, AC-18): saves at once. True when saved; false for a
+ * guest (guests never see the switch) or a value that is not a boolean.
+ */
+export async function setContactAction(allow: unknown): Promise<boolean> {
+  const userId = await accountId();
+  if (userId === null || typeof allow !== "boolean") return false;
+  await contact.setAllowed(userId, allow);
+  logEvent("contact_preference_set", { userId, allow });
+  return true;
 }

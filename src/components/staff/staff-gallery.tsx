@@ -1,10 +1,15 @@
 "use client";
 
+import { ContactSwitch } from "@/components/profile/contact-switch";
 import { AdjustCreditsForm } from "./adjust-credits-form";
+import { LeadStatusEditor } from "./lead-status-editor";
 
 const CLIENT = "0193b3a0-0000-7000-8000-000000000001";
 
-/** The staff credit correction on fixture props, for `/design` (spec 0021). */
+/**
+ * The staff credit correction (spec 0021), the lead status editor and the client's
+ * contact switch (spec 0022) on fixture props, for `/design`.
+ */
 export function StaffGallery() {
   return (
     <div className="grid gap-6 md:grid-cols-2">
@@ -38,6 +43,22 @@ export function StaffGallery() {
             })}
           />
         </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="font-semibold">Lead status</h3>
+        <div className="rounded-xl border bg-card p-4 text-card-foreground md:p-5">
+          <LeadStatusEditor
+            clientId={CLIENT}
+            email="ada@adabakery.ng"
+            status="contacted"
+            note="Called on Monday, wants a call after the holidays"
+            onSave={async () => ({ ok: true, changed: false })}
+          />
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="font-semibold">Contact switch (profile page)</h3>
+        <ContactSwitch allowed onChange={async () => true} />
       </div>
     </div>
   );

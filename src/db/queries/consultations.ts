@@ -74,6 +74,22 @@ export const get = async (
   return rows[0] ?? null;
 };
 
+/**
+ * Spec 0022, AC-17: the client opened the booking dialog. Keeps the first open time
+ * (`coalesce`), whatever the call's status. False when the call is not the user's.
+ */
+export const markOpened = async (
+  userId: string,
+  id: string,
+): Promise<boolean> => {
+  const rows = await db
+    .update(consultation)
+    .set({ openedAt: sql`coalesce(${consultation.openedAt}, now())` })
+    .where(and(eq(consultation.id, id), eq(consultation.userId, userId)))
+    .returning({ id: consultation.id });
+  return rows.length > 0;
+};
+
 /** Who a booking or cancel belongs to, for the webhook's follow ups. */
 export type Moved = {
   readonly id: string;

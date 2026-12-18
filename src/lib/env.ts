@@ -10,6 +10,15 @@ const staffEmailList = (v: unknown): string[] =>
         .filter((e) => e !== "")
     : [];
 
+/** `METRICS_EXCLUDE_DOMAINS` as a list: split on commas, trimmed, lowercased, a leading `@` dropped. */
+const domainList = (v: unknown): string[] =>
+  typeof v === "string"
+    ? v
+        .split(",")
+        .map((d) => d.trim().toLowerCase().replace(/^@/, ""))
+        .filter((d) => d !== "")
+    : [];
+
 const limit = (fallback: number) =>
   z.preprocess(
     (v) => (v === "" ? undefined : v),
@@ -73,6 +82,12 @@ const schema = z.object({
   // The staff console's allowlist (spec 0021): comma separated emails, trimmed and
   // lowercased. Empty means no staff, and the app still boots.
   STAFF_EMAILS: z.preprocess(staffEmailList, z.array(z.email()).readonly()),
+  // Email domains left out of the staff overview and leads (spec 0022, AC-2), for demo
+  // and test accounts. Comma separated, case insensitive. Empty leaves only staff out.
+  METRICS_EXCLUDE_DOMAINS: z.preprocess(
+    domainList,
+    z.array(z.string().regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/)).readonly(),
+  ),
   // Vercel Cron's bearer token for `/api/cron/billing` (spec 0004). Without it the cron
   // route refuses every call. Required in production.
   CRON_SECRET: z.preprocess(
@@ -272,6 +287,7 @@ export const env: Env = skip
       LIMIT_RUNS_PER_IP: rawLimit(process.env.LIMIT_RUNS_PER_IP, 20),
       LIMIT_GUESTS_PER_IP: rawLimit(process.env.LIMIT_GUESTS_PER_IP, 30),
       STAFF_EMAILS: staffEmailList(process.env.STAFF_EMAILS),
+      METRICS_EXCLUDE_DOMAINS: domainList(process.env.METRICS_EXCLUDE_DOMAINS),
       CRON_SECRET: process.env.CRON_SECRET || undefined,
       BILLING_HASH_SECRET: process.env.BILLING_HASH_SECRET || undefined,
       PAYSTACK_SECRET_KEY: process.env.PAYSTACK_SECRET_KEY || undefined,

@@ -17,6 +17,10 @@ const empty: ExportRows = {
   consultations: [],
   policies: [],
   files: [],
+
+  contact: [],
+
+  lead: [],
 };
 
 const at = new Date("2026-11-28T10:00:00.000Z");
@@ -213,5 +217,33 @@ describe("toExport (spec 0017, AC-7)", () => {
 
   it("names the file by day", () => {
     expect(exportFileName("2026-11-28")).toBe("beamx-data-2026-11-28.json");
+  });
+});
+
+describe("toExport contact and lead status (spec 0022, AC-20)", () => {
+  it("says allowed and leaves the lead out when neither row exists", () => {
+    const out = toExport(empty, at);
+    expect(out.contact).toBe("allowed");
+    expect("leadStatus" in out).toBe(false);
+  });
+  it("says opted out and includes the lead status and note when set", () => {
+    const out = toExport(
+      {
+        ...empty,
+        contact: [{ optedOutAt: "2026-12-18 10:00:00+00" }],
+        lead: [
+          {
+            status: "contacted",
+            note: "Called on Monday",
+            updatedAt: "2026-12-18 11:00:00+00",
+          },
+        ],
+      },
+      at,
+    );
+    expect(out.contact).toBe("opted_out");
+    expect(out).toMatchObject({
+      leadStatus: { status: "contacted", note: "Called on Monday" },
+    });
   });
 });
