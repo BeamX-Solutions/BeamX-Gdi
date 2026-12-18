@@ -15,7 +15,10 @@ import {
   toolRunAnswer,
   user,
 } from "../schema";
+import * as consultationsQ from "./consultations";
+import * as contactQ from "./contact";
 import * as conversations from "./conversations";
+import * as exportQ from "./export";
 import type { LeadFilters } from "./lead-filters";
 import * as leads from "./leads";
 import { readOverview } from "./overview";
@@ -495,5 +498,54 @@ describe("readOverview (AC-2, AC-4 to AC-7)", () => {
       creditsUsed: 40,
       aiUsd: 0.15,
     });
+  });
+});
+
+describe("consultations.markOpened (AC-17)", () => {
+  it("keeps the first open for the owner and refuses anyone else", async () => {
+    const owner = await person();
+    const stranger = await person();
+    const conv = await conversations.create(owner);
+    const [row] = await db
+      .insert(consultation)
+      .values({ userId: owner, conversationId: conv.id, status: "canceled" })
+      .returning({ id: consultation.id });
+    const id = row!.id;
+    const openedAt = async () =>
+      (
+        await db
+          .select({ at: consultation.openedAt })
+          .from(consultation)
+          .where(eq(consultation.id, id))
+      )[0]?.at;
+
+    expect(await consultationsQ.markOpened(stranger, id)).toBe(false);
+    expect(await openedAt()).toBeNull();
+    expect(await consultationsQ.markOpened(owner, id)).toBe(true);
+    const first = await openedAt();
+    expect(first).not.toBeNull();
+    expect(await consultationsQ.markOpened(owner, id)).toBe(true);
+    expect(await openedAt()).toBe(first);
+  });
+});
+
+describe("contact.setAllowed and the data export (AC-18, AC-20)", () => {
+  it("writes the opt out once, deletes it on, and the export says which", async () => {
+    const client = await person();
+    await contactQ.setAllowed(client, false);
+    await contactQ.setAllowed(client, false);
+    expect(
+      await db
+        .select()
+        .from(contactPreference)
+        .where(eq(contactPreference.userId, client)),
+    ).toHaveLength(1);
+    expect(await contactQ.allowed(client)).toBe(false);
+    const off = await exportQ.readAll(client);
+    expect(off.contact).toHaveLength(1);
+
+    await contactQ.setAllowed(client, true);
+    expect(await contactQ.allowed(client)).toBe(true);
+    expect((await exportQ.readAll(client)).contact).toHaveLength(0);
   });
 });

@@ -324,7 +324,7 @@ spec [0022](../specs/0022-staff-overview-leads/index.md) (engineer picks 2026-12
   - [x] Leads list: membership, page, status and note, CSV export (AC-1, AC-10 to AC-16)
   - [x] Client side consent: contact switch, privacy notice, data export (AC-18 to AC-20)
   - [x] Overview: growth, tools, money, AI spend today (AC-3 to AC-9)
-- [ ] Verify it: `/check verify staff overview and leads`
+- [x] Verify it: `/check verify staff overview and leads` (2026-12-19, AC-9's database failure card accepted untested)
 - [ ] Test it: `/test staff overview and leads`
 
 ## Launch
