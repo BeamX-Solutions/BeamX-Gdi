@@ -9,3 +9,4 @@ export * from "./consultations";
 export * from "./policies";
 export * from "./audit";
 export * from "./files";
+export * from "./leads";

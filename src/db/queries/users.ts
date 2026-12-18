@@ -47,6 +47,10 @@ export const LINK_EXCLUDED_TABLES = [
   "luna_credit_import",
   "payment",
   "file",
+  // Spec 0022: guests never have rows (the contact switch and lead status refuse
+  // guests), and a move would collide on the user id primary key.
+  "lead_status",
+  "contact_preference",
 ] as const;
 
 export type LinkCounts = {

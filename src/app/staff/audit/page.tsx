@@ -17,6 +17,9 @@ const ACTION_LABEL: Readonly<Record<audit.AuditAction, string>> = {
   staff_denied: "Refused staff access",
   guest_link: "Guest linked to account",
   account_delete: "Deleted account",
+  staff_view_leads: "Viewed leads",
+  staff_export_leads: "Exported leads",
+  staff_lead_update: "Updated lead",
 };
 
 const amountOf = (details: Record<string, unknown>): string => {

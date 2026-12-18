@@ -24,6 +24,31 @@ export const auditDetailsSchemas = {
   staff_denied: z.strictObject({}),
   guest_link: z.strictObject({}),
   account_delete: z.strictObject({}),
+  // Spec 0022: the leads list. Filters and counts only, never a note's text.
+  staff_view_leads: z.strictObject({ tab: z.enum(["asked", "prospects"]) }),
+  staff_export_leads: z.strictObject({
+    tab: z.enum(["asked", "prospects"]),
+    tool: z.enum(["any", "stellar", "beacon"]),
+    status: z.enum([
+      "any",
+      "new",
+      "contacted",
+      "call_booked",
+      "won",
+      "not_interested",
+    ]),
+    period: z.enum(["7", "30", "90", "all"]),
+    count: z.int().nonnegative(),
+  }),
+  staff_lead_update: z.strictObject({
+    status: z.enum([
+      "new",
+      "contacted",
+      "call_booked",
+      "won",
+      "not_interested",
+    ]),
+  }),
 } as const satisfies Record<AuditAction, z.ZodType>;
 
 export type AuditEntry = {

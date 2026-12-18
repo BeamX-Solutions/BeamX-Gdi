@@ -20,6 +20,10 @@ export const auditAction = pgEnum("audit_action", [
   "staff_denied",
   "guest_link",
   "account_delete",
+  // Spec 0022.
+  "staff_view_leads",
+  "staff_export_leads",
+  "staff_lead_update",
 ]);
 
 /**
