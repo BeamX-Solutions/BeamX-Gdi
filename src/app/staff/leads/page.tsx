@@ -16,6 +16,9 @@ import { setLeadStatusAction } from "../actions";
 import { currentStaff } from "../guard";
 import { leadScope, leadView, type LeadView } from "./lead-view";
 
+// Staff data is read fresh on every visit (spec 0021, AC-10), so the page blocks by design.
+export const instant = false;
+
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const LINK = "underline-offset-4 hover:underline";

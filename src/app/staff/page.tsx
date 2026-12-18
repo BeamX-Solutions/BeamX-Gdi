@@ -5,6 +5,9 @@ import { formatDay } from "@/components/staff/staff-format";
 import * as staffQueries from "@/db/queries/staff";
 import { currentStaff } from "./guard";
 
+// Staff data is read fresh on every visit (spec 0021, AC-10), so the page blocks by design.
+export const instant = false;
+
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const one = (v: string | string[] | undefined): string =>

@@ -30,14 +30,17 @@ export default function StaffLayout({
 }
 
 const NAV_LINK =
-  "inline-flex min-h-11 items-center px-2 text-sm font-medium underline-offset-4 hover:underline";
+  "inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-medium whitespace-nowrap underline-offset-4 hover:underline";
 
 async function StaffFrame({ children }: { readonly children: ReactNode }) {
   const staff = await currentStaff();
   return (
     <div className="flex min-h-dvh flex-col">
       <Header>
-        <nav aria-label="Staff" className="flex items-center gap-1">
+        <nav
+          aria-label="Staff"
+          className="flex min-w-0 items-center gap-1 overflow-x-auto"
+        >
           <Link href="/staff/overview" className={NAV_LINK}>
             Overview
           </Link>
