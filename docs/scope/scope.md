@@ -37,6 +37,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 20 | Tool chaining | Slice 6 | in-progress |
 | 21 | Staff console | Slice 6 | in-progress |
 | 22 | Staff overview & leads | Slice 6 | done |
+| 24 | Send a won lead to Hub | Slice 6 | in-progress |
 
 ## Foundations
 
@@ -326,6 +327,19 @@ spec [0022](../specs/0022-staff-overview-leads/index.md) (engineer picks 2026-12
   - [x] Overview: growth, tools, money, AI spend today (AC-3 to AC-9)
 - [x] Verify it: `/check verify staff overview and leads` (2026-12-19, AC-9's database failure card accepted untested)
 - [x] Test it: `/test staff overview and leads` · merged in #69, CI integration tests green
+
+### 24. Send a won lead to Hub · in-progress · Beta
+When a lead is Won, staff press Send to Hub and the client appears in Hub (BeamX's client portal) with their contact and report scores in an internal note, through one signed request from server to server. The first link of a Lens and Hub ecosystem.
+**Done when:** a staff account ticks the consent box on a Won lead, the client appears in Hub with one internal Lens activity row, Lens shows In Hub with a link, the send is audited, and a second send or an existing Hub client only links.
+spec [0023](../specs/0023-send-to-hub/index.md) (engineer picks 2026-12-19, cross checked) · from the Hub ecosystem idea · code in `src/lib/hub.ts`, `src/db/queries/hub.ts`, `src/app/staff/actions.ts`, `src/components/staff/`, and the Hub repo (`app/api/lens/clients`, `lib/lens.ts`)
+- [x] Design it (spec): `/architect send to hub`
+- [ ] Build it: `/develop send to hub`
+  - [ ] Hub endpoint: schema, signature check, match or create, activity row (AC-6 to AC-8, AC-11)
+  - [ ] Lens migration, env and send path: `hub_link`, audit action, payload, signed call, refusals (AC-2 to AC-6, AC-9 to AC-11)
+  - [ ] Lens UI: Send to Hub dialog, button and pill on leads and client page (AC-1 to AC-3, AC-9, AC-10)
+  - [ ] Privacy line, data export and link rules, then secrets in both Vercel projects (AC-12, AC-13)
+- [ ] Verify it: `/check verify send to hub`
+- [ ] Test it: `/test send to hub`
 
 ## Launch
 
