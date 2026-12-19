@@ -54,6 +54,8 @@ const leadRowSchema = z.object({
   status_updated_by: nullableText,
   business_name: z.unknown(),
   industry: z.unknown(),
+  hub_client_id: z.number().int().nullable(),
+  hub_outcome: z.enum(["created", "linked"]).nullable(),
 });
 
 /** One lead as the page and the export read it; scores and facts are parsed by the caller. */
@@ -82,6 +84,11 @@ export type LeadRow = {
   /** Raw stored fact values (`parseFact` them). */
   readonly businessName: unknown;
   readonly industry: unknown;
+  /** Sent to Hub (spec 0023, AC-9), whatever the status is now. */
+  readonly hubLink: {
+    readonly hubClientId: number;
+    readonly outcome: "created" | "linked";
+  } | null;
 };
 
 const toLead = (r: z.infer<typeof leadRowSchema>): LeadRow => ({
@@ -111,6 +118,10 @@ const toLead = (r: z.infer<typeof leadRowSchema>): LeadRow => ({
   statusUpdatedBy: r.status_updated_by,
   businessName: r.business_name,
   industry: r.industry,
+  hubLink:
+    r.hub_client_id !== null && r.hub_outcome !== null
+      ? { hubClientId: r.hub_client_id, outcome: r.hub_outcome }
+      : null,
 });
 
 /** A Beacon run with any category under 50% (AC-10). Casts only real numbers. */
@@ -216,11 +227,13 @@ export const leadsQuery = (
            ls.status::text AS lead_status, ls.note,
            ls.updated_at::text AS status_updated_at, upd.email AS status_updated_by,
            bp.facts->'business_name'->'value' AS business_name,
-           bp.facts->'industry'->'value' AS industry
+           bp.facts->'industry'->'value' AS industry,
+           hl.hub_client_id, hl.outcome::text AS hub_outcome
     ${lead}
     LEFT JOIN lead_status ls ON ls.user_id = u.id
     LEFT JOIN "user" upd ON upd.id = ls.updated_by
     LEFT JOIN business_profile bp ON bp.user_id = u.id
+    LEFT JOIN hub_link hl ON hl.user_id = u.id
     WHERE ${sql.join(conditions, sql` AND `)}
     ORDER BY d.lead_at DESC, u.id DESC
     LIMIT ${limit}`;

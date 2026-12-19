@@ -15,6 +15,7 @@ The privacy notice and terms of use as typed content, plus the `LEGAL` config (c
 
 - Live values the policies quote (tool prices, naira per credit, free chat limits, guest purge days, credit expiry) come in as arguments. The route pages read them from the tool modules, `billingConfig` and `users.PURGE`, so this folder never imports the DB or billing.
 - Bump `termsVersion` / `privacyVersion` (and the matching `…Updated` date) whenever a policy's words change in substance. A new version of either shows every account the updated terms card once, and its OK records both current versions (`currentAcceptances()`, the same list sign up records).
+- The privacy notice's sentence about moving a won client's details to Hub (spec 0023, AC-12) was added without a version bump, by the owner's call: a small addition, not a change of terms.
 - A change to a live value the terms quote (a tool price, a pack price) changes the terms text too. Decide whether it needs a version bump.
 - `[PLACEHOLDER]` marks a value still to supply. `/privacy` and `/terms` call `assertLegalReady(env.VERCEL_ENV)`, so a production build fails while any `LEGAL` field holds one; `legal.test.ts` also fails under `VERCEL_ENV=production`.
 - The policy text is a plain English draft for a lawyer's review, not legal advice. `LEGAL.company` is the brand name from beamxsolutions.com until the registered name is confirmed.

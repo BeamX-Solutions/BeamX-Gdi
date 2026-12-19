@@ -40,6 +40,7 @@ const row = (over: Partial<LeadRow> = {}): LeadRow => ({
   statusUpdatedBy: null,
   businessName: "Ada Bakery",
   industry: "food_beverage",
+  hubLink: null,
   ...over,
 });
 

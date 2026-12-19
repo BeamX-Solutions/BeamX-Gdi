@@ -38,6 +38,7 @@ const row = {
   statusUpdatedBy: "boss@beamx.com",
   businessName: "Ada Bakery",
   industry: null,
+  hubLink: null,
 };
 
 const get = (query = "") =>

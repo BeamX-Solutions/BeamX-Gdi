@@ -10,6 +10,8 @@ import {
   leadStatusTone,
   leadVerdictTone,
 } from "@/components/staff/lead-format";
+import { hubControl } from "@/components/staff/hub-format";
+import { HubSend } from "@/components/staff/hub-send";
 import { LeadStatusEditor } from "@/components/staff/lead-status-editor";
 import { SELECT_CLASS } from "@/components/staff/select-field";
 import { formatDay, formatTime } from "@/components/staff/staff-format";
@@ -23,7 +25,12 @@ import {
   type LeadTab,
 } from "@/db/queries/lead-filters";
 import * as leads from "@/db/queries/leads";
-import { setLeadStatusAction } from "../actions";
+import {
+  previewHubSendAction,
+  sendToHubAction,
+  setLeadStatusAction,
+} from "../actions";
+import { hubConfig, hubHref } from "../hub-view";
 import { currentStaff } from "../guard";
 import { leadScope, leadView, type LeadView } from "./lead-view";
 
@@ -61,6 +68,7 @@ export default async function StaffLeadsPage({
   const cursor = typeof params.cursor === "string" ? params.cursor : undefined;
   const page = await leads.leadsPage(staff.id, filters, leadScope(), cursor);
   const views = page.ok ? page.value.items.map(leadView) : [];
+  const hubConnected = hubConfig() !== null;
 
   return (
     <>
@@ -116,7 +124,12 @@ export default async function StaffLeadsPage({
         ) : (
           <ul className="divide-y">
             {views.map((v) => (
-              <LeadItem key={v.row.userId} view={v} tab={filters.tab} />
+              <LeadItem
+                key={v.row.userId}
+                view={v}
+                tab={filters.tab}
+                hubConnected={hubConnected}
+              />
             ))}
           </ul>
         )}
@@ -192,9 +205,11 @@ function FilterForm({ filters }: { readonly filters: LeadFilters }) {
 function LeadItem({
   view,
   tab,
+  hubConnected,
 }: {
   readonly view: LeadView;
   readonly tab: LeadTab;
+  readonly hubConnected: boolean;
 }) {
   const { row } = view;
   const client = `/staff/clients/${row.userId}`;
@@ -262,6 +277,20 @@ function LeadItem({
           status={row.status}
           note={row.note}
           onSave={setLeadStatusAction}
+        />
+        <HubSend
+          clientId={row.userId}
+          email={row.email}
+          control={hubControl({
+            status: row.status,
+            // The list never shows a client who turned contact off (spec 0022, AC-13).
+            contactOff: false,
+            link: row.hubLink,
+            connected: hubConnected,
+            hrefFor: hubHref,
+          })}
+          onPreview={previewHubSendAction}
+          onSend={sendToHubAction}
         />
       </div>
     </li>

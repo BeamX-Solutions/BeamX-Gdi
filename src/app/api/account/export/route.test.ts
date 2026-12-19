@@ -54,6 +54,7 @@ const rows = {
   contact: [],
 
   lead: [],
+  hub: [],
 };
 
 beforeEach(() => {

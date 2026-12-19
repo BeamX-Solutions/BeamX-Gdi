@@ -4,6 +4,10 @@
  * `payloadFor`, so they can never differ (AC-3).
  */
 import type { HubContext, HubOutcome } from "@/db/queries/hub";
+import {
+  HUB_CONTACT_OFF_LINE,
+  hubPillLabel,
+} from "@/components/staff/hub-format";
 import { env } from "@/lib/env";
 import {
   hubClientUrl,
@@ -74,25 +78,23 @@ export const hubRefusal = (
 
 export const hubRefusalMessage: Readonly<Record<HubRefusal, string>> = {
   not_found: "This client no longer exists.",
-  contact_opted_out:
-    "This client turned contact off, so Lens won't send them to Hub.",
+  contact_opted_out: `${HUB_CONTACT_OFF_LINE}.`,
   already_sent: "This client is already in Hub.",
   not_won: "Only a Won lead can be sent to Hub.",
   hub_not_configured: "Hub is not connected.",
 };
 
+/** The Hub link for a client id, or null without `HUB_URL`. */
+export const hubHref = (hubClientId: number): string | null =>
+  env.HUB_URL ? hubClientUrl(env.HUB_URL, hubClientId) : null;
+
 /** The pill a sent client shows (AC-9). */
 export type HubPill = { readonly label: string; readonly href: string | null };
-
-export const hubPillLabel: Readonly<Record<HubOutcome, string>> = {
-  created: "In Hub",
-  linked: "Linked in Hub",
-};
 
 export const hubPill = (link: {
   readonly hubClientId: number;
   readonly outcome: HubOutcome;
 }): HubPill => ({
   label: hubPillLabel[link.outcome],
-  href: env.HUB_URL ? hubClientUrl(env.HUB_URL, link.hubClientId) : null,
+  href: hubHref(link.hubClientId),
 });

@@ -1,7 +1,7 @@
 # 0023. Send a won lead to Hub
 
 **Date**: 2026-12-19
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
