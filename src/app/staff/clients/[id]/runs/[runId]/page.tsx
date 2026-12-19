@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildView } from "@/assistant/report-status";
+import { ChevronLeftIcon } from "lucide-react";
+import { PageHeader, Panel, Pill } from "@/components/page/page-parts";
 import { ReportView } from "@/components/report/report-view";
 import { formatDay } from "@/components/staff/staff-format";
 import { isUuid } from "@/db/queries/codecs";
@@ -35,24 +37,26 @@ export default async function StaffReportPage({ params }: Props) {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <Link
-          href={`/staff/clients/${id}`}
-          className="inline-flex min-h-11 items-center self-start text-sm font-medium underline-offset-4 hover:underline"
-        >
-          Back to the client
-        </Link>
-        <h1 className="text-2xl font-semibold">
-          {tool.ok ? tool.value.name : run.toolId} report
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Completed {formatDay(run.completedAt)} · read only
-        </p>
-      </div>
+      <PageHeader
+        crumbs={
+          <Link
+            href={`/staff/clients/${id}`}
+            className="inline-flex min-h-11 items-center gap-1 underline-offset-4 hover:underline md:min-h-6"
+          >
+            <ChevronLeftIcon className="size-4" aria-hidden />
+            Back to the client
+          </Link>
+        }
+        title={`${tool.ok ? tool.value.name : run.toolId} report`}
+        description={`Completed ${formatDay(run.completedAt)}`}
+        actions={<Pill tone="blue">Read only</Pill>}
+      />
       {view?.ok ? (
-        <ReportView blocks={view.value} />
+        <Panel className="p-1 md:p-3">
+          <ReportView blocks={view.value} />
+        </Panel>
       ) : (
-        <p className="text-sm text-muted-foreground">
+        <p className="rounded-lg border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
           {report?.status === "ready"
             ? "This report's stored data can no longer be read."
             : "This report is not ready."}

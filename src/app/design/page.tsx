@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/card";
 import { LandingGallery } from "@/components/landing/landing-gallery";
 import { LegalGallery } from "@/components/legal/legal-gallery";
+import { PageGallery } from "@/components/page/page-gallery";
 import { StaffGallery } from "@/components/staff/staff-gallery";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChatGallery } from "@/components/workspace/chat-gallery";
@@ -278,6 +279,10 @@ export default function DesignPage() {
 
       <Section id="landing" title="Landing page">
         <LandingGallery />
+      </Section>
+
+      <Section id="page" title="Page parts">
+        <PageGallery />
       </Section>
 
       <Section id="staff" title="Staff console">

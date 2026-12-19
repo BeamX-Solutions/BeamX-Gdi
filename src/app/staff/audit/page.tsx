@@ -1,4 +1,12 @@
 import Link from "next/link";
+import {
+  EmptyState,
+  PageHeader,
+  Panel,
+  Pill,
+  table,
+  type PillTone,
+} from "@/components/page/page-parts";
 import { formatDay, formatTime, signed } from "@/components/staff/staff-format";
 import * as audit from "@/db/queries/audit";
 import { isUuid } from "@/db/queries/codecs";
@@ -30,7 +38,20 @@ const amountOf = (details: Record<string, unknown>): string => {
   return typeof amount === "number" ? signed(amount) : "";
 };
 
-const CELL = "px-4 py-2";
+const CELL = table.cell;
+
+/** Changes stand out from views; a refused access is red. */
+const ACTION_TONE: Readonly<Record<audit.AuditAction, PillTone>> = {
+  staff_view_client: "neutral",
+  staff_view_report: "neutral",
+  staff_view_leads: "neutral",
+  staff_export_leads: "blue",
+  staff_lead_update: "blue",
+  staff_credit_adjust: "caution",
+  guest_link: "good",
+  account_delete: "risk",
+  staff_denied: "risk",
+};
 const LINK = "underline-offset-4 hover:underline";
 
 /**
@@ -64,83 +85,87 @@ export default async function StaffAuditPage({
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Audit log</h1>
-        <p className="text-sm text-muted-foreground">
-          Who looked at or changed client data. Kept for 2 years.
-          {filters.actor || filters.subject ? (
-            <>
-              {" "}
-              <Link href="/staff/audit" className={`${LINK} text-primary`}>
-                Clear the filter
-              </Link>
-            </>
-          ) : null}
-        </p>
-      </div>
-      {!page.ok ? (
-        <p className="text-sm text-muted-foreground">
-          That page link is out of date.
-        </p>
-      ) : rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nothing recorded.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full text-sm">
-            <thead className="text-left text-muted-foreground">
-              <tr className="border-b">
-                <th className={`${CELL} font-medium`}>When</th>
-                <th className={`${CELL} font-medium`}>Who</th>
-                <th className={`${CELL} font-medium`}>What</th>
-                <th className={`${CELL} font-medium`}>Client</th>
-                <th className={`${CELL} font-medium`}>Change</th>
-                <th className={`${CELL} font-medium`}>Reason</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id} className="border-b last:border-0">
-                  <td className={`${CELL} whitespace-nowrap`}>
-                    {formatDay(r.at)}{" "}
-                    <span className="text-muted-foreground tabular-nums">
-                      {formatTime(r.at)}
-                    </span>
-                  </td>
-                  <td className={`${CELL} break-all`}>
-                    {r.actorUserId ? (
-                      <Link
-                        href={query({ actor: r.actorUserId })}
-                        className={LINK}
-                      >
-                        {who(r.actorUserId)}
-                      </Link>
-                    ) : (
-                      "System"
-                    )}
-                  </td>
-                  <td className={CELL}>{ACTION_LABEL[r.action]}</td>
-                  <td className={`${CELL} break-all`}>
-                    {r.subjectUserId ? (
-                      <Link
-                        href={query({ subject: r.subjectUserId })}
-                        className={LINK}
-                      >
-                        {who(r.subjectUserId)}
-                      </Link>
-                    ) : (
-                      ""
-                    )}
-                  </td>
-                  <td className={`${CELL} tabular-nums`}>
-                    {amountOf(r.details)}
-                  </td>
-                  <td className={`${CELL} break-words`}>{r.reason ?? ""}</td>
+      <PageHeader
+        title="Audit log"
+        description="Who looked at or changed client data. Kept for 2 years."
+        actions={
+          filters.actor || filters.subject ? (
+            <Link
+              href="/staff/audit"
+              className={`${LINK} inline-flex min-h-11 items-center text-sm font-medium text-primary`}
+            >
+              Clear the filter
+            </Link>
+          ) : null
+        }
+      />
+      <Panel flush>
+        {!page.ok ? (
+          <EmptyState>That page link is out of date.</EmptyState>
+        ) : rows.length === 0 ? (
+          <EmptyState>Nothing recorded.</EmptyState>
+        ) : (
+          <div className={table.wrap}>
+            <table className={table.table}>
+              <thead className={table.head}>
+                <tr className={table.headRow}>
+                  <th className={table.th}>When</th>
+                  <th className={table.th}>Who</th>
+                  <th className={table.th}>What</th>
+                  <th className={table.th}>Client</th>
+                  <th className={table.th}>Change</th>
+                  <th className={table.th}>Reason</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id} className="border-b last:border-0">
+                    <td className={`${CELL} whitespace-nowrap`}>
+                      {formatDay(r.at)}{" "}
+                      <span className="text-muted-foreground tabular-nums">
+                        {formatTime(r.at)}
+                      </span>
+                    </td>
+                    <td className={`${CELL} break-all`}>
+                      {r.actorUserId ? (
+                        <Link
+                          href={query({ actor: r.actorUserId })}
+                          className={LINK}
+                        >
+                          {who(r.actorUserId)}
+                        </Link>
+                      ) : (
+                        "System"
+                      )}
+                    </td>
+                    <td className={CELL}>
+                      <Pill tone={ACTION_TONE[r.action]}>
+                        {ACTION_LABEL[r.action]}
+                      </Pill>
+                    </td>
+                    <td className={`${CELL} break-all`}>
+                      {r.subjectUserId ? (
+                        <Link
+                          href={query({ subject: r.subjectUserId })}
+                          className={LINK}
+                        >
+                          {who(r.subjectUserId)}
+                        </Link>
+                      ) : (
+                        ""
+                      )}
+                    </td>
+                    <td className={`${CELL} tabular-nums`}>
+                      {amountOf(r.details)}
+                    </td>
+                    <td className={`${CELL} break-words`}>{r.reason ?? ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
       {page.ok && page.value.next ? (
         <Link
           href={query({ cursor: page.value.next })}

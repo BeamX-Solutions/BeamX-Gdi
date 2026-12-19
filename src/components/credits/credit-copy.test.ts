@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   balanceLine,
   buyLabel,
+  perCreditLine,
   checkoutErrorLine,
   confirmTitle,
   credits,
@@ -107,5 +108,16 @@ describe("buying copy (spec 0004, AC-8, AC-13, AC-15, AC-21)", () => {
     expect(formatEntryTime("2026-11-23 23:30:00+00", "Africa/Lagos")).toContain(
       "24 Nov 2026",
     );
+  });
+});
+
+describe("perCreditLine", () => {
+  it("says what one credit costs in the pack, rounded", () => {
+    expect(perCreditLine({ id: "p100", credits: 100, priceNgn: 10_000 })).toBe(
+      "₦100 a credit",
+    );
+    expect(
+      perCreditLine({ id: "p1000", credits: 1000, priceNgn: 85_000 }),
+    ).toBe("₦85 a credit");
   });
 });

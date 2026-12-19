@@ -67,6 +67,10 @@ export const EXPIRY_SOON = "Your credits expire soon";
 /** A pack's buy button: "Buy 100 credits for ₦10,000". */
 export const buyLabel = (pack: Pack): string => `Buy ${packLine(pack)}`;
 
+/** What one credit costs in a pack, like `₦90 a credit`. */
+export const perCreditLine = (pack: Pack): string =>
+  `₦${Math.round(pack.priceNgn / pack.credits).toLocaleString("en-NG")} a credit`;
+
 /** Shown on the pack's button while the Paystack page opens. */
 export const BUY_PENDING = "Opening Paystack…";
 

@@ -11,6 +11,8 @@ import { DataControls } from "@/components/profile/data-controls";
 import { ProfileList } from "@/components/profile/profile-list";
 import { profileRows } from "@/components/profile/profile-rows";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader } from "@/components/page/page-parts";
+import { AccountNav } from "@/components/workspace/account-nav";
 import { Header } from "@/components/workspace/header";
 import * as contact from "@/db/queries/contact";
 import * as profile from "@/db/queries/profile";
@@ -36,21 +38,13 @@ export default function ProfilePage() {
   return (
     <div className="flex min-h-dvh flex-col">
       <Header>
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center px-2 text-sm font-medium underline-offset-4 hover:underline"
-        >
-          Back to chat
-        </Link>
+        <AccountNav current="profile" />
       </Header>
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6 md:py-10">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">Business profile</h1>
-          <p className="text-sm text-muted-foreground">
-            What BeamX tools remember about your business, so you are not asked
-            twice. Changes here apply to your next tool run.
-          </p>
-        </div>
+      <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:py-10">
+        <PageHeader
+          title="Business profile"
+          description="What BeamX tools remember about your business, so you are not asked twice. Changes here apply to your next tool run."
+        />
         <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
           <ProfileContent />
         </Suspense>

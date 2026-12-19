@@ -2,13 +2,24 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { billingConfig } from "@/billing/config";
+import {
+  EmptyState,
+  PageHeader,
+  Panel,
+  Pill,
+  StatCard,
+  StatGrid,
+  table,
+} from "@/components/page/page-parts";
 import { AdjustCreditsForm } from "@/components/staff/adjust-credits-form";
 import {
   formatDay,
   formatNaira,
   scoreOf,
   signed,
+  statusPill,
 } from "@/components/staff/staff-format";
+import { ChevronLeftIcon } from "lucide-react";
 import { isUuid } from "@/db/queries/codecs";
 import * as staffQueries from "@/db/queries/staff";
 import { getTool } from "@/tools/registry";
@@ -31,24 +42,9 @@ const toolName = (id: string): string => {
   return tool.ok ? tool.value.name : id;
 };
 
-const LINK = "font-medium underline-offset-4 hover:underline";
+const LINK = "font-medium text-primary underline-offset-4 hover:underline";
 const MORE =
   "inline-flex min-h-11 items-center self-start text-sm font-medium text-primary underline-offset-4 hover:underline";
-
-function Section({
-  title,
-  children,
-}: {
-  readonly title: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <section className="flex min-w-0 flex-col gap-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {children}
-    </section>
-  );
-}
 
 function Table({
   head,
@@ -58,12 +54,12 @@ function Table({
   readonly children: ReactNode;
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl border">
-      <table className="w-full text-sm">
-        <thead className="text-left text-muted-foreground">
-          <tr className="border-b">
+    <div className={table.wrap}>
+      <table className={table.table}>
+        <thead className={table.head}>
+          <tr className={table.headRow}>
             {head.map((h) => (
-              <th key={h} className="px-4 py-2 font-medium">
+              <th key={h} className={table.th}>
                 {h}
               </th>
             ))}
@@ -76,10 +72,18 @@ function Table({
 }
 
 const Empty = ({ text }: { readonly text: string }) => (
-  <p className="text-sm text-muted-foreground">{text}</p>
+  <EmptyState>{text}</EmptyState>
 );
 
-const CELL = "px-4 py-2";
+const StatusPill = ({ status }: { readonly status: string }) => {
+  const p = statusPill(status);
+  return <Pill tone={p.tone}>{p.label}</Pill>;
+};
+
+const CELL = `${table.cell} whitespace-nowrap`;
+const Foot = ({ children }: { readonly children: ReactNode }) => (
+  <div className="border-t px-4">{children}</div>
+);
 
 /**
  * One client (spec 0021, AC-3, AC-5, AC-6): who they are, their runs, credits with the
@@ -107,144 +111,207 @@ export default async function StaffClientPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold break-words">{client.email}</h1>
-        <p className="text-sm text-muted-foreground">
-          {[client.name.trim(), `signed up ${formatDay(client.createdAt)}`]
-            .filter((part) => part !== "")
-            .join(" · ")}
-          {client.isAnonymous ? " · guest" : ""}
-        </p>
-      </div>
-
-      <Section title="Runs">
-        {runs.items.length === 0 ? (
-          <Empty text="No runs yet." />
-        ) : (
-          <Table head={["Tool", "Status", "Started", "Score", "Report"]}>
-            {runs.items.map((r) => {
-              const score = scoreOf(r.scores);
-              return (
-                <tr key={r.id} className="border-b last:border-0">
-                  <td className={CELL}>{toolName(r.toolId)}</td>
-                  <td className={CELL}>{r.status.replace("_", " ")}</td>
-                  <td className={CELL}>{formatDay(r.createdAt)}</td>
-                  <td className={`${CELL} tabular-nums`}>
-                    {score === null ? "None" : `${score} / 100`}
-                  </td>
-                  <td className={CELL}>
-                    {r.reportStatus === "ready" ? (
-                      <Link href={`${base}/runs/${r.id}`} className={LINK}>
-                        Open report
-                      </Link>
-                    ) : (
-                      (r.reportStatus ?? "None")
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </Table>
-        )}
-        {runs.next ? (
-          <Link href={`${base}?runs=${runs.next}`} className={MORE}>
-            Older runs
-          </Link>
-        ) : runsCursor ? (
-          <Link href={base} className={MORE}>
-            Back to the newest runs
-          </Link>
-        ) : null}
-      </Section>
-
-      <Section title="Credits">
-        <p className="text-sm">
-          {account === null ? (
-            "No credit account yet."
-          ) : (
-            <>
-              Balance{" "}
-              <span className="font-semibold tabular-nums">
-                {account.balance}
-              </span>
-              , on hold <span className="tabular-nums">{account.held}</span>
-            </>
-          )}
-        </p>
-        <div className="rounded-xl border bg-card p-4 text-card-foreground md:p-5">
-          <AdjustCreditsForm
-            clientId={client.id}
-            account={account}
-            starterGrant={billingConfig.grants.starter}
-            onSubmit={adjustCreditsAction}
-          />
-        </div>
-        {ledger.items.length === 0 ? (
-          <Empty text="No ledger entries." />
-        ) : (
-          <Table
-            head={["Date", "Kind", "Change", "Balance after", "Reason", "By"]}
+      <PageHeader
+        crumbs={
+          <Link
+            href="/staff"
+            className="inline-flex min-h-11 items-center gap-1 underline-offset-4 hover:underline md:min-h-6"
           >
-            {ledger.items.map((l) => (
-              <tr key={l.id} className="border-b last:border-0">
-                <td className={CELL}>{formatDay(l.createdAt)}</td>
-                <td className={CELL}>{l.kind.replace("_", " ")}</td>
-                <td className={`${CELL} tabular-nums`}>{signed(l.amount)}</td>
-                <td className={`${CELL} tabular-nums`}>{l.balanceAfter}</td>
-                <td className={`${CELL} break-words`}>{l.reason ?? ""}</td>
-                <td className={`${CELL} break-all`}>{l.actor}</td>
-              </tr>
-            ))}
-          </Table>
-        )}
-        {ledger.next ? (
-          <Link href={`${base}?ledger=${ledger.next}`} className={MORE}>
-            Older entries
+            <ChevronLeftIcon className="size-4" aria-hidden />
+            Clients
           </Link>
-        ) : ledgerCursor ? (
-          <Link href={base} className={MORE}>
-            Back to the newest entries
-          </Link>
-        ) : null}
-      </Section>
+        }
+        title={client.email}
+        description={
+          [client.name.trim(), `signed up ${formatDay(client.createdAt)}`]
+            .filter((part) => part !== "")
+            .join(" · ") + (client.isAnonymous ? " · guest" : "")
+        }
+        actions={client.isAnonymous ? <Pill>Guest</Pill> : null}
+      />
 
-      <Section title="Payments">
-        {payments.length === 0 ? (
-          <Empty text="No payments." />
-        ) : (
-          <Table head={["Date", "Amount", "Credits", "Status"]}>
-            {payments.map((p) => (
-              <tr key={p.id} className="border-b last:border-0">
-                <td className={CELL}>{formatDay(p.paidAt ?? p.createdAt)}</td>
-                <td className={`${CELL} tabular-nums`}>
-                  {p.currency === "NGN"
-                    ? formatNaira(p.amountKobo)
-                    : `${p.amountKobo / 100} ${p.currency}`}
-                </td>
-                <td className={`${CELL} tabular-nums`}>{p.credits}</td>
-                <td className={CELL}>{p.status}</td>
-              </tr>
-            ))}
-          </Table>
-        )}
-      </Section>
+      <StatGrid className="md:grid-cols-4">
+        <StatCard
+          label="Credit balance"
+          tone="primary"
+          value={account === null ? "None" : String(account.balance)}
+        />
+        <StatCard
+          label="On hold"
+          value={account === null ? "None" : String(account.held)}
+        />
+        <StatCard label="Payments" value={String(payments.length)} />
+        <StatCard label="Strategy calls" value={String(bookings.length)} />
+      </StatGrid>
 
-      <Section title="Strategy calls">
-        {bookings.length === 0 ? (
-          <Empty text="No calls offered or booked." />
-        ) : (
-          <Table head={["Status", "Call time", "Booked", "Canceled"]}>
-            {bookings.map((b) => (
-              <tr key={b.id} className="border-b last:border-0">
-                <td className={CELL}>{b.status}</td>
-                <td className={CELL}>{formatDay(b.startTime)}</td>
-                <td className={CELL}>{formatDay(b.bookedAt)}</td>
-                <td className={CELL}>{formatDay(b.canceledAt)}</td>
-              </tr>
-            ))}
-          </Table>
-        )}
-      </Section>
+      <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+          <Panel title="Runs" flush>
+            {runs.items.length === 0 ? (
+              <Empty text="No runs yet." />
+            ) : (
+              <Table head={["Tool", "Status", "Started", "Score", "Report"]}>
+                {runs.items.map((r) => {
+                  const score = scoreOf(r.scores);
+                  return (
+                    <tr key={r.id} className={table.row}>
+                      <td className={`${CELL} font-medium`}>
+                        {toolName(r.toolId)}
+                      </td>
+                      <td className={CELL}>
+                        <StatusPill status={r.status} />
+                      </td>
+                      <td className={CELL}>{formatDay(r.createdAt)}</td>
+                      <td className={`${CELL} tabular-nums`}>
+                        {score === null ? "None" : `${score} / 100`}
+                      </td>
+                      <td className={CELL}>
+                        {r.reportStatus === "ready" ? (
+                          <Link href={`${base}/runs/${r.id}`} className={LINK}>
+                            Open report
+                          </Link>
+                        ) : r.reportStatus ? (
+                          <StatusPill status={r.reportStatus} />
+                        ) : (
+                          "None"
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </Table>
+            )}
+            {runs.next ? (
+              <Foot>
+                <Link href={`${base}?runs=${runs.next}`} className={MORE}>
+                  Older runs
+                </Link>
+              </Foot>
+            ) : runsCursor ? (
+              <Foot>
+                <Link href={base} className={MORE}>
+                  Back to the newest runs
+                </Link>
+              </Foot>
+            ) : null}
+          </Panel>
+
+          <Panel title="Credit ledger" flush>
+            {ledger.items.length === 0 ? (
+              <Empty text="No ledger entries." />
+            ) : (
+              <Table
+                head={[
+                  "Date",
+                  "Kind",
+                  "Change",
+                  "Balance after",
+                  "Reason",
+                  "By",
+                ]}
+              >
+                {ledger.items.map((l) => (
+                  <tr key={l.id} className={table.row}>
+                    <td className={CELL}>{formatDay(l.createdAt)}</td>
+                    <td className={CELL}>{l.kind.replace("_", " ")}</td>
+                    <td
+                      className={`${CELL} font-medium tabular-nums ${l.amount < 0 ? "text-verdict-risk-strong" : "text-verdict-good-strong"}`}
+                    >
+                      {signed(l.amount)}
+                    </td>
+                    <td className={`${CELL} tabular-nums`}>{l.balanceAfter}</td>
+                    <td className={`${table.cell} min-w-40 break-words`}>
+                      {l.reason ?? ""}
+                    </td>
+                    <td className={`${table.cell} break-all`}>{l.actor}</td>
+                  </tr>
+                ))}
+              </Table>
+            )}
+            {ledger.next ? (
+              <Foot>
+                <Link href={`${base}?ledger=${ledger.next}`} className={MORE}>
+                  Older entries
+                </Link>
+              </Foot>
+            ) : ledgerCursor ? (
+              <Foot>
+                <Link href={base} className={MORE}>
+                  Back to the newest entries
+                </Link>
+              </Foot>
+            ) : null}
+          </Panel>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-6">
+          <Panel title="Correct credits">
+            <AdjustCreditsForm
+              clientId={client.id}
+              account={account}
+              starterGrant={billingConfig.grants.starter}
+              onSubmit={adjustCreditsAction}
+            />
+          </Panel>
+
+          <Panel title="Payments" flush>
+            {payments.length === 0 ? (
+              <Empty text="No payments." />
+            ) : (
+              <ul className="divide-y">
+                {payments.map((p) => (
+                  <li
+                    key={p.id}
+                    className="flex items-center justify-between gap-3 px-4 py-3"
+                  >
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-medium tabular-nums">
+                        {p.currency === "NGN"
+                          ? formatNaira(p.amountKobo)
+                          : `${p.amountKobo / 100} ${p.currency}`}
+                      </span>
+                      <span className="text-sm text-muted-foreground tabular-nums">
+                        {p.credits} credits ·{" "}
+                        {formatDay(p.paidAt ?? p.createdAt)}
+                      </span>
+                    </div>
+                    <StatusPill status={p.status} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+
+          <Panel title="Strategy calls" flush>
+            {bookings.length === 0 ? (
+              <Empty text="No calls offered or booked." />
+            ) : (
+              <ul className="divide-y">
+                {bookings.map((b) => (
+                  <li
+                    key={b.id}
+                    className="flex items-center justify-between gap-3 px-4 py-3"
+                  >
+                    <div className="flex flex-col gap-0.5 text-sm">
+                      <span className="font-medium">
+                        {b.startTime ? formatDay(b.startTime) : "No time yet"}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {b.canceledAt
+                          ? `Canceled ${formatDay(b.canceledAt)}`
+                          : b.bookedAt
+                            ? `Booked ${formatDay(b.bookedAt)}`
+                            : "Offered in chat"}
+                      </span>
+                    </div>
+                    <StatusPill status={b.status} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </div>
+      </div>
     </>
   );
 }

@@ -1,7 +1,7 @@
 # 0022. Staff overview and consulting leads
 
 **Date**: 2026-12-18
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

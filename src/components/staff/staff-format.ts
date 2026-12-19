@@ -105,3 +105,35 @@ export const formatNaira = (kobo: number): string =>
 
 /** `+100` or `-25`. */
 export const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
+
+const STATUS_TONE: Readonly<
+  Record<string, "neutral" | "blue" | "good" | "caution" | "risk">
+> = {
+  completed: "good",
+  succeeded: "good",
+  booked: "good",
+  ready: "good",
+  in_progress: "blue",
+  pending: "blue",
+  generating: "blue",
+  partial: "blue",
+  offered: "blue",
+  paused: "caution",
+  failed: "risk",
+  abandoned: "neutral",
+  canceled: "neutral",
+};
+
+/** A run, report, payment or call status as a pill: its tone and its words. */
+export const statusPill = (
+  status: string,
+): {
+  readonly tone: "neutral" | "blue" | "good" | "caution" | "risk";
+  readonly label: string;
+} => {
+  const words = status.replaceAll("_", " ");
+  return {
+    tone: STATUS_TONE[status] ?? "neutral",
+    label: words.charAt(0).toUpperCase() + words.slice(1),
+  };
+};

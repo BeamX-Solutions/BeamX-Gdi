@@ -1,7 +1,16 @@
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { billingConfig } from "@/billing/config";
 import { ErrorCard } from "@/components/feedback/error-card";
+import {
+  PageHeader,
+  Panel,
+  Pill,
+  StatCard,
+  StatGrid,
+  table,
+} from "@/components/page/page-parts";
+import { DayChart } from "@/components/staff/day-chart";
 import { formatDay, formatNaira } from "@/components/staff/staff-format";
 import {
   aiNaira,
@@ -25,8 +34,6 @@ export const instant = false;
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const CELL = "px-4 py-2";
-const NUM = `${CELL} text-right tabular-nums`;
 const money = billingConfig.chat.usdToNgn;
 const cfg = {
   ngnPerCredit: billingConfig.ngnPerCredit,
@@ -84,29 +91,30 @@ export default async function StaffOverviewPage({
 
   return (
     <>
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">Overview</h1>
-          <p className="text-sm text-muted-foreground">
-            {dayLabel(bounds.days.at(-1) ?? "")} to today, Lagos time. Staff and
-            test accounts are left out.
-          </p>
-        </div>
-        <PeriodSwitch period={period} />
-      </div>
-      <SpendToday spend={spendToday} cap={limits.spendCapUsd} />
+      <PageHeader
+        title="Overview"
+        description={`${dayLabel(bounds.days.at(-1) ?? "")} to today, Lagos time. Staff and test accounts are left out.`}
+        actions={<PeriodSwitch period={period} />}
+      />
       {overview === null ? (
-        <ErrorCard
-          kind="ai_error"
-          title="The overview did not load"
-          message="We could not read the numbers just now. Nothing was changed."
-          action={{
-            label: "Try again",
-            href: `/staff/overview?period=${period}`,
-          }}
-        />
+        <>
+          <SpendToday spend={spendToday} cap={limits.spendCapUsd} />
+          <ErrorCard
+            kind="ai_error"
+            title="The overview did not load"
+            message="We could not read the numbers just now. Nothing was changed."
+            action={{
+              label: "Try again",
+              href: `/staff/overview?period=${period}`,
+            }}
+          />
+        </>
       ) : (
-        <OverviewBody overview={overview} period={period} />
+        <OverviewBody
+          overview={overview}
+          period={period}
+          spend={<SpendToday spend={spendToday} cap={limits.spendCapUsd} />}
+        />
       )}
     </>
   );
@@ -114,15 +122,18 @@ export default async function StaffOverviewPage({
 
 function PeriodSwitch({ period }: { readonly period: OverviewPeriod }) {
   return (
-    <nav aria-label="Period" className="flex gap-1 rounded-lg border p-1">
+    <nav
+      aria-label="Period"
+      className="flex gap-1 rounded-lg border bg-card p-1 shadow-xs"
+    >
       {(["7", "30"] as const).map((p) => (
         <Link
           key={p}
           href={`/staff/overview?period=${p}`}
           aria-current={p === period ? "page" : undefined}
-          className={`inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium ${
+          className={`inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium transition-colors ${
             p === period
-              ? "bg-secondary text-secondary-foreground"
+              ? "bg-accent text-accent-foreground"
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -141,72 +152,76 @@ function SpendToday({
   readonly cap: number;
 }) {
   const share = spend === null ? null : rate(spend, cap);
+  const reached = spend !== null && spend >= cap;
   return (
-    <section className="flex flex-col gap-1 rounded-xl border p-4">
-      <h2 className="text-sm text-muted-foreground">AI spend today</h2>
+    <Panel
+      title="AI spend today"
+      action={
+        spend === null ? null : reached ? (
+          <Pill tone="risk">Cap reached</Pill>
+        ) : (
+          <Pill tone="good">Under the cap</Pill>
+        )
+      }
+    >
       {spend === null ? (
         <p className="text-lg font-medium">Unavailable</p>
       ) : (
-        <p className="text-lg font-medium tabular-nums">
-          {dollars(spend)}{" "}
-          <span className="text-sm font-normal text-muted-foreground">
-            of {dollars(cap)} cap ({formatRate(share)})
-          </span>
-          {spend >= cap ? (
-            <span className="ml-2 text-sm font-medium text-destructive">
-              Cap reached
+        <div className="flex flex-col gap-3">
+          <p className="text-2xl font-semibold tabular-nums">
+            {dollars(spend)}{" "}
+            <span className="text-sm font-normal text-muted-foreground">
+              of {dollars(cap)} cap ({formatRate(share)})
             </span>
-          ) : null}
-        </p>
+          </p>
+          <div
+            aria-hidden
+            className="h-2 overflow-hidden rounded-full bg-secondary"
+          >
+            <div
+              className={`h-full rounded-full ${reached ? "bg-destructive" : "bg-primary"}`}
+              style={{ width: `${share ?? 0}%` }}
+            />
+          </div>
+        </div>
       )}
-    </section>
+    </Panel>
   );
 }
 
-function Stat({
+/** A figure with its comparison, as a row in a panel list. */
+function Figure({
   label,
   value,
   previous,
 }: {
   readonly label: string;
   readonly value: string;
-  /** Null to leave the comparison out (guest figures on the 30 day view). */
   readonly previous: string | null;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl border p-4">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
-      {previous === null ? null : (
-        <dd className="text-sm text-muted-foreground tabular-nums">
-          {previous}
-        </dd>
-      )}
+    <div className="flex items-baseline justify-between gap-4 px-4 py-3">
+      <dt className="flex flex-col gap-0.5">
+        <span className="text-sm font-medium">{label}</span>
+        {previous === null ? null : (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {previous}
+          </span>
+        )}
+      </dt>
+      <dd className="text-lg font-semibold tabular-nums">{value}</dd>
     </div>
-  );
-}
-
-function Section({
-  title,
-  children,
-}: {
-  readonly title: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {children}
-    </section>
   );
 }
 
 function OverviewBody({
   overview: o,
   period,
+  spend,
 }: {
   readonly overview: Overview;
   readonly period: OverviewPeriod;
+  readonly spend: ReactNode;
 }) {
   const vs = (text: string) => `${text} in the previous ${period} days`;
   const prev = (p: Pair, show: (n: number) => string) => vs(show(p.prev));
@@ -240,197 +255,239 @@ function OverviewBody({
     })),
     { label: "Chat and other", ...other },
   ];
+  const chartDays = [...o.days].reverse().map((d) => ({
+    day: d.day,
+    label: dayLabel(d.day),
+    value: d.creditsUsed * cfg.ngnPerCredit,
+  }));
 
   return (
     <>
-      <Section title="Growth">
-        <dl className="grid gap-3 sm:grid-cols-3">
-          <Stat
-            label="New accounts"
-            value={whole(o.newAccounts.cur)}
-            previous={prev(o.newAccounts, whole)}
-          />
-          <Stat
-            label="Guests started"
-            value={whole(guestsStarted.cur)}
-            previous={guestPrev ? prev(guestsStarted, whole) : null}
-          />
-          <Stat
-            label="Guest to account rate"
-            value={formatRate(rate(o.guestLinks.cur, guestsStarted.cur))}
-            previous={
-              guestPrev
-                ? vs(formatRate(rate(o.guestLinks.prev, guestsStarted.prev)))
-                : null
-            }
-          />
-        </dl>
-      </Section>
+      <StatGrid className="md:grid-cols-4">
+        <StatCard
+          label="New accounts"
+          value={whole(o.newAccounts.cur)}
+          note={prev(o.newAccounts, whole)}
+        />
+        <StatCard
+          label="Guest to account rate"
+          value={formatRate(rate(o.guestLinks.cur, guestsStarted.cur))}
+          note={
+            guestPrev
+              ? vs(formatRate(rate(o.guestLinks.prev, guestsStarted.prev)))
+              : null
+          }
+        />
+        <StatCard
+          label="Cash in"
+          value={formatNaira(o.cashKobo.cur)}
+          note={prev(o.cashKobo, formatNaira)}
+        />
+        <StatCard
+          label="Margin"
+          tone={marginPair.cur < 0 ? "risk" : "primary"}
+          value={naira(marginPair.cur)}
+          note={prev(marginPair, naira)}
+        />
+      </StatGrid>
 
-      <Section title="Money">
-        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <Stat
-            label="Cash in"
-            value={formatNaira(o.cashKobo.cur)}
-            previous={prev(o.cashKobo, formatNaira)}
-          />
-          <Stat
-            label="Credits sold"
-            value={whole(o.creditsSold.cur)}
-            previous={prev(o.creditsSold, whole)}
-          />
-          <Stat
-            label="Credits used"
-            value={whole(o.creditsUsed.cur)}
-            previous={prev(o.creditsUsed, whole)}
-          />
-          <Stat
-            label="AI cost"
-            value={naira(aiNaira(o.aiUsd.cur, cfg))}
-            previous={vs(naira(aiNaira(o.aiUsd.prev, cfg)))}
-          />
-          <Stat
-            label="Margin"
-            value={naira(marginPair.cur)}
-            previous={prev(marginPair, naira)}
-          />
-        </dl>
-        <p className="text-sm text-muted-foreground">
-          Credits are valued at ₦{billingConfig.ngnPerCredit} and AI dollars at
-          ₦{money.toLocaleString("en")}. Margin is credits used minus AI cost.
-        </p>
-      </Section>
-
-      <Section title="Tools">
-        <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full text-sm">
-            <thead className="text-left text-muted-foreground">
-              <tr className="border-b">
-                <th className={`${CELL} font-medium`}>Tool</th>
-                <th className={`${NUM} font-medium`}>Started</th>
-                <th className={`${NUM} font-medium`}>Completed</th>
-                <th className={`${NUM} font-medium`}>Completion rate</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tools.map((t) => {
-                const c = o.tools.find((x) => x.toolId === t.id);
-                const started = c?.started.cur ?? 0;
-                const lines = topStops(o.stops.cur, t.id, promptOf);
-                const before = topStops(o.stops.prev, t.id, promptOf, 100);
-                return (
-                  <Fragment key={t.id}>
-                    <tr className={lines.length > 0 ? "" : "border-b"}>
-                      <th
-                        scope="row"
-                        className={`${CELL} text-left font-medium`}
-                      >
-                        {t.name}
-                      </th>
-                      <td className={NUM}>{whole(started)}</td>
-                      <td className={NUM}>{whole(c?.completed.cur ?? 0)}</td>
-                      <td className={NUM}>
-                        {formatRate(
-                          rate(c?.completedOfStarted.cur ?? 0, started),
-                        )}
-                      </td>
-                    </tr>
-                    {lines.length > 0 ? (
-                      <tr className="border-b">
-                        <td colSpan={4} className={`${CELL} pt-0`}>
-                          <ul
-                            aria-label={`Where ${t.name} runs stop`}
-                            className="flex flex-col gap-1 text-muted-foreground"
-                          >
-                            {lines.map((l) => (
-                              <li key={l.label}>
-                                {l.label}:{" "}
-                                <span className="tabular-nums">{l.runs}</span>
-                                {period === "7"
-                                  ? ` (${before.find((b) => b.label === l.label)?.runs ?? 0} before)`
-                                  : ""}
-                              </li>
-                            ))}
-                          </ul>
-                        </td>
-                      </tr>
-                    ) : null}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-
-      <Section title="Money by tool">
-        <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full text-sm">
-            <thead className="text-left text-muted-foreground">
-              <tr className="border-b">
-                <th className={`${CELL} font-medium`}>Tool</th>
-                <th className={`${NUM} font-medium`}>Credits charged</th>
-                <th className={`${NUM} font-medium`}>Value</th>
-                <th className={`${NUM} font-medium`}>AI cost</th>
-                <th className={`${NUM} font-medium`}>Margin</th>
-              </tr>
-            </thead>
-            <tbody>
-              {moneyRows.map((r) => (
-                <tr key={r.label} className="border-b last:border-0">
-                  <th scope="row" className={`${CELL} text-left font-medium`}>
-                    {r.label}
-                  </th>
-                  <td className={NUM}>{whole(r.creditsUsed)}</td>
-                  <td className={NUM}>
-                    {naira(r.creditsUsed * cfg.ngnPerCredit)}
-                  </td>
-                  <td className={NUM}>{naira(aiNaira(r.aiUsd, cfg))}</td>
-                  <td className={NUM}>
-                    {naira(margin(r.creditsUsed, r.aiUsd, cfg))}
-                  </td>
+      <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
+        <Panel
+          title="Credits used by day"
+          className="lg:col-span-2"
+          flush
+          action={
+            <span className="text-xs text-muted-foreground">
+              Value in naira
+            </span>
+          }
+        >
+          <div className="px-4 pt-4">
+            <DayChart days={chartDays} format={naira} />
+          </div>
+          <div
+            className={`${table.wrap} mt-2 max-h-80 overflow-y-auto border-t`}
+          >
+            <table className={table.table}>
+              <caption className="sr-only">Money by day</caption>
+              <thead className={`${table.head} sticky top-0 bg-card`}>
+                <tr className={table.headRow}>
+                  <th className={table.th}>Day</th>
+                  <th className={table.thNum}>Cash in</th>
+                  <th className={table.thNum}>Credits used</th>
+                  <th className={table.thNum}>AI cost</th>
+                  <th className={table.thNum}>Margin</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
+              </thead>
+              <tbody>
+                {o.days.map((d) => (
+                  <tr key={d.day} className={table.row}>
+                    <th
+                      scope="row"
+                      className={`${table.cell} text-left font-medium whitespace-nowrap`}
+                    >
+                      {dayLabel(d.day)}
+                    </th>
+                    <td className={table.num}>{formatNaira(d.cashKobo)}</td>
+                    <td className={table.num}>
+                      {naira(d.creditsUsed * cfg.ngnPerCredit)}
+                    </td>
+                    <td className={table.num}>
+                      {naira(aiNaira(d.aiUsd, cfg))}
+                    </td>
+                    <td className={table.num}>
+                      {naira(margin(d.creditsUsed, d.aiUsd, cfg))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
 
-      <Section title="By day">
-        <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full text-sm">
-            <thead className="text-left text-muted-foreground">
-              <tr className="border-b">
-                <th className={`${CELL} font-medium`}>Day</th>
-                <th className={`${NUM} font-medium`}>Cash in</th>
-                <th className={`${NUM} font-medium`}>Credits used</th>
-                <th className={`${NUM} font-medium`}>AI cost</th>
-                <th className={`${NUM} font-medium`}>Margin</th>
-              </tr>
-            </thead>
-            <tbody>
-              {o.days.map((d) => (
-                <tr key={d.day} className="border-b last:border-0">
-                  <th
-                    scope="row"
-                    className={`${CELL} text-left font-medium whitespace-nowrap`}
+        <div className="flex flex-col gap-6">
+          {spend}
+          <Panel title="This period" flush>
+            <dl className="divide-y">
+              <Figure
+                label="Guests started"
+                value={whole(guestsStarted.cur)}
+                previous={guestPrev ? prev(guestsStarted, whole) : null}
+              />
+              <Figure
+                label="Credits sold"
+                value={whole(o.creditsSold.cur)}
+                previous={prev(o.creditsSold, whole)}
+              />
+              <Figure
+                label="Credits used"
+                value={whole(o.creditsUsed.cur)}
+                previous={prev(o.creditsUsed, whole)}
+              />
+              <Figure
+                label="AI cost"
+                value={naira(aiNaira(o.aiUsd.cur, cfg))}
+                previous={vs(naira(aiNaira(o.aiUsd.prev, cfg)))}
+              />
+            </dl>
+            <p className="border-t px-4 py-3 text-xs text-muted-foreground">
+              Credits are valued at ₦{billingConfig.ngnPerCredit} and AI dollars
+              at ₦{money.toLocaleString("en")}. Margin is credits used minus AI
+              cost.
+            </p>
+          </Panel>
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <Panel title="Tools" flush>
+          <ul className="divide-y">
+            {tools.map((t) => {
+              const c = o.tools.find((x) => x.toolId === t.id);
+              const started = c?.started.cur ?? 0;
+              const share = rate(c?.completedOfStarted.cur ?? 0, started);
+              const lines = topStops(o.stops.cur, t.id, promptOf);
+              const before = topStops(o.stops.prev, t.id, promptOf, 100);
+              return (
+                <li key={t.id} className="flex flex-col gap-3 px-4 py-3">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-col gap-0.5">
+                      <h3 className="font-semibold">{t.name}</h3>
+                      <p className="text-sm text-muted-foreground tabular-nums">
+                        {whole(started)} started ·{" "}
+                        {whole(c?.completed.cur ?? 0)} completed
+                      </p>
+                    </div>
+                    <Pill
+                      tone={
+                        share === null
+                          ? "neutral"
+                          : share >= 70
+                            ? "good"
+                            : share >= 40
+                              ? "caution"
+                              : "risk"
+                      }
+                    >
+                      {formatRate(share)} complete
+                    </Pill>
+                  </div>
+                  <div
+                    aria-hidden
+                    className="h-1.5 overflow-hidden rounded-full bg-secondary"
                   >
-                    {dayLabel(d.day)}
-                  </th>
-                  <td className={NUM}>{formatNaira(d.cashKobo)}</td>
-                  <td className={NUM}>
-                    {naira(d.creditsUsed * cfg.ngnPerCredit)}
-                  </td>
-                  <td className={NUM}>{naira(aiNaira(d.aiUsd, cfg))}</td>
-                  <td className={NUM}>
-                    {naira(margin(d.creditsUsed, d.aiUsd, cfg))}
-                  </td>
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${share ?? 0}%` }}
+                    />
+                  </div>
+                  {lines.length > 0 ? (
+                    <ul
+                      aria-label={`Where ${t.name} runs stop`}
+                      className="flex flex-col gap-1 text-sm text-muted-foreground"
+                    >
+                      {lines.map((l) => (
+                        <li
+                          key={l.label}
+                          className="flex justify-between gap-4"
+                        >
+                          <span className="min-w-0 wrap-anywhere">
+                            {l.label}
+                          </span>
+                          <span className="shrink-0 tabular-nums">
+                            {l.runs}
+                            {period === "7"
+                              ? ` (${before.find((b) => b.label === l.label)?.runs ?? 0} before)`
+                              : ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+
+        <Panel title="Money by tool" flush>
+          <div className={table.wrap}>
+            <table className={table.table}>
+              <thead className={table.head}>
+                <tr className={table.headRow}>
+                  <th className={table.th}>Tool</th>
+                  <th className={table.thNum}>Credits</th>
+                  <th className={table.thNum}>Value</th>
+                  <th className={table.thNum}>AI cost</th>
+                  <th className={table.thNum}>Margin</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
+              </thead>
+              <tbody>
+                {moneyRows.map((r) => (
+                  <tr key={r.label} className={table.row}>
+                    <th
+                      scope="row"
+                      className={`${table.cell} text-left font-medium whitespace-nowrap`}
+                    >
+                      {r.label}
+                    </th>
+                    <td className={table.num}>{whole(r.creditsUsed)}</td>
+                    <td className={table.num}>
+                      {naira(r.creditsUsed * cfg.ngnPerCredit)}
+                    </td>
+                    <td className={table.num}>
+                      {naira(aiNaira(r.aiUsd, cfg))}
+                    </td>
+                    <td className={table.num}>
+                      {naira(margin(r.creditsUsed, r.aiUsd, cfg))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      </div>
     </>
   );
 }

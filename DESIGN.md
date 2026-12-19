@@ -4,9 +4,9 @@ The look and the building blocks of the BeamX Workspace. Spec: [0003](docs/specs
 
 ## Feel
 
-A calm, trusted advisor. Mostly neutral surfaces, the BeamX royal blue from the logo as the one strong color, sky blue for focus and progress, and a small touch of orange. Green, yellow, and red are kept for score verdicts only. Medium rounded corners, Montserrat (the BeamX brand font) for all text, plenty of space.
+A calm, trusted advisor, in the same look as Hub, our client portal: white panels with thin borders on a soft grey page, a bright BeamX blue as the one strong color, sky blue for focus and progress, and a small touch of orange. Green, yellow, and red are kept for score verdicts only. Medium rounded corners, Montserrat (the BeamX brand font) for all text, plenty of space.
 
-Quiet chrome, one bright moment: the score report (a large "62/100" in tabular figures, the verdict badge, the bars) carries the color; navigation, sections and notices stay neutral. No hue gradients or washes behind content, no icon tiles, no filled bands. The dark theme's surfaces are a neutral graphite with a trace of the brand hue, never navy, so the brand blue and the verdicts read against them.
+Quiet chrome, one bright moment: the score report (a large "62/100" in tabular figures, the verdict badge, the bars) carries the color; navigation, sections and notices stay neutral. No hue gradients or washes behind content, no icon tiles, no filled bands. The dark theme's surfaces are a cool graphite (Hub's dark palette) with lighter steps for panels, so the brand blue and the verdicts read against them.
 
 **Rule: style only with tokens.** No raw hex, `rgb`, `oklch`, or Tailwind palette colors (`bg-blue-600`) in `src/components/` or `src/app/`. A CI step fails the build if it finds one.
 
@@ -14,7 +14,8 @@ Quiet chrome, one bright moment: the score report (a large "62/100" in tabular f
 
 | Brand color | Hex       | Role                                                                                                         |
 | ----------- | --------- | ------------------------------------------------------------------------------------------------------------ |
-| Royal blue  | `#02428E` | Light theme `--primary`: buttons, links, user bubble                                                         |
+| BeamX blue  | `#0F5AE0` | Light theme `--primary` (from beamxsolutions.com, as in Hub): buttons, links, user bubble, active nav        |
+| Royal blue  | `#02428E` | The logo's own blue. The logo files keep it; the UI uses BeamX blue                                          |
 | Sky blue    | `#008BD8` | `--brand-sky` and `--ring`: focus ring, progress fill, selected chip border. UI parts only, never small text |
 | Orange      | `#F27900` | `--brand-orange`: small accents only. Never text, never the only sign of a state                             |
 | Ink         | `#1D1D1B` | Light theme `--foreground`                                                                                   |
@@ -27,9 +28,9 @@ All are CSS variables in `oklch`, switched by the `dark` class on `<html>`. If a
 
 | Token                          | Use                                                                                  |
 | ------------------------------ | ------------------------------------------------------------------------------------ |
-| `--background`                 | Page                                                                                 |
+| `--background`                 | Page: soft grey, so white panels stand out                                           |
 | `--foreground`                 | Body text                                                                            |
-| `--card`                       | Cards                                                                                |
+| `--card`                       | Panels, stat cards, the staff sidebar                                                |
 | `--card-foreground`            | Text on cards                                                                        |
 | `--popover`                    | Menus                                                                                |
 | `--popover-foreground`         | Text on menus                                                                        |
@@ -39,7 +40,7 @@ All are CSS variables in `oklch`, switched by the `dark` class on `<html>`. If a
 | `--muted-foreground`           | Secondary text                                                                       |
 | `--primary`                    | Brand, primary buttons, links, user bubble                                           |
 | `--primary-foreground`         | Text on primary                                                                      |
-| `--accent`                     | Hover, selected chip background                                                      |
+| `--accent`                     | Hover, selected chip, active nav item and blue pill background                       |
 | `--accent-foreground`          | Text on accent                                                                       |
 | `--border`                     | Lines                                                                                |
 | `--input`                      | Input borders                                                                        |
@@ -61,7 +62,7 @@ All are CSS variables in `oklch`, switched by the `dark` class on `<html>`. If a
 | `--verdict-risk-muted`         | Badge background                                                                     |
 | `--verdict-risk-strong`        | Text on the muted badge                                                              |
 
-A verdict is never shown by color alone: it always carries an icon (check circle for good, alert triangle for caution, x octagon for risk) and a text label. There are no `sidebar` or `chart` tokens: this design uses neither.
+A verdict is never shown by color alone: it always carries an icon (check circle for good, alert triangle for caution, x octagon for risk) and a text label. There are no `sidebar` or `chart` tokens: the staff sidebar uses `--card`, and the one chart (the overview's daily bars) uses `--primary`.
 
 ## Type
 
@@ -104,6 +105,21 @@ Tailwind defaults. The split view (rail, chat, report panel) starts at `lg` (102
 ## Components
 
 Every shared component has a section here (props, states, usage rules) and an entry on `/design` for each state. Foundations first (primitives, the shell), then the chat parts, the report parts, and errors. Do not invent a new look: compose these, and add a section here in the same change when you add one.
+
+### Page parts
+
+`src/components/page/page-parts.tsx`, the Hub look for pages outside the chat:
+
+- `PageHeader({ title, description?, crumbs?, actions? })`: the page title with a muted line, a back link above, actions on the right.
+- `Panel({ title?, action?, flush?, children })`: a white panel with a title row (a string becomes an `h2`; any other node, like a filter form, fills the row). `flush` drops the body padding for tables and lists. `PanelLink` is the blue link at the right of the title row.
+- `StatGrid` and `StatCard({ label, value, note?, tone? })`: a row of figures, each a label, a big tabular number and its comparison. Tone `primary` for the one figure that matters, verdict tones for good or bad.
+- `Pill({ tone, children })`: a status pill, a dot plus words, never color alone. Tones: neutral, blue, good, caution, risk (the verdict muted and strong tokens).
+- `RowList` and `Row({ title, meta?, end? })`: list rows with a bold title, a muted meta line and pills or dates on the right.
+- `EmptyState`, and `table` (class names for data tables in a flush panel).
+
+### StaffShell
+
+`StaffShell({ email, children })`. From `lg`, a white 16rem sidebar: the mark with "Workspace · BeamX staff", the console links with icons (the current one a blue pill), and at the bottom the staff member, the theme menu, Open the workspace and Sign out. Below `lg`, a top bar with the same links in one scrolling row. One tree, laid out by CSS. Content is capped at 80rem.
 
 ### Primitives
 
