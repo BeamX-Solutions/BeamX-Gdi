@@ -21,6 +21,7 @@ const empty: ExportRows = {
   contact: [],
 
   lead: [],
+  hub: [],
 };
 
 const at = new Date("2026-11-28T10:00:00.000Z");
@@ -244,6 +245,33 @@ describe("toExport contact and lead status (spec 0022, AC-20)", () => {
     expect(out.contact).toBe("opted_out");
     expect(out).toMatchObject({
       leadStatus: { status: "contacted", note: "Called on Monday" },
+    });
+  });
+});
+
+describe("toExport, Hub link (spec 0023, AC-13)", () => {
+  const at = new Date("2026-12-19T10:00:00Z");
+  it("is null when the client was never sent to Hub", () => {
+    expect(toExport(empty, at).hubLink).toBeNull();
+  });
+  it("holds Hub's client id, the outcome and when, never who sent it", () => {
+    const out = toExport(
+      {
+        ...empty,
+        hub: [
+          {
+            hubClientId: 12,
+            outcome: "created",
+            sentAt: "2026-12-19 09:00:00+00",
+          },
+        ],
+      },
+      at,
+    );
+    expect(out.hubLink).toEqual({
+      hubClientId: 12,
+      outcome: "created",
+      sentAt: "2026-12-19 09:00:00+00",
     });
   });
 });

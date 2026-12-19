@@ -51,6 +51,8 @@ export const LINK_EXCLUDED_TABLES = [
   // guests), and a move would collide on the user id primary key.
   "lead_status",
   "contact_preference",
+  // Spec 0023: only accounts with a Won lead have rows (guests never do).
+  "hub_link",
 ] as const;
 
 export type LinkCounts = {

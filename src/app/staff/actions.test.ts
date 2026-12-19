@@ -17,6 +17,7 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/auth/staff", () => ({ staffMember }));
 vi.mock("@/db/queries/leads", () => ({ setLeadStatus }));
 vi.mock("@/db/queries/credits", () => ({}));
+vi.mock("@/db/queries/hub", () => ({}));
 vi.mock("@/lib/log", () => ({ logEvent: vi.fn() }));
 
 const { setLeadStatusAction } = await import("./actions");

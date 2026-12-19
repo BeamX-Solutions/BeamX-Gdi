@@ -14,6 +14,7 @@ import {
   creditHold,
   creditLedger,
   file,
+  hubLink,
   leadStatus,
   message,
   payment,
@@ -197,6 +198,15 @@ const statements = (userId: string) =>
       })
       .from(leadStatus)
       .where(eq(leadStatus.userId, userId)),
+    // Spec 0023, AC-13: when staff sent the client to Hub, never who sent it.
+    db
+      .select({
+        hubClientId: hubLink.hubClientId,
+        outcome: hubLink.outcome,
+        sentAt: hubLink.sentAt,
+      })
+      .from(hubLink)
+      .where(eq(hubLink.userId, userId)),
   ] as const;
 
 type Rows<T> = T extends PromiseLike<infer R> ? R : never;
@@ -219,6 +229,7 @@ export type ExportRows = {
   readonly files: Rows<Statements[13]>;
   readonly contact: Rows<Statements[14]>;
   readonly lead: Rows<Statements[15]>;
+  readonly hub: Rows<Statements[16]>;
 };
 
 /** Every row the user owns, in one round trip. */
@@ -240,6 +251,7 @@ export const readAll = async (userId: string): Promise<ExportRows> => {
     files,
     contact,
     lead,
+    hub,
   ] = await db.batch(statements(userId));
   return {
     user: userRows,
@@ -258,5 +270,6 @@ export const readAll = async (userId: string): Promise<ExportRows> => {
     files,
     contact,
     lead,
+    hub,
   };
 };

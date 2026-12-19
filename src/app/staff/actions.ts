@@ -11,8 +11,20 @@ import { billingConfig } from "@/billing/config";
 import { leadInputSchema } from "@/components/staff/lead-format";
 import { adjustInputSchema } from "@/components/staff/staff-format";
 import * as credits from "@/db/queries/credits";
+import * as hub from "@/db/queries/hub";
 import * as leads from "@/db/queries/leads";
+import { hubErrorMessage, sendToHub } from "@/lib/hub";
 import { logEvent } from "@/lib/log";
+import { z } from "zod";
+import {
+  hubConfig,
+  hubPill,
+  hubRefusal,
+  hubRefusalMessage,
+  payloadFor,
+  type HubPill,
+  type HubRefusal,
+} from "./hub-view";
 
 export type AdjustResult =
   | {
@@ -106,4 +118,117 @@ export async function setLeadStatusAction(
     }
   }
   return { ok: true, changed: result.value.changed };
+}
+
+const hubInputSchema = z.object({
+  clientId: z.uuid(),
+  confirmed: z.unknown().optional(),
+});
+
+export type HubPreview = {
+  readonly name: string;
+  readonly contactName: string | null;
+  readonly contactEmail: string;
+  readonly notes: string;
+};
+
+export type HubPreviewResult =
+  | { readonly ok: true; readonly preview: HubPreview }
+  | { readonly ok: false; readonly message: string };
+
+/**
+ * What Send to Hub would send for this client, for the dialog (spec 0023, AC-3). Built by
+ * the same `payloadFor` the send uses. Reads only; refused like the send.
+ */
+export async function previewHubSendAction(
+  input: unknown,
+): Promise<HubPreviewResult> {
+  const staff = await staffMember(await headers());
+  if (staff === null) return { ok: false, message: "Not found" };
+  const parsed = hubInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Not found" };
+  const ctx = await hub.hubContext(parsed.data.clientId);
+  const refusal = hubRefusal(ctx, hubConfig() !== null);
+  if (refusal !== null || ctx === null)
+    return { ok: false, message: hubRefusalMessage[refusal ?? "not_found"] };
+  const p = payloadFor(ctx, staff.email);
+  return {
+    ok: true,
+    preview: {
+      name: p.name,
+      contactName: p.contactName,
+      contactEmail: p.contactEmail,
+      notes: p.notes,
+    },
+  };
+}
+
+export type HubSendCode =
+  | HubRefusal
+  | "not_confirmed"
+  | "hub_unreachable"
+  | "hub_keys"
+  | "hub_not_ready"
+  | "hub_rejected";
+
+export type HubSendResult =
+  | { readonly ok: true; readonly pill: HubPill }
+  | {
+      readonly ok: false;
+      readonly code: HubSendCode;
+      readonly message: string;
+    };
+
+/**
+ * Sends a Won client to Hub (spec 0023, AC-1 to AC-11). Checks the staff guard, the
+ * confirmation and every refusal before calling Hub; writes the link and its audit row
+ * only after Hub accepted. A failure writes nothing and is never retried here.
+ */
+export async function sendToHubAction(input: unknown): Promise<HubSendResult> {
+  const staff = await staffMember(await headers());
+  if (staff === null)
+    return { ok: false, code: "not_found", message: "Not found" };
+  const parsed = hubInputSchema.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, code: "not_found", message: "Not found" };
+  if (parsed.data.confirmed !== true)
+    return {
+      ok: false,
+      code: "not_confirmed",
+      message: "Tick the box to confirm the client agreed",
+    };
+  const config = hubConfig();
+  const ctx = await hub.hubContext(parsed.data.clientId);
+  const refusal = hubRefusal(ctx, config !== null);
+  if (refusal !== null || ctx === null || config === null) {
+    const code = refusal ?? "hub_not_configured";
+    return { ok: false, code, message: hubRefusalMessage[code] };
+  }
+  const sent = await sendToHub(payloadFor(ctx, staff.email), config);
+  if (!sent.ok) {
+    logEvent("hub_send_failed", {
+      status: sent.error.status,
+      code: sent.error.code,
+    });
+    return {
+      ok: false,
+      code: sent.error.code,
+      message: hubErrorMessage[sent.error.code],
+    };
+  }
+  const { clientId: hubClientId, outcome } = sent.value;
+  const { inserted } = await hub.recordLink(
+    staff.id,
+    ctx.userId,
+    hubClientId,
+    outcome,
+  );
+  logEvent("staff_send_to_hub", {
+    staffUserId: staff.id,
+    clientId: ctx.userId,
+    hubClientId,
+    outcome,
+    inserted,
+  });
+  return { ok: true, pill: hubPill({ hubClientId, outcome }) };
 }

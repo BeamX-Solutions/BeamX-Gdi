@@ -13,6 +13,15 @@ import {
 } from "@/components/page/page-parts";
 import { AdjustCreditsForm } from "@/components/staff/adjust-credits-form";
 import {
+  HUB_CONTACT_OFF_LINE,
+  hubControl,
+} from "@/components/staff/hub-format";
+import { HubSend } from "@/components/staff/hub-send";
+import {
+  leadStatusLabel,
+  leadStatusTone,
+} from "@/components/staff/lead-format";
+import {
   formatDay,
   formatNaira,
   scoreOf,
@@ -21,9 +30,15 @@ import {
 } from "@/components/staff/staff-format";
 import { ChevronLeftIcon } from "lucide-react";
 import { isUuid } from "@/db/queries/codecs";
+import * as hubQueries from "@/db/queries/hub";
 import * as staffQueries from "@/db/queries/staff";
 import { getTool } from "@/tools/registry";
-import { adjustCreditsAction } from "../../actions";
+import {
+  adjustCreditsAction,
+  previewHubSendAction,
+  sendToHubAction,
+} from "../../actions";
+import { hubConfig, hubHref } from "../../hub-view";
 import { currentStaff } from "../../guard";
 
 // Staff data is read fresh on every visit (spec 0021, AC-10), so the page blocks by design.
@@ -96,10 +111,13 @@ export default async function StaffClientPage({ params, searchParams }: Props) {
   if (!isUuid(id)) notFound();
   const runsCursor = one(query.runs);
   const ledgerCursor = one(query.ledger);
-  const page = await staffQueries.clientPage(staff.id, id, {
-    runs: runsCursor,
-    ledger: ledgerCursor,
-  });
+  const [page, hub] = await Promise.all([
+    staffQueries.clientPage(staff.id, id, {
+      runs: runsCursor,
+      ledger: ledgerCursor,
+    }),
+    hubQueries.hubContext(id),
+  ]);
   if (!page.ok) {
     if (page.error.code === "not_found") notFound();
     return (
@@ -245,6 +263,34 @@ export default async function StaffClientPage({ params, searchParams }: Props) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
+          {hub !== null ? (
+            <Panel title="Lead">
+              <div className="flex flex-col items-start gap-3 text-sm">
+                <Pill tone={leadStatusTone(hub.status)}>
+                  {leadStatusLabel[hub.status]}
+                </Pill>
+                {hub.contactOff && hub.link === null ? (
+                  <p className="text-muted-foreground">
+                    {HUB_CONTACT_OFF_LINE}.
+                  </p>
+                ) : null}
+                <HubSend
+                  clientId={hub.userId}
+                  email={hub.email}
+                  control={hubControl({
+                    status: hub.status,
+                    contactOff: hub.contactOff,
+                    link: hub.link,
+                    connected: hubConfig() !== null,
+                    hrefFor: hubHref,
+                  })}
+                  onPreview={previewHubSendAction}
+                  onSend={sendToHubAction}
+                />
+              </div>
+            </Panel>
+          ) : null}
+
           <Panel title="Correct credits">
             <AdjustCreditsForm
               clientId={client.id}

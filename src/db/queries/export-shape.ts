@@ -36,6 +36,7 @@ export const toExport = (rows: ExportRows, exportedAt: Date) => {
   const profile = rows.profile[0];
   const account = rows.creditAccount[0];
   const lead = rows.lead[0];
+  const hub = rows.hub[0];
 
   return {
     format: EXPORT_FORMAT,
@@ -122,6 +123,14 @@ export const toExport = (rows: ExportRows, exportedAt: Date) => {
           },
         }
       : {}),
+    // Spec 0023, AC-13: whether staff sent the client to Hub.
+    hubLink: hub
+      ? {
+          hubClientId: hub.hubClientId,
+          outcome: hub.outcome,
+          sentAt: hub.sentAt,
+        }
+      : null,
     files: rows.files.map((f) => ({
       id: f.id,
       conversationId: f.conversationId,

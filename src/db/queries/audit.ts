@@ -49,6 +49,11 @@ export const auditDetailsSchemas = {
       "not_interested",
     ]),
   }),
+  // Spec 0023: Hub's client id and how it answered, never the details sent.
+  staff_send_to_hub: z.strictObject({
+    hubClientId: z.int().positive(),
+    outcome: z.enum(["created", "linked"]),
+  }),
 } as const satisfies Record<AuditAction, z.ZodType>;
 
 export type AuditEntry = {

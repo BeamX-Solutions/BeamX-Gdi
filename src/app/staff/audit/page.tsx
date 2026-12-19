@@ -31,6 +31,7 @@ const ACTION_LABEL: Readonly<Record<audit.AuditAction, string>> = {
   staff_view_leads: "Viewed leads",
   staff_export_leads: "Exported leads",
   staff_lead_update: "Updated lead",
+  staff_send_to_hub: "Sent to Hub",
 };
 
 const amountOf = (details: Record<string, unknown>): string => {
@@ -47,6 +48,7 @@ const ACTION_TONE: Readonly<Record<audit.AuditAction, PillTone>> = {
   staff_view_leads: "neutral",
   staff_export_leads: "blue",
   staff_lead_update: "blue",
+  staff_send_to_hub: "good",
   staff_credit_adjust: "caution",
   guest_link: "good",
   account_delete: "risk",

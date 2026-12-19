@@ -27,6 +27,7 @@ const empty = {
   contact: [],
 
   lead: [],
+  hub: [],
 };
 
 const deps = (over: Partial<Deps> = {}): Deps => ({
