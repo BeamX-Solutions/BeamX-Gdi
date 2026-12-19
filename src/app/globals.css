@@ -30,6 +30,9 @@
   --color-brand-sky: var(--brand-sky);
   --color-brand-orange: var(--brand-orange);
   --color-logo-badge: var(--logo-badge);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-navy: var(--brand-navy);
+  --color-on-brand: var(--on-brand);
 
   --color-verdict-good: var(--verdict-good);
   --color-verdict-good-foreground: var(--verdict-good-foreground);
@@ -73,6 +76,9 @@
   --brand-sky: oklch(0.614 0.152 244.2);
   --brand-orange: oklch(0.703 0.179 52.9);
   --logo-badge: oklch(1 0 0);
+  --brand-blue: oklch(0.515 0.215 261.5);
+  --brand-navy: oklch(0.393 0.139 257.3);
+  --on-brand: oklch(1 0 0);
   --destructive: oklch(0.55 0.2 27);
 
   --verdict-good: oklch(0.52 0.13 155);
@@ -110,6 +116,9 @@
   --brand-sky: oklch(0.688 0.135 240.8);
   --brand-orange: oklch(0.703 0.179 52.9);
   --logo-badge: oklch(1 0 0);
+  --brand-blue: oklch(0.515 0.215 261.5);
+  --brand-navy: oklch(0.393 0.139 257.3);
+  --on-brand: oklch(1 0 0);
   --destructive: oklch(0.68 0.18 25);
 
   --verdict-good: oklch(0.72 0.14 155);

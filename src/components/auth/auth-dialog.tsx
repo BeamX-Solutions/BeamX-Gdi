@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { BrandPanel } from "./brand-panel";
 import { authClient } from "@/auth/client";
 import { PolicyNotice } from "@/components/legal/policy-notice";
 import { Button } from "@/components/ui/button";
@@ -654,14 +655,17 @@ export function AuthDialog({
     return (
       <Dialog open={open} onOpenChange={close}>
         <DialogContent
-          className="sm:max-w-md"
+          className="grid-cols-[5fr_7fr] gap-0 overflow-hidden p-0 sm:max-w-3xl"
           showCloseButton={step.kind !== "password"}
         >
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
-          </DialogHeader>
-          {body}
+          <BrandPanel />
+          <div className="flex max-h-[90dvh] min-w-0 flex-col gap-4 overflow-y-auto p-8">
+            <DialogHeader>
+              <DialogTitle className="text-xl">{title}</DialogTitle>
+              <DialogDescription>{description}</DialogDescription>
+            </DialogHeader>
+            {body}
+          </div>
         </DialogContent>
       </Dialog>
     );
