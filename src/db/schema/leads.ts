@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  integer,
   pgEnum,
   pgTable,
   text,
@@ -57,3 +58,30 @@ export const contactPreference = pgTable("contact_preference", {
     .references(() => user.id, { onDelete: "cascade" }),
   optedOutAt: ts("opted_out_at").notNull().defaultNow(),
 });
+
+/** How Hub answered a send (spec 0023, AC-7, AC-8). */
+export const hubLinkOutcome = pgEnum("hub_link_outcome", ["created", "linked"]);
+
+/**
+ * A client sent to Hub, BeamX's client portal (spec 0023, AC-9). One row per client,
+ * written only by `queries/hub.ts` with its audit row in the same statement, after Hub
+ * answered. Never removed by a lead status change. Deleted with the client; guests never
+ * have one.
+ */
+export const hubLink = pgTable(
+  "hub_link",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Hub's `clients.id`. */
+    hubClientId: integer("hub_client_id").notNull(),
+    outcome: hubLinkOutcome("outcome").notNull(),
+    /** The staff member who sent it; null once their account is gone. */
+    sentByUserId: uuid("sent_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    sentAt: ts("sent_at").notNull().defaultNow(),
+  },
+  (t) => [check("hub_link_client_id", sql`${t.hubClientId} > 0`)],
+);

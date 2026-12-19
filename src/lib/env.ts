@@ -166,6 +166,13 @@ const schema = z.object({
     (v) => (v === "" ? undefined : v),
     z.email().optional(),
   ),
+  // Send to Hub (spec 0023): Hub's address and the shared signing secret (the same value as
+  // LENS_SHARED_SECRET in Hub). Optional: with either missing the button shows disabled.
+  HUB_URL: z.preprocess((v) => (v === "" ? undefined : v), z.url().optional()),
+  HUB_LENS_SECRET: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.string().min(32).optional(),
+  ),
   // "true" swaps every AI call for the scripted fake models in `src/lib/fake-model.ts`
   // (spec 0007), for `pnpm e2e`. Ignored on a production deploy, which refuses to boot
   // with it set (`envSchema`).
@@ -307,6 +314,8 @@ export const env: Env = skip
       CALENDLY_API_TOKEN: process.env.CALENDLY_API_TOKEN || undefined,
       CONSULTATION_NOTIFY_EMAIL:
         process.env.CONSULTATION_NOTIFY_EMAIL || undefined,
+      HUB_URL: process.env.HUB_URL || undefined,
+      HUB_LENS_SECRET: process.env.HUB_LENS_SECRET || undefined,
       E2E_FAKE_AI: process.env.E2E_FAKE_AI === "true",
       VERCEL_ENV:
         process.env.VERCEL_ENV === "production" ||

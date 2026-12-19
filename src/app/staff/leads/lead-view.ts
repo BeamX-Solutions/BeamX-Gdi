@@ -45,23 +45,52 @@ const fact = (key: "business_name" | "industry", value: unknown): string =>
 const when = (t: string | null): string =>
   t === null ? "" : `${formatDay(t)} ${formatTime(t)}`;
 
+export type ScoredReport = {
+  readonly toolId: string;
+  readonly toolVersion: string;
+  readonly scores: unknown;
+};
+
+export type ScoreLine = {
+  readonly tool: string;
+  /** Null when the tool has no overall score. */
+  readonly score: number | null;
+  /** Blank when the tool has no verdict. */
+  readonly verdict: string;
+};
+
+/**
+ * A report's tool, score and verdict, for the leads list and the Hub notes alike (spec
+ * 0022, AC-11; spec 0023, AC-5). Null when the scores do not parse by the run version's
+ * `scoresSchema`.
+ */
+export const scoreLine = (report: ScoredReport): ScoreLine | null => {
+  const reader = getReader(report.toolId, report.toolVersion);
+  if (!reader.ok) return null;
+  const parsed = reader.value.scoresSchema.safeParse(report.scores);
+  if (!parsed.success) return null;
+  return {
+    tool: toolLabel(report.toolId),
+    score: scoreOf(parsed.data),
+    verdict: leadVerdict(report.toolId, parsed.data),
+  };
+};
+
+/** The formatted `business_name` fact, "" when missing or not valid. */
+export const businessNameOf = (value: unknown): string =>
+  fact("business_name", value);
+
 export const leadView = (row: LeadRow): LeadView => {
   const report = row.report;
-  const reader = report ? getReader(report.toolId, report.toolVersion) : null;
-  const parsed =
-    report && reader?.ok
-      ? reader.value.scoresSchema.safeParse(report.scores)
-      : null;
-  const scores = parsed?.success ? parsed.data : null;
-  const score = scores === null ? null : scoreOf(scores);
+  const line = report ? scoreLine(report) : null;
+  const score = line?.score ?? null;
   return {
     row,
     businessName: fact("business_name", row.businessName),
     industry: fact("industry", row.industry),
     tool: report ? toolLabel(report.toolId) : "",
     score: score === null ? "" : String(score),
-    verdict:
-      report && scores !== null ? leadVerdict(report.toolId, scores) : "",
+    verdict: line?.verdict ?? "",
     reportDay: report ? formatDay(report.completedAt) : "",
     callStatus:
       row.call === null

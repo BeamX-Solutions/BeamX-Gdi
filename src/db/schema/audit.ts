@@ -24,6 +24,8 @@ export const auditAction = pgEnum("audit_action", [
   "staff_view_leads",
   "staff_export_leads",
   "staff_lead_update",
+  // Spec 0023.
+  "staff_send_to_hub",
 ]);
 
 /**
