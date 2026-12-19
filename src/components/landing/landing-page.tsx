@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowRightIcon, ShieldCheckIcon } from "lucide-react";
+import { Pill } from "@/components/page/page-parts";
+import { XMark } from "@/components/page/x-mark";
 import { SIGN_IN_HREF } from "@/components/auth/auth-link";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/workspace/header";
@@ -37,9 +39,24 @@ const CHAT_LINK_PREFETCH = false;
 
 const container = "mx-auto w-full max-w-6xl px-4 md:px-6";
 
-function StartButton({ label = HERO.cta }: { readonly label?: string }) {
+function StartButton({
+  label = HERO.cta,
+  onBrand = false,
+}: {
+  readonly label?: string;
+  /** White, for the blue hero. */
+  readonly onBrand?: boolean;
+}) {
   return (
-    <Button asChild size="lg" className="text-base">
+    <Button
+      asChild
+      size="lg"
+      className={
+        onBrand
+          ? "bg-on-brand text-base text-brand-blue hover:bg-on-brand/90"
+          : "text-base"
+      }
+    >
       <Link href={START_HREF} prefetch={CHAT_LINK_PREFETCH}>
         {label}
         <ArrowRightIcon aria-hidden />
@@ -90,26 +107,26 @@ export function LandingHero({
   readonly preview: LandingPreview;
 }) {
   return (
-    <section aria-labelledby="hero-title" className="border-b bg-muted/60">
+    <section
+      aria-labelledby="hero-title"
+      className="relative overflow-hidden border-b bg-linear-155 from-brand-blue from-0% to-brand-navy to-80% text-on-brand"
+    >
+      <XMark className="-right-40 -bottom-40 size-[36rem] opacity-[0.07]" />
       <div
-        className={`${container} grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-24`}
+        className={`${container} relative grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-24`}
       >
         <div className="flex min-w-0 flex-col items-start gap-6">
-          <p className="text-sm font-medium text-muted-foreground">
-            {HERO.eyebrow}
-          </p>
+          <p className="text-sm font-medium opacity-85">{HERO.eyebrow}</p>
           <h1
             id="hero-title"
             className="text-4xl leading-tight font-semibold text-balance wrap-anywhere md:text-5xl"
           >
             {headline}
           </h1>
-          <p className="max-w-xl text-lg text-muted-foreground">
-            {HERO.supporting}
-          </p>
+          <p className="max-w-xl text-lg opacity-90">{HERO.supporting}</p>
           <div className="flex flex-col items-start gap-3">
-            <StartButton />
-            <p className="text-sm text-muted-foreground">{HERO.note}</p>
+            <StartButton onBrand />
+            <p className="text-sm opacity-85">{HERO.note}</p>
           </div>
         </div>
         <div className="relative min-w-0 lg:pr-10 lg:pb-28">
@@ -136,27 +153,27 @@ export function LandingTools({
 }) {
   return (
     <section aria-labelledby="tools-title" className="py-14 md:py-20">
-      <div
-        className={`${container} grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16`}
-      >
-        <div className="flex max-w-xl flex-col gap-3">
+      <div className={`${container} flex flex-col gap-8`}>
+        <div className="flex max-w-2xl flex-col gap-3">
           <h2 id="tools-title" className="text-3xl font-semibold">
             {TOOLS_SECTION.title}
           </h2>
           <p className="text-lg text-muted-foreground">{TOOLS_SECTION.intro}</p>
         </div>
-        <ul className="flex min-w-0 flex-col divide-y border-y">
+        <ul className="grid min-w-0 gap-4 md:grid-cols-3">
           {tools.map((tool) => (
             <li
               key={tool.id}
-              className="grid min-w-0 gap-2 py-5 md:grid-cols-[8rem_1fr_auto] md:items-baseline md:gap-6"
+              className="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-5 text-card-foreground shadow-xs"
             >
               <h3 className="text-xl font-semibold">{tool.name}</h3>
               <p className="wrap-anywhere text-muted-foreground">
                 {tool.summary}
               </p>
-              <p className="text-sm font-medium whitespace-nowrap tabular-nums md:text-right">
-                {toolPrice(tool.creditPrice, ngnPerCredit)}
+              <p className="mt-auto pt-2">
+                <Pill tone="blue" className="tabular-nums">
+                  {toolPrice(tool.creditPrice, ngnPerCredit)}
+                </Pill>
               </p>
             </li>
           ))}
@@ -227,7 +244,7 @@ export function LandingSteps() {
   return (
     <section
       aria-labelledby="steps-title"
-      className="border-y bg-muted/60 py-14 md:py-20"
+      className="border-y bg-card py-14 md:py-20"
     >
       <div className={`${container} flex flex-col gap-8`}>
         <h2 id="steps-title" className="text-3xl font-semibold">

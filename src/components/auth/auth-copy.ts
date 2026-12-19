@@ -167,3 +167,13 @@ export const deleteErrorMessage = (code: string | undefined): string => {
 /** The `sessionStorage` key that remembers a dismissed save prompt, per chat. */
 export const savePromptKey = (conversationId: string): string =>
   `beamx:save-prompt-dismissed:${conversationId}`;
+
+/** The words on the blue panel beside the sign in form on desktop. */
+export const BRAND_PANEL = {
+  headline: "Your business, checked and planned with BeamX.",
+  points: [
+    "Score an idea or your whole business",
+    "Get a plan written for Nigerian small businesses",
+    "Talk it through with a real adviser",
+  ],
+} as const;

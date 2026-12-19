@@ -48,6 +48,9 @@ All are CSS variables in `oklch`, switched by the `dark` class on `<html>`. If a
 | `--brand-sky`                  | Progress fill, selected chip border, small accents                                   |
 | `--brand-orange`               | Decoration only. Held in reserve: nothing uses it today                              |
 | `--logo-badge`                 | White badge behind the logo PNG in dark theme (its blue and ink text vanish on dark) |
+| `--brand-blue`                 | Start of the brand panel (sign in): BeamX blue, the same in both themes              |
+| `--brand-navy`                 | End of the brand panel: the logo royal blue, the same in both themes                 |
+| `--on-brand`                   | Text and marks on the brand panel: white in both themes                              |
 | `--destructive`                | Destructive actions and error card accents. Never a verdict                          |
 | `--verdict-good`               | Green verdict fill, strong score bars                                                |
 | `--verdict-good-foreground`    | Text on the good fill                                                                |
