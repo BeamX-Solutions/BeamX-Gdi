@@ -38,6 +38,11 @@ export function Header({
       ) : null}
       <BrandMark variant="logo" size={size} className="max-[399px]:hidden" />
       <BrandMark variant="mark" size={size} className="min-[400px]:hidden" />
+      <span
+        className={`border-l pl-3 font-semibold whitespace-nowrap ${size === "large" ? "text-lg" : "text-base"}`}
+      >
+        Lens
+      </span>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
         {children}
         <ThemeToggle />

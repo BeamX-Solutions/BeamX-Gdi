@@ -24,7 +24,7 @@ import {
 } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Business profile · BeamX Workspace",
+  title: "Business profile · BeamX Lens",
   robots: PRIVATE_PAGE_ROBOTS,
 };
 

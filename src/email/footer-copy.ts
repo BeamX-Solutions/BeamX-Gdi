@@ -14,7 +14,7 @@ export const policyUrls = (appUrl: string) => {
   } as const;
 };
 
-export const FOOTER_LEAD = "BeamX Workspace";
+export const FOOTER_LEAD = "BeamX Lens";
 
 /** The plain text footer, appended after a blank line. */
 export const footerText = (appUrl: string): string => {

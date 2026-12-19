@@ -122,7 +122,7 @@ describe("privacy notice content (AC-2)", () => {
   );
 
   it("names the app by the deploy's host", () => {
-    expect(text).toContain("BeamX Workspace (beam-x-gdi.vercel.app) is run by");
+    expect(text).toContain("BeamX Lens (beam-x-gdi.vercel.app) is run by");
   });
 
   it("names the company, its address and the privacy email", () => {
@@ -161,7 +161,7 @@ describe("privacy notice content (AC-2)", () => {
     expect(doc.version).toBe(filled.privacyVersion);
     expect(doc.updated).toBe(filled.privacyUpdated);
     // With no app URL (a CI build), the name stands alone.
-    expect(allText(doc)).toContain("BeamX Workspace is run by");
+    expect(allText(doc)).toContain("BeamX Lens is run by");
   });
 });
 

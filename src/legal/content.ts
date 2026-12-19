@@ -27,9 +27,9 @@ export type LegalDocument = {
 const p = (text: string): LegalBlock => ({ kind: "p", text });
 const list = (...items: string[]): LegalBlock => ({ kind: "list", items });
 
-/** "BeamX Workspace (beam-x-gdi.vercel.app)", or just the name with no app host. */
+/** "BeamX Lens (beam-x-gdi.vercel.app)", or just the name with no app host. */
 const workspace = (appHost: string | null): string =>
-  appHost === null ? "BeamX Workspace" : `BeamX Workspace (${appHost})`;
+  appHost === null ? "BeamX Lens" : `BeamX Lens (${appHost})`;
 
 export type PrivacyFacts = {
   /** The deploy's app host (`appHostOf(NEXT_PUBLIC_APP_URL)`), or null. */
@@ -46,7 +46,7 @@ export const privacyNotice = (
 ): LegalDocument => ({
   title: "Privacy notice",
   intro:
-    "This notice explains what BeamX Workspace collects when you use it, why, who helps us run it, how long we keep it, and the choices you have.",
+    "This notice explains what BeamX Lens collects when you use it, why, who helps us run it, how long we keep it, and the choices you have.",
   version: legal.privacyVersion,
   updated: legal.privacyUpdated,
   sections: [
@@ -189,7 +189,7 @@ export const termsOfUse = (
       heading: "The service",
       blocks: [
         p(
-          "BeamX Workspace is a chat with an AI assistant that runs BeamX business tools for you, writes reports from your answers, and can book a strategy call with the BeamX team. You can use it as a guest or with a free account.",
+          "BeamX Lens is a chat with an AI assistant that runs BeamX business tools for you, writes reports from your answers, and can book a strategy call with the BeamX team. You can use it as a guest or with a free account.",
         ),
       ],
     },

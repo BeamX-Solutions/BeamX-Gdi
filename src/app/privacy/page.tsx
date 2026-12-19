@@ -7,8 +7,8 @@ import { privacyNotice } from "@/legal/content";
 import { env } from "@/lib/env";
 
 export const metadata: Metadata = {
-  title: "Privacy notice · BeamX Workspace",
-  description: "What BeamX Workspace collects, why, and your choices.",
+  title: "Privacy notice · BeamX Lens",
+  description: "What BeamX Lens collects, why, and your choices.",
 };
 
 /**

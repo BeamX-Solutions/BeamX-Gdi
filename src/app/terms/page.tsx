@@ -7,8 +7,8 @@ import { env } from "@/lib/env";
 import { tools } from "@/tools/registry";
 
 export const metadata: Metadata = {
-  title: "Terms of use · BeamX Workspace",
-  description: "The terms for using BeamX Workspace and its credits.",
+  title: "Terms of use · BeamX Lens",
+  description: "The terms for using BeamX Lens and its credits.",
 };
 
 /**

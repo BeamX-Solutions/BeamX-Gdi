@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   // Absolute URLs for the social card and canonical links (spec 0018, AC-5).
   metadataBase: siteUrlOf(env.NEXT_PUBLIC_APP_URL),
-  title: "BeamX Workspace",
+  title: "BeamX Lens",
   description:
     "Chat with an AI assistant that runs the right BeamX tool for you",
 };
