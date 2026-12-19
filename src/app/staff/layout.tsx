@@ -8,7 +8,7 @@ import { currentStaff } from "./guard";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Staff · BeamX Workspace",
+  title: "Staff · BeamX Lens",
   robots: PRIVATE_PAGE_ROBOTS,
 };
 

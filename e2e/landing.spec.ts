@@ -102,7 +102,7 @@ test.describe("search and sharing (AC-5 to AC-7)", () => {
   }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(
-      "BeamX: grow your business with an AI adviser",
+      "BeamX Lens: grow your business with an AI adviser",
     );
     const meta = (selector: string) =>
       page.locator(selector).first().getAttribute("content");

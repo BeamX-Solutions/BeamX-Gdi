@@ -58,7 +58,7 @@ function Brand() {
     >
       <BrandMark variant="mark" className="shrink-0" />
       <span className="flex flex-col leading-tight">
-        <span className="font-semibold">Workspace</span>
+        <span className="font-semibold">Lens</span>
         <span className="text-xs text-muted-foreground">BeamX staff</span>
       </span>
     </Link>
@@ -127,7 +127,7 @@ export function StaffShell({
             </div>
             <Link href="/new" className={FOOT_LINK}>
               <ArrowUpRightIcon className="size-4 shrink-0" aria-hidden />
-              Open the workspace
+              Open Lens
             </Link>
             <button
               type="button"

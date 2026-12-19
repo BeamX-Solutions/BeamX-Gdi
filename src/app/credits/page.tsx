@@ -38,7 +38,7 @@ import { logEvent } from "@/lib/log";
 import { startCheckoutAction } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Credits · BeamX Workspace",
+  title: "Credits · BeamX Lens",
   robots: PRIVATE_PAGE_ROBOTS,
 };
 

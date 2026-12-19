@@ -12,9 +12,9 @@ export function BrandPanel() {
     <div className="relative flex flex-col gap-8 overflow-hidden bg-linear-155 from-brand-blue from-0% to-brand-navy to-75% p-8 text-on-brand">
       <XMark />
       <div className="relative flex flex-col leading-tight">
-        <span className="text-lg font-semibold">BeamX</span>
+        <span className="text-lg font-semibold">Lens</span>
         <span className="text-xs tracking-wide opacity-80">
-          Business adviser
+          BeamX Solutions
         </span>
       </div>
       <div className="relative my-auto flex flex-col gap-6">

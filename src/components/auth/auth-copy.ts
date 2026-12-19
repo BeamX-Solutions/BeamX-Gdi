@@ -170,7 +170,7 @@ export const savePromptKey = (conversationId: string): string =>
 
 /** The words on the blue panel beside the sign in form on desktop. */
 export const BRAND_PANEL = {
-  headline: "Your business, checked and planned with BeamX.",
+  headline: "Your business, seen clearly with BeamX Lens.",
   points: [
     "Score an idea or your whole business",
     "Get a plan written for Nigerian small businesses",

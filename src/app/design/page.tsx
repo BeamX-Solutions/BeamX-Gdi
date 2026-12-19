@@ -27,7 +27,7 @@ import { ThemeToggle } from "@/components/workspace/theme-toggle";
 import { env } from "@/lib/env";
 
 export const metadata: Metadata = {
-  title: "Design system · BeamX Workspace",
+  title: "Design system · BeamX Lens",
   robots: { index: false, follow: false },
 };
 

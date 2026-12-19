@@ -7,7 +7,7 @@ import type { MetadataRoute } from "next";
  */
 
 /** The landing page's title (AC-5). */
-export const SITE_TITLE = "BeamX: grow your business with an AI adviser";
+export const SITE_TITLE = "BeamX Lens: grow your business with an AI adviser";
 
 /** Under 160 characters, so search results show it whole (AC-5). */
 export const SITE_DESCRIPTION =
@@ -98,7 +98,7 @@ export const landingJsonLd = (site: URL) => {
       organization,
       {
         "@type": "SoftwareApplication",
-        name: "BeamX Workspace",
+        name: "BeamX Lens",
         url,
         description: SITE_DESCRIPTION,
         applicationCategory: "BusinessApplication",

@@ -1,6 +1,6 @@
-# BeamX Workspace design system
+# BeamX Lens design system
 
-The look and the building blocks of the BeamX Workspace. Spec: [0003](docs/specs/0003-design-system-ui-foundation/index.md). Token values live in `src/app/globals.css` (the source of truth for values); this file is the source of truth for names, rules, and intent. Every token named here must exist there (a Vitest test checks it). See it all on `/design` (needs `ENABLE_DESIGN_PAGE=true` at build time).
+The look and the building blocks of the BeamX Lens. Spec: [0003](docs/specs/0003-design-system-ui-foundation/index.md). Token values live in `src/app/globals.css` (the source of truth for values); this file is the source of truth for names, rules, and intent. Every token named here must exist there (a Vitest test checks it). See it all on `/design` (needs `ENABLE_DESIGN_PAGE=true` at build time).
 
 ## Feel
 
@@ -150,7 +150,7 @@ Usage rules: text containers use `min-w-0` and `wrap-anywhere`, so long words an
 
 ### Header
 
-`Header({ children?, size? })`. `size="large"` (landing page only) makes the bar 64px tall with the 36px logo. The brand mark, a menu button below `lg` that opens the history drawer, and a menu holding the `ThemeToggle`. `children` go beside the menu (the run progress bar is passed to the shell, not here).
+`Header({ children?, size? })`. `size="large"` (landing page only) makes the bar 64px tall with the 36px logo. The brand mark with the product name, Lens, beside it after a thin line, a menu button below `lg` that opens the history drawer, and a menu holding the `ThemeToggle`. `children` go beside the menu (the run progress bar is passed to the shell, not here).
 
 ### HistoryRail
 
