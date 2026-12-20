@@ -20,7 +20,7 @@ const json = (status: number, body: unknown): Response =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(request: NextRequest) {
-  if (await isBot()) return json(403, { code: "bot" });
+  if (await isBot("/api/chat")) return json(403, { code: "bot" });
   const user = await sessionUser(request.headers);
   if (user === null) return json(401, { code: "unauthenticated" });
   // Read once: a guest who links an account mid turn stays a guest for this request.

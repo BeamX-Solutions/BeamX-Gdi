@@ -19,7 +19,8 @@ const json = (status: number, body: unknown): Response =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(request: Request) {
-  if (await isBot()) return json(403, { code: "bot" });
+  if (await isBot("/api/account/email-check", "log"))
+    return json(403, { code: "bot" });
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return json(422, { code: "invalid_email" });
   const allowed = await allowEmailCheck(

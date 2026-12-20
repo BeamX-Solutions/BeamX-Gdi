@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
   if (BLOCKED_PATHS.has(path))
     return Response.json({ code: "not_found" }, { status: 404 });
   if (path === "/sign-in/anonymous") {
-    if (await isBot()) return BOT();
+    if (await isBot(`${AUTH_BASE}${path}`, "log")) return BOT();
     return limitGuestSignIn(
       {
         guard: guestGuards,
@@ -69,6 +69,7 @@ export async function POST(request: NextRequest) {
       () => handler.POST(request),
     );
   }
-  if (isBotCheckedAuthPath(path) && (await isBot())) return BOT();
+  if (isBotCheckedAuthPath(path) && (await isBot(`${AUTH_BASE}${path}`, "log")))
+    return BOT();
   return withRateLimitCode(await handler.POST(request));
 }
