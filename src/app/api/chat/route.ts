@@ -20,7 +20,9 @@ const json = (status: number, body: unknown): Response =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(request: NextRequest) {
-  if (await isBot("/api/chat")) return json(403, { code: "bot" });
+  // Log only: BotID refused real people on Brave and Edge (2026-12-20). The rate limits,
+  // the spend cap and credits still guard the AI cost.
+  if (await isBot("/api/chat", "log")) return json(403, { code: "bot" });
   const user = await sessionUser(request.headers);
   if (user === null) return json(401, { code: "unauthenticated" });
   // Read once: a guest who links an account mid turn stays a guest for this request.
