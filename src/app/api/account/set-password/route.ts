@@ -28,7 +28,8 @@ const json = (status: number, body: unknown): Response =>
 export async function POST(request: Request) {
   // BotID and the per IP limit first (AC-15): Better Auth's own limit never sees this
   // route, because it calls the server API directly.
-  if (await isBot()) return json(403, { code: "bot" });
+  if (await isBot("/api/account/set-password", "log"))
+    return json(403, { code: "bot" });
   if (!(await allowSetPassword(authRateLimiter, requestIp(request.headers))))
     return json(429, RATE_LIMITED_BODY);
   const session = await auth.api.getSession({ headers: request.headers });

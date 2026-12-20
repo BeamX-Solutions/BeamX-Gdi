@@ -85,6 +85,8 @@ export const authErrorMessage = (code: string | undefined): string => {
       return "We couldn't send the email, try again.";
     case "invalid_email":
       return "Enter a valid email address.";
+    case "bot":
+      return "We couldn't confirm this browser. Turn off ad or privacy blockers for this site, or try another browser.";
     case "TOO_MANY_REQUESTS":
     case "rate_limited":
       return "Too many tries, wait a minute.";

@@ -30,7 +30,8 @@ const cookiesOf = (headers: Headers): Headers => {
 };
 
 export async function POST(request: Request) {
-  if (await isBot()) return json(403, { code: "bot" });
+  if (await isBot("/api/account/delete", "log"))
+    return json(403, { code: "bot" });
   const session = await auth.api.getSession({ headers: request.headers });
   if (session === null || session.user.isAnonymous === true)
     return json(401, { code: "unauthenticated" });

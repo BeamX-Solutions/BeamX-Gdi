@@ -16,16 +16,31 @@ describe("isBot", () => {
     checkBotId.mockReset();
   });
 
-  it("returns BotID's verdict", async () => {
+  it("refuses a bot verdict in block mode and logs it with the path", async () => {
     checkBotId.mockResolvedValueOnce({ isBot: true });
-    expect(await isBot()).toBe(true);
+    expect(await isBot("/api/chat")).toBe(true);
+    expect(logEvent).toHaveBeenCalledWith("bot_blocked", { path: "/api/chat" });
+  });
+
+  it("lets a bot verdict through in log mode, and logs it", async () => {
+    checkBotId.mockResolvedValueOnce({ isBot: true });
+    expect(await isBot("/api/account/email-check", "log")).toBe(false);
+    expect(logEvent).toHaveBeenCalledWith("bot_allowed", {
+      path: "/api/account/email-check",
+    });
+  });
+
+  it("lets a human through without logging", async () => {
     checkBotId.mockResolvedValueOnce({ isBot: false });
-    expect(await isBot()).toBe(false);
+    expect(await isBot("/api/chat")).toBe(false);
+    expect(logEvent).not.toHaveBeenCalled();
   });
 
   it("fails open and logs when BotID itself fails, so the route never 500s", async () => {
     checkBotId.mockRejectedValueOnce(new Error("no OIDC token"));
-    expect(await isBot()).toBe(false);
-    expect(logEvent).toHaveBeenCalledWith("bot_check_failed", {});
+    expect(await isBot("/api/chat")).toBe(false);
+    expect(logEvent).toHaveBeenCalledWith("bot_check_failed", {
+      path: "/api/chat",
+    });
   });
 });
